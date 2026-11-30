@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Email **security@<your-domain>** (to be filled in by the owner) with steps to
+Email **admin.everypaisa@gmail.com** with steps to
 reproduce. Please don't open a public issue. We aim to acknowledge within 2
 business days and to fix critical issues within 7 days.
 
@@ -80,9 +80,12 @@ BACKUP_PASSPHRASE=... portfolioos/scripts/db-restore-verify.sh backups/everypais
 This checks the checksum, decrypts straight into a throwaway Postgres
 container, restores, compares every table's row count with the source, and
 removes the container. Rows written after the backup show up as differences.
-Last verified on 2026-10-06 against a test database: 116 tables and 2,985 rows,
-all counts matched. **Production restore drill:** not yet run. Record the date
-and result here when it is.
+Last verified on 2026-11-30 against a local database (backup, checksum,
+decrypt, restore, row counts): 199 tables and 6,168 rows, all counts matched.
+**Production restore drill:** not yet run. The production database's public
+proxy was closed on 2026-11-30, so it could not be dumped from outside Railway;
+enable the proxy (or run the script from inside Railway), then record the date
+and result here.
 
 **Real restore.** Restore into a new database, point `DATABASE_URL` and
 `DIRECT_URL` at it, then re-create the `portfolioos_app` role and grants (the
