@@ -9,7 +9,6 @@ site icon, fetched by `scripts/fetch-stock-logos.py`.
 | ASIANPAINT | asianpaint.png | Asian Paints Logo.svg |
 | AXISBANK | axisbank.png | Axis Bank logo.svg |
 | BAJAJ-AUTO | bajaj-auto.png | Bajaj Auto logo.svg |
-| BAJFINANCE | bajfinance.png | Bajaj Finance Logo.svg |
 | BANDHANBNK | bandhanbnk.png | Bandhan Bank Svg Logo.svg |
 | BHARTIARTL | bhartiartl.png | Bharti Airtel logo.svg |
 | CIPLA | cipla.png | Cipla logo.svg |

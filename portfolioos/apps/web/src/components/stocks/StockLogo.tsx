@@ -18,7 +18,7 @@ export function stockLogoKey(symbol: string | null | undefined): string {
 export function StockLogo({
   symbol,
   name,
-  size = 36,
+  size = 40,
 }: {
   symbol: string | null | undefined;
   name: string;
@@ -31,7 +31,8 @@ export function StockLogo({
   if (src !== undefined && !failed) {
     return (
       // White ground: most marks were drawn for paper and several are dark ink.
-      <span className={`${box} bg-white ring-1 ring-border`} style={{ width: size, height: size, padding: size * 0.12 }}>
+      // Wider than tall: most marks are wordmarks, which a square tile shrinks to nothing.
+      <span className={`${box} bg-white ring-1 ring-border`} style={{ width: size * 1.8, height: size, padding: size * 0.12 }}>
         <img
           src={src}
           alt={`${name} logo`}
@@ -48,7 +49,7 @@ export function StockLogo({
     <span
       aria-hidden
       className={`${box} bg-muted text-[11px] font-semibold tracking-wide text-foreground/80 ring-1 ring-border`}
-      style={{ width: size, height: size }}
+      style={{ width: size * 1.8, height: size }}
     >
       {(symbol ?? name).slice(0, 2).toUpperCase()}
     </span>
