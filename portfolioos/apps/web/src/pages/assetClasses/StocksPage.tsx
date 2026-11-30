@@ -254,15 +254,10 @@ export function StocksPage() {
                 cls: pnlCls,
               },
             ].map((m) => (
-              <Card
-                key={m.label}
-                className="overflow-hidden border-t-2 border-t-accent/70 dark:border-t-accent/60"
-              >
-                <CardContent className="p-4">
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-[0.16em] font-semibold">
-                    {m.label}
-                  </div>
-                  <div className={`text-lg sm:text-xl font-semibold mt-1 tabular-nums break-words ${m.cls ?? ''}`}>
+              <Card key={m.label} className="overflow-hidden">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="text-xs text-muted-foreground">{m.label}</div>
+                  <div className={`mt-1.5 text-xl sm:text-2xl font-semibold tabular-nums tracking-tight break-words ${m.cls ?? ''}`}>
                     {m.value}
                   </div>
                   {m.hint && <div className="text-xs text-muted-foreground mt-1">{m.hint}</div>}
@@ -273,61 +268,36 @@ export function StocksPage() {
 
           {/* Holdings — themed equity ledger with expandable rows */}
           <Card className="mb-8 overflow-hidden border-border">
-            <div className="relative border-b border-border">
-              {/* Subtle vertical-bar backdrop hints at the price-bar nature of equities */}
-              <div
-                className="absolute inset-0 opacity-[0.05] dark:opacity-[0.10] pointer-events-none text-foreground"
-                style={{
-                  backgroundImage:
-                    'repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 22px)',
-                }}
-              />
-              <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-muted/40 via-card to-muted/40 dark:from-muted/30 dark:via-card dark:to-muted/30">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center justify-center h-9 w-10 rounded-md bg-accent/10 dark:bg-accent/15 ring-1 ring-accent/30 dark:ring-accent/40">
-                    <StocksGlyph className="h-5 w-7" />
-                  </span>
-                  <div>
-                    <div className="text-[11px] uppercase tracking-[0.2em] text-accent font-semibold">
-                      Equity Holdings
-                    </div>
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {aggregated.length}{' '}
-                      {aggregated.length === 1 ? 'instrument' : 'instruments'} · click a row to
-                      drill into transactions
-                    </div>
-                  </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border px-4 py-4 sm:px-5">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 ring-1 ring-accent/25">
+                  <StocksGlyph className="h-5 w-7" />
+                </span>
+                <div>
+                  <h2 className="text-[15px] font-semibold leading-tight text-foreground">Equity holdings</h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {aggregated.length} {aggregated.length === 1 ? 'instrument' : 'instruments'} · select a row to see its transactions
+                  </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-                  <Stat label="Invested" value={formatINR(summary.cost.toFixed(4))} />
-                  <Stat
-                    label="Value"
-                    value={formatINR(summary.value.toFixed(4))}
-                    bold
-                  />
-                  <Stat
-                    label="P&L"
-                    value={summary.pnl ? formatINR(summary.pnl.toFixed(4)) : '—'}
-                    accent={pnlCls}
-                    bold
-                  />
-                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Stat label="Invested" value={formatINR(summary.cost.toFixed(4))} />
+                <Stat label="Value" value={formatINR(summary.value.toFixed(4))} bold />
+                <Stat label="P&L" value={summary.pnl ? formatINR(summary.pnl.toFixed(4)) : '—'} accent={pnlCls} bold />
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm rtable">
-                <thead className="bg-muted/40 dark:bg-muted/20 border-b border-border">
-                  <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <th className="py-2 pl-3 pr-2 w-8 font-semibold"></th>
-                    <th className="py-2 pr-4 font-semibold">Symbol</th>
-                    <th className="py-2 pr-4 font-semibold">Name</th>
-                    <th className="py-2 pr-4 text-right font-semibold">Qty</th>
-                    <th className="py-2 pr-4 text-right font-semibold">Avg cost</th>
-                    <th className="py-2 pr-4 text-right font-semibold">LTP</th>
-                    <th className="py-2 pr-4 text-right font-semibold">Value</th>
-                    <th className="py-2 pr-4 text-right font-semibold">P&L</th>
-                    <th className="py-2 pr-4 text-right font-semibold">%</th>
-                    <th className="py-2 pr-4 font-semibold">Portfolios</th>
+                <thead className="border-b border-border">
+                  <tr className="text-xs text-muted-foreground">
+                    <th className="w-9 py-3 pl-4 pr-1 font-medium"></th>
+                    <th className="py-3 pr-4 text-left font-medium">Stock</th>
+                    <th className="py-3 pr-4 text-right font-medium">Qty</th>
+                    <th className="py-3 pr-4 text-right font-medium">Avg cost</th>
+                    <th className="py-3 pr-4 text-right font-medium">LTP</th>
+                    <th className="py-3 pr-4 text-right font-medium">Value</th>
+                    <th className="py-3 pr-4 text-right font-medium">P&L</th>
+                    <th className="py-3 pr-5 text-left font-medium">Portfolios</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -381,11 +351,9 @@ function Stat({
 }) {
   return (
     <div className="flex flex-col items-end leading-tight">
-      <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
-        {label}
-      </span>
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span
-        className={`tabular-nums ${bold ? 'font-semibold text-sm' : 'font-medium'} ${accent ?? ''}`}
+        className={`mt-0.5 tabular-nums ${bold ? 'font-semibold text-[15px]' : 'font-medium text-sm'} ${accent ?? ''}`}
       >
         {value}
       </span>
@@ -435,41 +403,43 @@ function StockRow({
         : pnlPct < 0
           ? 'text-rose-700 dark:text-rose-400'
           : '';
-  // Subtle directional cue — left edge bar reflects P&L direction
-  const edgeCls =
-    signOf(pnlVal) > 0
-      ? 'bg-emerald-500/80 dark:bg-emerald-400/75'
-      : signOf(pnlVal) < 0
-        ? 'bg-rose-500/80 dark:bg-rose-400/75'
-        : 'bg-border';
   return (
     <>
       <tr
-        className={`border-t border-border/70 hover:bg-muted/40 dark:hover:bg-muted/20 cursor-pointer transition-colors ${
+        className={`border-t border-border/60 cursor-pointer transition-colors hover:bg-muted/40 dark:hover:bg-muted/20 ${
           isOpen ? 'bg-muted/30 dark:bg-muted/15' : ''
         }`}
         onClick={onToggle}
       >
-        <td data-label="" className="relative py-2.5 pl-3 pr-2 text-muted-foreground">
-          <span className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-sm ${edgeCls}`} />
+        <td data-label="" className="py-3.5 pl-4 pr-1 text-muted-foreground">
           {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
         </td>
-        <td data-label="Symbol" className="py-2.5 pr-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="font-mono font-semibold tracking-wide text-foreground">
-              {h.symbol ?? '—'}
+        <td data-label="Stock" className="py-3.5 pr-4">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-semibold tracking-wide text-foreground/80 ring-1 ring-border"
+            >
+              {(h.symbol ?? h.assetName).slice(0, 2).toUpperCase()}
             </span>
-            {h.assetClass === 'ETF' && (
-              <span className="text-[10px] uppercase tracking-wider px-1 py-0.5 rounded bg-muted text-muted-foreground ring-1 ring-border">
-                ETF
-              </span>
-            )}
-          </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold tracking-wide text-foreground">{h.symbol ?? '—'}</span>
+                {h.assetClass === 'ETF' && (
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border">
+                    ETF
+                  </span>
+                )}
+              </div>
+              <div className="max-w-[16rem] truncate text-xs text-muted-foreground" title={h.assetName}>
+                {h.assetName}
+              </div>
+            </div>
+          </div>
         </td>
-        <td data-label="Name" className="py-2.5 pr-4 truncate max-w-xs text-muted-foreground">{h.assetName}</td>
-        <td data-label="Qty" className="py-2.5 pr-4 text-right tabular-nums">{h.quantity}</td>
-        <td data-label="Avg cost" className="py-2.5 pr-4 text-right tabular-nums">{formatINR(h.avgCostPrice)}</td>
-        <td data-label="LTP" className="py-2.5 pr-4 text-right tabular-nums font-medium">
+        <td data-label="Qty" className="py-3.5 pr-4 text-right tabular-nums">{toDecimal(h.quantity).toString()}</td>
+        <td data-label="Avg cost" className="py-3.5 pr-4 text-right tabular-nums text-muted-foreground">{formatINR(h.avgCostPrice)}</td>
+        <td data-label="LTP" className="py-3.5 pr-4 text-right tabular-nums font-medium">
           {h.currentPrice != null ? (
             <div className="flex flex-col items-end leading-tight">
               <span>{formatINR(h.currentPrice)}</span>
@@ -479,22 +449,28 @@ function StockRow({
             <span className="text-muted-foreground italic text-xs">—</span>
           )}
         </td>
-        <td data-label="Value" className="py-2.5 pr-4 text-right tabular-nums">
+        <td data-label="Value" className="py-3.5 pr-4 text-right tabular-nums font-medium">
           {h.currentValue != null ? formatINR(h.currentValue) : '—'}
         </td>
-        <td data-label="P&L" className={`py-2.5 pr-4 text-right tabular-nums font-medium ${pnlCls}`}>
-          {h.unrealisedPnL != null ? formatINR(h.unrealisedPnL) : '—'}
+        <td data-label="P&L" className="py-3.5 pr-4 text-right tabular-nums">
+          <div className={`font-medium ${pnlCls}`}>{h.unrealisedPnL != null ? formatINR(h.unrealisedPnL) : '—'}</div>
+          {pnlPct != null && (
+            <span className={`mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-xs font-medium ${pnlPctCls} ${pnlPct > 0 ? 'bg-emerald-500/10' : pnlPct < 0 ? 'bg-rose-500/10' : 'bg-muted'}`}>
+              {formatPercent(pnlPct)}
+            </span>
+          )}
         </td>
-        <td data-label="%" className={`py-2.5 pr-4 text-right tabular-nums ${pnlPctCls}`}>
-          {pnlPct != null ? formatPercent(pnlPct) : '—'}
-        </td>
-        <td data-label="Portfolios" className="py-2.5 pr-4 text-xs text-muted-foreground truncate max-w-[180px]">
-          {h.portfolioNames.join(', ')}
+        <td data-label="Portfolios" className="py-3.5 pr-5 text-xs text-muted-foreground">
+          <div className="flex max-w-[11rem] flex-wrap gap-1">
+            {h.portfolioNames.map((n) => (
+              <span key={n} className="truncate rounded-full bg-muted px-2 py-0.5 ring-1 ring-border/70">{n}</span>
+            ))}
+          </div>
         </td>
       </tr>
       {isOpen && (
         <tr>
-          <td data-fullrow colSpan={10} className="bg-muted/20 dark:bg-muted/10 p-0 border-t border-border">
+          <td data-fullrow colSpan={8} className="bg-muted/20 dark:bg-muted/10 p-0 border-t border-border">
             <div className="px-4 py-4 space-y-4">
               {portfolioBreakdown.length > 1 && (
                 <PortfolioBreakdown rows={portfolioBreakdown} />
