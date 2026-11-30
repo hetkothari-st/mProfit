@@ -97,6 +97,26 @@ export function GoogleSignInButton({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // The button is Google's own iframe, so it can only be shaped through the options
+  // it accepts. Match it to the page: pill like the Sign in button, a dark button on
+  // the dark theme, and exactly as wide as the form (Google allows 200 to 400px).
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [boxWidth, setBoxWidth] = useState(0);
+  useEffect(() => {
+    const mo = new MutationObserver(() => setIsDark(document.documentElement.classList.contains('dark')));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, []);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const measure = () => setBoxWidth(Math.round(el.getBoundingClientRect().width));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
   const [pendingRestore, setPendingRestore] = useState<{ idToken: string; scheduledFor: string } | null>(null);
@@ -161,19 +181,21 @@ export function GoogleSignInButton({
           ux_mode: 'popup',
           auto_select: false,
         });
+        // Re-rendering replaces the iframe, so clear the old one first.
+        containerRef.current.innerHTML = '';
         gsi.renderButton(containerRef.current, {
-          theme: 'outline',
+          theme: isDark ? 'filled_black' : 'outline',
           size: 'large',
-          shape: 'rectangular',
+          shape: 'pill',
           text,
-          logo_alignment: 'left',
-          width: containerRef.current.clientWidth || 320,
+          logo_alignment: 'center',
+          width: Math.min(400, Math.max(200, boxWidth || containerRef.current.clientWidth || 320)),
         });
       })
       .catch((err) => setLoadError(String(err?.message ?? err)));
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientId, text]);
+  }, [clientId, text, isDark, boxWidth]);
 
   if (!clientId) {
     return (
@@ -193,7 +215,7 @@ export function GoogleSignInButton({
           onCancel={() => setPendingRestore(null)}
         />
       )}
-      <div ref={containerRef} className="flex justify-center min-h-[40px]" />
+      <div ref={containerRef} className="mx-auto flex min-h-[44px] w-full max-w-[400px] items-center justify-center overflow-hidden rounded-full" />
       {loadError && (
         <p className="text-xs text-negative text-center">{loadError}</p>
       )}
