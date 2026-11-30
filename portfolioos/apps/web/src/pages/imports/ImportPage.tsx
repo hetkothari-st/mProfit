@@ -185,19 +185,19 @@ export function ImportPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
-          <CardTitle>Import history</CardTitle>
-          <div className="flex items-center gap-2 flex-wrap">
+      <Card className="overflow-hidden">
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+          <div>
+            <CardTitle>Import history</CardTitle>
+            <p className="mt-1 text-[12.5px] text-muted-foreground">
+              {jobs.length === 0 ? 'Nothing imported yet.' : `${jobs.length} ${jobs.length === 1 ? 'file' : 'files'}, newest first. Removing a record keeps its transactions.`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             {someSelected && (
               <>
                 <span className="text-xs text-muted-foreground">{selected.size} selected</span>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={bulkDelete}
-                  disabled={bulkDeleting}
-                >
+                <Button variant="destructive" size="sm" onClick={bulkDelete} disabled={bulkDeleting}>
                   {bulkDeleting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                   Delete selected
                 </Button>
@@ -206,11 +206,7 @@ export function ImportPage() {
                 </Button>
               </>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => queryClient.invalidateQueries({ queryKey: ['imports'] })}
-            >
+            <Button variant="outline" size="sm" onClick={() => queryClient.invalidateQueries({ queryKey: ['imports'] })}>
               <RefreshCw className="h-3 w-3" /> Refresh
             </Button>
           </div>
@@ -227,149 +223,152 @@ export function ImportPage() {
               />
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="rtable w-full text-sm">
-                <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2 w-8">
-                      <button onClick={toggleAll} className="flex items-center text-muted-foreground hover:text-foreground">
-                        {allSelected
-                          ? <CheckSquare className="h-4 w-4" />
-                          : <Square className="h-4 w-4" />}
-                      </button>
-                    </th>
-                    <th className="text-left font-medium px-4 py-2">File</th>
-                    <th className="text-left font-medium px-4 py-2">Type</th>
-                    <th className="text-left font-medium px-4 py-2">Status</th>
-                    <th className="text-right font-medium px-4 py-2">Rows</th>
-                    <th className="text-right font-medium px-4 py-2">Success</th>
-                    <th className="text-right font-medium px-4 py-2" title="Rows already imported earlier, left alone">Skipped</th>
-                    <th className="text-right font-medium px-4 py-2">Failed</th>
-                    <th className="text-left font-medium px-4 py-2">Uploaded</th>
-                    <th className="text-right font-medium px-4 py-2">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {jobs.map((j) => {
-                    const status = j.status as ImportStatus;
-                    const pwErr = status === 'NEEDS_PASSWORD';
-                    const Icon = STATUS_ICONS[status];
-                    const isRunning = status === 'PROCESSING' || status === 'PENDING';
-                    const issueLabel = importIssueLabel(j);
-                    const headline = importHeadline(j);
-                    const fixHint = importFixHint(j);
-                    return (
-                      <tr key={j.id} className={`hover:bg-muted/30 ${selected.has(j.id) ? 'bg-accent/20' : ''}`}>
-                        <td data-label="" className="px-4 py-2 w-8">
-                          <button onClick={() => toggleOne(j.id)} className="flex items-center text-muted-foreground hover:text-foreground">
-                            {selected.has(j.id)
-                              ? <CheckSquare className="h-4 w-4 text-primary" />
-                              : <Square className="h-4 w-4" />}
-                          </button>
-                        </td>
-                        <td data-label="File" className="px-4 py-2">
-                          <div className="max-w-xs">
-                            <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                              <span className="font-medium truncate">{j.fileName}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td data-label="Type" className="px-4 py-2 text-xs text-muted-foreground">
-                          {importTypeLabel(j.type, j.fileName)}
-                        </td>
-                        <td data-label="Status" className="px-4 py-2">
-                          {pwErr ? (
-                            <button
-                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 transition-colors"
-                              onClick={() => passwordRetry.openForJob(j.id, j.fileName)}
-                              title="Click to enter PDF password"
-                            >
-                              <Lock className="h-3 w-3" />
-                              {IMPORT_STATUS_LABELS[status]}
-                            </button>
-                          ) : (
-                            <span
-                              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_STYLES[status]}`}
-                            >
-                              <Icon className={`h-3 w-3 ${isRunning ? 'animate-spin' : ''}`} />
-                              {IMPORT_STATUS_LABELS[status]}
+            <>
+              <div className="flex items-center gap-3 border-b border-border/60 bg-muted/30 px-5 py-2 text-[12px] text-muted-foreground">
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  aria-label={allSelected ? 'Deselect all imports' : 'Select all imports'}
+                  className="flex items-center gap-2 hover:text-foreground"
+                >
+                  {allSelected ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4" />}
+                  Select all
+                </button>
+              </div>
+              <ul className="divide-y divide-border/60">
+                {jobs.map((j) => {
+                  const status = j.status as ImportStatus;
+                  const pwErr = status === 'NEEDS_PASSWORD';
+                  const Icon = STATUS_ICONS[status];
+                  const isRunning = status === 'PROCESSING' || status === 'PENDING';
+                  const issueLabel = importIssueLabel(j);
+                  const headline = importHeadline(j);
+                  const fixHint = importFixHint(j);
+                  const isSelected = selected.has(j.id);
+                  const counts = [
+                    { label: 'Rows', value: j.totalRows, tone: '' },
+                    { label: 'Imported', value: j.successRows, tone: 'text-positive' },
+                    { label: 'Skipped', value: j.totalRows == null ? null : importSkippedCount(j), tone: 'text-muted-foreground', hint: 'Rows already imported earlier, left alone' },
+                    { label: 'Failed', value: j.failedRows, tone: j.failedRows ? 'text-negative' : 'text-muted-foreground' },
+                  ];
+                  return (
+                    <li key={j.id} className={`px-5 py-4 transition-colors hover:bg-muted/30 ${isSelected ? 'bg-accent/15' : ''}`}>
+                      <div className="flex items-start gap-3.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleOne(j.id)}
+                          aria-label={`${isSelected ? 'Deselect' : 'Select'} ${j.fileName}`}
+                          className="mt-2.5 flex shrink-0 items-center text-muted-foreground hover:text-foreground"
+                        >
+                          {isSelected ? <CheckSquare className="h-4 w-4 text-primary" /> : <Square className="h-4 w-4" />}
+                        </button>
+
+                        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${STATUS_STYLES[status]}`} aria-hidden>
+                          <Icon className={`h-5 w-5 ${isRunning ? 'animate-spin' : ''}`} />
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <span className="min-w-0 max-w-full truncate text-[15px] font-semibold" title={j.fileName}>
+                              {j.fileName}
                             </span>
-                          )}
-                          {headline && (
-                            <div className="mt-1 max-w-[16rem] text-[11px] leading-snug text-muted-foreground">{headline}</div>
-                          )}
-                          {fixHint && (
-                            <div className="mt-1 max-w-[16rem] text-[11px] leading-snug text-foreground">{fixHint}</div>
-                          )}
-                        </td>
-                        <td data-label="Rows" className="px-4 py-2 text-right tabular-nums">{j.totalRows ?? '—'}</td>
-                        <td data-label="Success" className="px-4 py-2 text-right tabular-nums text-positive">
-                          {j.successRows ?? '—'}
-                        </td>
-                        <td data-label="Skipped" className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                          {j.totalRows == null ? '—' : importSkippedCount(j)}
-                        </td>
-                        <td data-label="Failed" className="px-4 py-2 text-right tabular-nums text-negative">
-                          {j.failedRows ?? '—'}
-                        </td>
-                        <td data-label="Uploaded" className="px-4 py-2 text-xs text-muted-foreground">
-                          {formatDateTimeIST(j.createdAt)}
-                        </td>
-                        <td data-fullrow className="px-4 py-2">
-                          <div className="flex flex-wrap justify-end gap-1">
-                            {!pwErr && issueLabel && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setViewError(j)}
+                            {pwErr ? (
+                              <button
+                                type="button"
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/20 dark:text-amber-300"
+                                onClick={() => passwordRetry.openForJob(j.id, j.fileName)}
+                                title="Click to enter PDF password"
                               >
-                                <AlertTriangle className="h-3 w-3" />
-                                {issueLabel}
-                              </Button>
+                                <Lock className="h-3 w-3" />
+                                {IMPORT_STATUS_LABELS[status]}
+                              </button>
+                            ) : (
+                              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[status]}`}>
+                                <Icon className={`h-3 w-3 ${isRunning ? 'animate-spin' : ''}`} />
+                                {IMPORT_STATUS_LABELS[status]}
+                              </span>
                             )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => importsApi.download(j.id, j.fileName)}
-                              title="Download source file"
-                            >
-                              <Download className="h-4 w-4" />
-                              {/* Phones: no hover tooltip, so say what it does. */}
-                              <span className="sm:hidden">Download</span>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={reprocessMutation.isPending}
-                              onClick={() => reprocessMutation.mutate(j.id)}
-                              title="Reprocess"
-                            >
-                              <RefreshCw className="h-3 w-3" />
-                              <span className="sm:hidden">Reprocess</span>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={removeMutation.isPending}
-                              onClick={() => {
-                                if (confirm('Delete this import record? Transactions will be kept.')) {
-                                  removeMutation.mutate(j.id);
-                                }
-                              }}
-                              title="Delete"
-                            >
-                              <Trash2 className="h-3 w-3 text-negative" />
-                              <span className="sm:hidden text-negative">Delete</span>
-                            </Button>
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+                            {importTypeLabel(j.type, j.fileName)} · {formatDateTimeIST(j.createdAt)}
+                          </p>
+
+                          {(headline || fixHint) && (
+                            <div className="mt-2.5 max-w-prose rounded-lg bg-muted/40 px-3 py-2.5 text-[12.5px] leading-snug">
+                              {headline && <p className="text-muted-foreground">{headline}</p>}
+                              {fixHint && <p className={`font-medium text-foreground ${headline ? 'mt-1.5' : ''}`}>{fixHint}</p>}
+                            </div>
+                          )}
+
+                          {/* Phones: the counts sit under the file; wider screens give them their own column. */}
+                          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-muted-foreground md:hidden">
+                            {counts.filter((c) => c.value != null).map((c) => (
+                              <span key={c.label}>
+                                <span className={`font-semibold tabular-nums ${c.tone}`}>{c.value}</span> {c.label.toLowerCase()}
+                              </span>
+                            ))}
+                          </p>
+                        </div>
+
+                        <dl className="hidden shrink-0 grid-cols-4 gap-5 text-center md:grid">
+                          {counts.map((c) => (
+                            <div key={c.label} className="min-w-[3.25rem]" title={c.hint}>
+                              <dd className={`text-[17px] font-semibold tabular-nums ${c.value == null ? 'text-muted-foreground' : c.tone}`}>{c.value ?? '—'}</dd>
+                              <dt className="mt-0.5 text-[11px] text-muted-foreground">{c.label}</dt>
+                            </div>
+                          ))}
+                        </dl>
+
+                        <div className="flex shrink-0 items-center gap-0.5">
+                          {!pwErr && issueLabel && (
+                            <Button variant="ghost" size="sm" onClick={() => setViewError(j)} className="mr-1 h-8 gap-1.5 rounded-full px-3 text-amber-700 dark:text-amber-300">
+                              <AlertTriangle className="h-3.5 w-3.5" />
+                              {issueLabel}
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                            onClick={() => importsApi.download(j.id, j.fileName)}
+                            aria-label={`Download ${j.fileName}`}
+                            title="Download source file"
+                          >
+                            <Download className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                            disabled={reprocessMutation.isPending}
+                            onClick={() => reprocessMutation.mutate(j.id)}
+                            aria-label={`Reprocess ${j.fileName}`}
+                            title="Reprocess"
+                          >
+                            <RefreshCw className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0 text-muted-foreground hover:text-negative"
+                            disabled={removeMutation.isPending}
+                            onClick={() => {
+                              if (confirm('Delete this import record? Transactions will be kept.')) {
+                                removeMutation.mutate(j.id);
+                              }
+                            }}
+                            aria-label={`Delete ${j.fileName}`}
+                            title="Delete"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
         </CardContent>
       </Card>
