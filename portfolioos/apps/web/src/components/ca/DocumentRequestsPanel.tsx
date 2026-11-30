@@ -53,11 +53,14 @@ export function DocumentRequestsPanel({
         dueDate: due || null,
         note: note.trim() || null,
       }),
-    onSuccess: () => {
+    onSuccess: (res) => {
       setTitle('');
       setDue('');
       setNote('');
-      toast.success('Request sent');
+      toast.success(
+        res.email.emailed ? `Request sent and emailed to ${res.email.to}` : `Request sent. ${res.email.note ?? ''}`.trim(),
+        { duration: 7000 },
+      );
       refresh();
     },
     onError,

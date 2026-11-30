@@ -8,9 +8,11 @@ import {
   listSeats,
   mySeats,
   peekStaffInvitation,
+  resendStaffInvite,
   revokeSeat,
   unassignClient,
 } from '../services/ca/caFirmSeats.service.js';
+import { emailStaffInvite } from '../services/ca/caEmails.service.js';
 
 export async function listSeatsHandler(req: Request, res: Response): Promise<void> {
   ok(res, await listSeats(req.user!.id));
@@ -18,7 +20,17 @@ export async function listSeatsHandler(req: Request, res: Response): Promise<voi
 
 export async function inviteStaffHandler(req: Request, res: Response): Promise<void> {
   const body = z.object({ name: z.string().max(80), email: z.string().max(200) }).parse(req.body);
-  created(res, await inviteStaff(req.user!.id, body));
+  const { seat, token } = await inviteStaff(req.user!.id, body);
+  // The invitation exists whether or not the mail goes; the link is returned either way.
+  const email = await emailStaffInvite(req.user!.id, seat, token);
+  created(res, { seat, token, email });
+}
+
+/** A fresh link for an invitation nobody has accepted, emailed again. */
+export async function resendStaffInviteHandler(req: Request, res: Response): Promise<void> {
+  const { seat, token } = await resendStaffInvite(req.user!.id, String(req.params.id));
+  const email = await emailStaffInvite(req.user!.id, seat, token);
+  ok(res, { seat, token, email });
 }
 
 export async function assignClientHandler(req: Request, res: Response): Promise<void> {

@@ -696,6 +696,10 @@ model Invoice {
   paidOn        DateTime?     @db.Date
   paymentNote   String?
   cancelledAt   DateTime?
+  /// Emailed to the client: how many times, when, and to which address.
+  emailCount    Int           @default(0)
+  lastEmailedAt DateTime?
+  lastEmailedTo String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   lines         InvoiceLine[]
@@ -5478,6 +5482,7 @@ enum CaAuditAction {
   DOCUMENT_REQUEST_CLOSED
   STAFF_ASSIGNED
   STAFF_UNASSIGNED
+  INVOICE_EMAILED
 }
 
 /// A user's data-encryption key, wrapped by the KEK (lib/userKeys). Never

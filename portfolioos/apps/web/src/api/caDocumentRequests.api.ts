@@ -42,6 +42,12 @@ export interface MyDocumentRequest {
   askedBy: string;
 }
 
+export interface RequestEmailOutcome {
+  emailed: boolean;
+  to: string | null;
+  note: string | null;
+}
+
 export interface AskInput {
   title: string;
   note?: string | null;
@@ -55,8 +61,8 @@ export const caDocumentRequestsApi = {
     const { data } = await api.get<ApiResponse<CaDocumentRequest[]>>(`/api/ca/clients/${clientId}/document-requests`);
     return unwrap(data);
   },
-  async ask(clientId: string, input: AskInput): Promise<CaDocumentRequest> {
-    const { data } = await api.post<ApiResponse<CaDocumentRequest>>(`/api/ca/clients/${clientId}/document-requests`, input);
+  async ask(clientId: string, input: AskInput): Promise<CaDocumentRequest & { email: RequestEmailOutcome }> {
+    const { data } = await api.post<ApiResponse<CaDocumentRequest & { email: RequestEmailOutcome }>>(`/api/ca/clients/${clientId}/document-requests`, input);
     return unwrap(data);
   },
   async close(clientId: string, id: string, outcome: 'ACCEPTED' | 'CANCELLED'): Promise<void> {

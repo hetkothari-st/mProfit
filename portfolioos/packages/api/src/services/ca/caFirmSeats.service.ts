@@ -89,6 +89,25 @@ export async function inviteStaff(
   return { seat: toView(seat), token };
 }
 
+/**
+ * A fresh link for an invitation nobody has accepted: the old one stops
+ * working. The token is only ever held as a hash, so a link can be sent when
+ * it is created or re-issued here, never looked up later.
+ */
+export async function resendStaffInvite(ownerId: string, seatId: string): Promise<{ seat: SeatView; token: string }> {
+  const seat = await ownSeat(ownerId, seatId);
+  if (seat.status !== 'PENDING') {
+    throw new BadRequestError(seat.status === 'ACTIVE' ? 'That invitation was already accepted.' : 'That invitation was withdrawn. Invite them again.');
+  }
+  const { token, hash } = newInviteToken(32);
+  const updated = await prisma.firmSeat.update({
+    where: { id: seatId },
+    data: { inviteTokenHash: hash, inviteExpiresAt: new Date(Date.now() + INVITE_TTL_MS) },
+    include: { clients: { select: { clientId: true } } },
+  });
+  return { seat: toView(updated), token };
+}
+
 /** Who is inviting, before the invitee signs in. Nothing else about the firm. */
 export async function peekStaffInvitation(token: string) {
   const seat = await runAsSystem(() =>

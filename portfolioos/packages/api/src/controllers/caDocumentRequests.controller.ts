@@ -12,6 +12,7 @@ import {
   listMyDocumentRequests,
   requestDocument,
 } from '../services/ca/caDocumentRequests.service.js';
+import { emailDocumentRequest } from '../services/ca/caEmails.service.js';
 
 const askBody = z.object({
   title: z.string().max(200),
@@ -27,7 +28,10 @@ export async function listClientRequestsHandler(req: Request, res: Response): Pr
 }
 
 export async function requestDocumentHandler(req: Request, res: Response): Promise<void> {
-  created(res, await requestDocument(req.user!.id, String(req.params.clientId), askBody.parse(req.body), req));
+  const row = await requestDocument(req.user!.id, String(req.params.clientId), askBody.parse(req.body), req);
+  // The request is already in the client's inbox; the email is a nudge on top of it.
+  const email = await emailDocumentRequest(req.user!.id, row.id);
+  created(res, { ...row, email });
 }
 
 export async function closeRequestHandler(req: Request, res: Response): Promise<void> {

@@ -4,6 +4,8 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const api = vi.hoisted(() => ({ list: vi.fn(), ask: vi.fn(), close: vi.fn(), downloadDocument: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('react-hot-toast', () => ({ default: toast }));
 vi.mock('@/api/caDocumentRequests.api', async (orig) => ({
   ...(await orig<typeof import('@/api/caDocumentRequests.api')>()),
   caDocumentRequestsApi: api,
@@ -13,6 +15,8 @@ import { DocumentRequestsPanel } from './DocumentRequestsPanel';
 
 beforeEach(() => {
   for (const f of Object.values(api)) f.mockReset().mockResolvedValue(undefined);
+  toast.success.mockReset();
+  api.ask.mockResolvedValue({ id: 'new', email: { emailed: true, to: 'asha@example.test', note: null } });
   api.list.mockResolvedValue([
     { id: 'r1', clientId: 'c1', title: 'Form 16', note: null, financialYear: '2025-26', dueDate: null, status: 'UPLOADED', documentId: 'd1', clientNote: null, respondedAt: null, createdAt: '2026-11-20T00:00:00Z' },
     { id: 'r2', clientId: 'c1', title: 'Rent receipts', note: null, financialYear: null, dueDate: null, status: 'NOT_APPLICABLE', documentId: null, clientNote: 'I do not pay rent.', respondedAt: null, createdAt: '2026-11-20T00:00:00Z' },
@@ -48,6 +52,32 @@ describe('DocumentRequestsPanel', () => {
     await waitFor(() => expect(api.downloadDocument).toHaveBeenCalledWith('c1', 'd1', null));
     fireEvent.click(screen.getAllByRole('button', { name: /^accept$/i })[0]!);
     await waitFor(() => expect(api.close).toHaveBeenCalledWith('c1', 'r1', 'ACCEPTED'));
+  });
+});
+
+describe('DocumentRequestsPanel email result', () => {
+  async function send() {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <DocumentRequestsPanel clientId="c1" />
+      </QueryClientProvider>,
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: /document to ask for/i }), { target: { value: 'Form 16' } });
+    fireEvent.click(screen.getByRole('button', { name: /send request/i }));
+  }
+
+  it('says where the email went', async () => {
+    await send();
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(toast.success.mock.calls[0]![0]).toBe('Request sent and emailed to asha@example.test');
+  });
+
+  it('says the request still reached the inbox when the email did not go', async () => {
+    api.ask.mockResolvedValue({ id: 'new', email: { emailed: false, to: null, note: 'This client has no email on record. They will still see the request in their inbox.' } });
+    await send();
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(toast.success.mock.calls[0]![0]).toMatch(/Request sent\. This client has no email on record/);
   });
 });
 

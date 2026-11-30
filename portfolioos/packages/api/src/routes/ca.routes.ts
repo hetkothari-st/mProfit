@@ -104,6 +104,7 @@ import {
   invoicePdfHandler,
   markInvoicePaidHandler,
   cancelInvoiceHandler,
+  emailInvoiceHandler,
   billingDefaultsHandler,
 } from '../controllers/caInvoice.controller.js';
 
@@ -113,6 +114,7 @@ import {
   assignClientHandler,
   unassignClientHandler,
   revokeSeatHandler,
+  resendStaffInviteHandler,
   peekStaffInvitationHandler,
   acceptStaffInvitationHandler,
   mySeatsHandler,
@@ -178,6 +180,7 @@ caRouter.get('/invoices/:id', asyncHandler(getInvoiceHandler));
 caRouter.get('/invoices/:id/pdf', asyncHandler(invoicePdfHandler));
 caRouter.post('/invoices/:id/paid', asyncHandler(markInvoicePaidHandler));
 caRouter.post('/invoices/:id/cancel', asyncHandler(cancelInvoiceHandler));
+caRouter.post('/invoices/:id/email', asyncHandler(emailInvoiceHandler));
 caRouter.get('/clients/:clientId/billing-defaults', asyncHandler(billingDefaultsHandler));
 
 // Firm seats (the CA's own staff). Inviting is part of running a practice,
@@ -187,6 +190,7 @@ caRouter.post('/seats', requireAdvisorPlan, asyncHandler(inviteStaffHandler));
 caRouter.post('/seats/:id/clients', asyncHandler(assignClientHandler));
 caRouter.delete('/seats/:id/clients/:clientId', asyncHandler(unassignClientHandler));
 caRouter.post('/seats/:id/revoke', asyncHandler(revokeSeatHandler));
+caRouter.post('/seats/:id/resend', asyncHandler(resendStaffInviteHandler));
 
 // Grants
 caRouter.post('/clients', requireAdvisorPlan, asyncHandler(createManagedClientHandler));

@@ -174,6 +174,17 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
     onError,
   });
   const cancel = useMutation({ mutationFn: () => caInvoiceApi.cancel(inv.id), onSuccess: refresh, onError });
+  const [confirmEmail, setConfirmEmail] = useState(false);
+  const email = useMutation({
+    mutationFn: () => caInvoiceApi.email(inv.id),
+    onSuccess: (res) => {
+      setConfirmEmail(false);
+      if (res.email.emailed) toast.success(`Emailed to ${res.email.to}`);
+      else toast.error(res.email.note ?? 'The email could not be sent');
+      refresh();
+    },
+    onError,
+  });
 
   return (
     <tr className={cn(inv.status === 'CANCELLED' && 'text-muted-foreground')}>
@@ -188,6 +199,11 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
           {STATUS_LABEL[inv.status]}
         </span>
         {inv.paidOn && <span className="block text-[12px] text-muted-foreground">on {fmtDate(inv.paidOn)}</span>}
+        {inv.lastEmailedAt && (
+          <span className="block text-[12px] text-muted-foreground">
+            Emailed to {inv.lastEmailedTo} on {fmtDate(inv.lastEmailedAt)}
+          </span>
+        )}
       </td>
       <td className="px-3 py-2.5">
         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -198,6 +214,21 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
           >
             <FileDown className="h-3.5 w-3.5" /> PDF
           </Button>
+          {inv.status !== 'CANCELLED' &&
+            (confirmEmail ? (
+              <>
+                <Button size="sm" onClick={() => email.mutate()} disabled={email.isPending}>
+                  Email PDF to client
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirmEmail(false)}>
+                  Not now
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setConfirmEmail(true)}>
+                {inv.emailCount > 0 ? 'Email again' : 'Email'}
+              </Button>
+            ))}
           {inv.status === 'ISSUED' &&
             (paying ? (
               <>

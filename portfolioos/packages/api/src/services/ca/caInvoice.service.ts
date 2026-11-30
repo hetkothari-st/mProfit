@@ -120,6 +120,10 @@ export interface InvoiceDto {
   status: InvoiceStatus;
   paidOn: string | null;
   paymentNote: string | null;
+  /** Emailed to the client: how many times, when, to which address. */
+  emailCount: number;
+  lastEmailedAt: string | null;
+  lastEmailedTo: string | null;
   lines: Array<{ description: string; sac: string | null; amount: string; gstRatePct: string }>;
 }
 
@@ -144,6 +148,9 @@ function toDto(inv: Invoice & { lines?: InvoiceLine[] }): InvoiceDto {
     status: inv.status,
     paidOn: inv.paidOn ? day(inv.paidOn) : null,
     paymentNote: inv.paymentNote,
+    emailCount: inv.emailCount,
+    lastEmailedAt: inv.lastEmailedAt ? inv.lastEmailedAt.toISOString() : null,
+    lastEmailedTo: inv.lastEmailedTo,
     lines: (inv.lines ?? [])
       .sort((a, b) => a.position - b.position)
       .map((l) => ({
