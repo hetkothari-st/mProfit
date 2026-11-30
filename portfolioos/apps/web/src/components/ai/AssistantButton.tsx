@@ -162,9 +162,9 @@ export function AssistantButton() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          // Phones: 40px, just above the 3.5rem tab bar. At 48px floating 2.5rem
+          // Phones: 44px, just above the 3.5rem tab bar. At 48px floating 2.5rem
           // higher it covered tiles and buttons at the right edge on load.
-          className={`fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-6 right-3 sm:right-6 z-30 h-10 w-10 md:h-12 md:w-12 rounded-full bg-accent text-accent-foreground shadow-lg hover:shadow-xl transition-[box-shadow,transform,opacity] duration-200 flex items-center justify-center group ${tucked ? 'pointer-events-none translate-x-20 opacity-0' : ''}`}
+          className={`fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-6 right-3 sm:right-6 z-30 h-11 w-11 md:h-14 md:w-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:shadow-xl transition-[box-shadow,transform,opacity] duration-200 flex items-center justify-center group ${tucked ? 'pointer-events-none translate-x-20 opacity-0' : ''}`}
           aria-label="Open AI Assistant"
           title="Ask the AI Assistant"
         >
@@ -176,9 +176,8 @@ export function AssistantButton() {
             />
           )}
           <AssistantIcon
-            className="relative h-5 w-5 group-hover:scale-110 transition-transform"
-
-            strokeWidth={1.9}
+            className="relative h-7 w-7 md:h-9 md:w-9 group-hover:scale-110 transition-transform"
+            strokeWidth={1.7}
           />
         </button>
       )}
