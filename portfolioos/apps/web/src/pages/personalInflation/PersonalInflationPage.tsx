@@ -31,6 +31,7 @@ import { GoalImpactCard } from './GoalImpactCard';
 import { InflationHero } from './InflationHero';
 import { BankSpendingCard, SourceChip } from './BankSpendingCard';
 import { formatCpiMonth, formatRatePct } from './personalInflationView';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const SOURCE_LABEL: Record<InflationItemView['rateSource'], string> = {
   OFFICIAL: 'Official',
@@ -51,6 +52,7 @@ export function PersonalInflationPage() {
   const [editing, setEditing] = useState<InflationItemView | null>(null);
   const [preset, setPreset] = useState<Partial<InflationItemInput> | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const isPhone = useMediaQuery('(max-width: 767px)');
 
   const { data, isLoading } = useQuery({
     queryKey: PERSONAL_INFLATION_QUERY_KEY,
@@ -153,10 +155,10 @@ export function PersonalInflationPage() {
       <BankSpendingCard data={data} />
 
       <section className="rounded-xl border bg-card" aria-labelledby="pi-expenses">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5 sm:px-6">
+        <div className="px-5 pt-5 sm:px-6">
           <h2 id="pi-expenses" className="font-display text-2xl">Your expenses</h2>
           {data.items.length > 0 && (
-            <p className="text-xs text-muted-foreground">Yearly cost now, and what it grows to</p>
+            <p className="mt-1 text-[13px] text-muted-foreground">Yearly cost now, and what it grows to</p>
           )}
         </div>
         {basket.length === 0 && bankRows.length === 0 ? (
@@ -169,6 +171,101 @@ export function PersonalInflationPage() {
             />
           </div>
         ) : (
+          isPhone ? (
+            <ul className="mt-4 space-y-2.5 px-3.5 pb-4">
+              {bankRows.map((c) => {
+                const last = c.projections.length - 1;
+                return (
+                  <li key={`bank:${c.category}`} className="rounded-2xl border border-border/70 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words text-[15px] font-semibold leading-snug">
+                          {SPEND_CATEGORY_LABELS[c.category as keyof typeof SPEND_CATEGORY_LABELS] ?? c.category}
+                        </p>
+                        <p className="mt-0.5 text-[12px] text-muted-foreground">From your bank</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="numeric text-[17px] font-semibold">{inr(c.annualAmount)}</p>
+                        <p className="text-[11px] text-muted-foreground">a year now</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="numeric rounded-full bg-muted px-2.5 py-0.5 text-[12px] font-semibold">
+                        {formatRatePct(c.rate)} <span className="font-normal text-muted-foreground">a year</span>
+                      </span>
+                      <SourceChip method={c.method} />
+                    </div>
+                    <ProjectionGrid horizons={data.horizons} values={c.projections} last={last} />
+                  </li>
+                );
+              })}
+              {basket.map((it) => {
+                const hot = headlineRate != null && it.resolvedRate != null && new Decimal(it.resolvedRate).greaterThan(headlineRate);
+                const last = it.projections.length - 1;
+                return (
+                  <li key={it.id} className={cn('rounded-2xl border border-border/70 p-4', it.coveredByBank && 'bg-muted/20 text-muted-foreground')}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words text-[15px] font-semibold leading-snug">{it.name}</p>
+                        <p className="mt-0.5 text-[12px] text-muted-foreground">
+                          {cpiDivisionLabel(it.divisionCode)}{bankRows.length > 0 && ' · Added by you'}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="numeric text-[17px] font-semibold">{inr(it.annualAmount)}</p>
+                        <p className="text-[11px] text-muted-foreground">a year now</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className={cn('numeric rounded-full px-2.5 py-0.5 text-[12px] font-semibold', hot ? 'bg-warning/15 text-warning' : 'bg-muted')}>
+                        {formatRatePct(it.resolvedRate)} <span className="font-normal text-muted-foreground">a year</span>
+                      </span>
+                      <span className="text-[12px] text-muted-foreground">{SOURCE_LABEL[it.rateSource]}</span>
+                      {it.historyRate && it.rateSource !== 'HISTORY' && (
+                        <span className="text-[12px] text-muted-foreground">· History: {formatRatePct(it.historyRate)}</span>
+                      )}
+                    </div>
+                    {it.rateNote && <p className="mt-2 text-[12px] leading-snug text-warning">{NOTE_LABEL[it.rateNote]}</p>}
+                    {(it.coveredByBank || (it.countAnyway && bankRows.length > 0)) && (
+                      <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[12px]">
+                        <span>{it.coveredByBank ? 'Already in your bank data, so not counted twice' : 'Counted even though your bank shows it'}</span>
+                        <button type="button" disabled={countMut.isPending}
+                          className="underline underline-offset-2 hover:text-foreground"
+                          onClick={() => toggleCountAnyway(it)}>
+                          {it.coveredByBank ? 'Count it anyway' : 'Undo'}
+                        </button>
+                      </p>
+                    )}
+                    {it.notes && <p className="mt-2 text-[12px] leading-snug text-muted-foreground/90">{it.notes}</p>}
+                    <ProjectionGrid horizons={data.horizons} values={it.projections} last={last} />
+                    <div className="-mb-1 mt-2 flex justify-end">{itemActions(it)}</div>
+                  </li>
+                );
+              })}
+              <li className="rounded-2xl border-2 border-foreground/20 bg-muted/50 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-semibold">Total</p>
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">
+                      {bankRows.length > 0
+                        ? `${bankRows.length} from your bank, ${countedItems} added by you`
+                        : `${basket.length} ${basket.length === 1 ? 'expense' : 'expenses'}`}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="numeric text-[17px] font-semibold">{inr(data.totals.annualAmount)}</p>
+                    <p className="text-[11px] text-muted-foreground">a year now</p>
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <span className="numeric rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-semibold text-accent-ink">
+                    {formatRatePct(data.personalRate)} <span className="font-normal text-muted-foreground">your rate</span>
+                  </span>
+                </div>
+                <ProjectionGrid horizons={data.horizons} values={data.totals.projections} last={data.totals.projections.length - 1} />
+              </li>
+            </ul>
+          ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm min-w-[780px]">
               <thead>
@@ -271,6 +368,7 @@ export function PersonalInflationPage() {
               </tfoot>
             </table>
           </div>
+          )
         )}
         {outside.length > 0 && (
           <div className="border-t px-5 py-4 sm:px-6">
@@ -280,10 +378,10 @@ export function PersonalInflationPage() {
             </p>
             <ul className="mt-2 divide-y">
               {outside.map((it) => (
-                <li key={it.id} className="group flex items-center justify-between gap-3 py-2 text-sm">
+                <li key={it.id} className="group flex items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="min-w-0">
-                    <span className="font-medium">{it.name}</span>
-                    <span className="text-muted-foreground"> · <span className="numeric">{inr(it.annualAmount)}</span> a year</span>
+                    <span className="block font-medium">{it.name}</span>
+                    <span className="text-[12.5px] text-muted-foreground"><span className="numeric">{inr(it.annualAmount)}</span> a year</span>
                   </span>
                   <span className="whitespace-nowrap">{itemActions(it)}</span>
                 </li>
@@ -311,6 +409,20 @@ export function PersonalInflationPage() {
         onSave={(input) => saveMut.mutate(input)}
       />
     </div>
+  );
+}
+
+/** The "what it grows to" figures on a phone card: In 1 / 3 / 5 / 10 yr, the last one emphasised. */
+function ProjectionGrid({ horizons, values, last }: { horizons: number[]; values: Array<string | null>; last: number }) {
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-border/60 pt-3">
+      {values.map((v, i) => (
+        <div key={i}>
+          <dt className="text-[11px] text-muted-foreground">In {horizons[i]} yr</dt>
+          <dd className={cn('numeric mt-0.5 text-[14px]', i === last ? 'font-semibold text-foreground' : 'text-muted-foreground')}>{inr(v)}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
