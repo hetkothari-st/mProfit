@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { fmtDate, inviteLinkStatus } from '@/components/ca/accessModel';
 import { caApi, type CaClient } from '@/api/ca.api';
-import { caFirmSeatsApi, seatInviteLink, type Seat } from '@/api/caFirmSeats.api';
+import { caFirmSeatsApi, seatInviteLink, type EmailOutcome, type Seat } from '@/api/caFirmSeats.api';
 
 const KEY = ['ca', 'seats'];
 
@@ -25,11 +25,11 @@ export function StaffPage() {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [link, setLink] = useState<string | null>(null);
+  const [link, setLink] = useState<{ url: string; email: EmailOutcome } | null>(null);
   const invite = useMutation({
     mutationFn: () => caFirmSeatsApi.invite({ name: name.trim(), email: email.trim() }),
     onSuccess: (res) => {
-      setLink(seatInviteLink(res.token));
+      setLink({ url: seatInviteLink(res.token), email: res.email });
       setName('');
       setEmail('');
       qc.invalidateQueries({ queryKey: KEY });
@@ -64,13 +64,16 @@ export function StaffPage() {
         </Button>
         {link && (
           <div className="flex w-full flex-wrap items-center gap-2 rounded-lg bg-muted/30 px-3 py-2 text-[12.5px]">
-            <span className="text-muted-foreground">Send them this link (works once, for 14 days):</span>
-            <code className="break-all">{link}</code>
+            <span className={link.email.emailed ? 'text-positive' : 'text-warning'}>
+              {link.email.emailed ? `Emailed to ${link.email.to}.` : link.email.note}
+            </span>
+            <span className="text-muted-foreground">The link works once, for 14 days:</span>
+            <code className="break-all">{link.url}</code>
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() => navigator.clipboard?.writeText(link).then(() => toast.success('Link copied'))}
+              onClick={() => navigator.clipboard?.writeText(link.url).then(() => toast.success('Link copied'))}
             >
               <Copy className="h-3.5 w-3.5" /> Copy
             </Button>
@@ -104,6 +107,15 @@ function SeatCard({ seat: s, clients }: { seat: Seat; clients: CaClient[] }) {
   const [confirming, setConfirming] = useState(false);
   const revoke = useMutation({ mutationFn: () => caFirmSeatsApi.revoke(s.id), onSuccess: refresh, onError });
   const link = s.status === 'PENDING' ? inviteLinkStatus(s.inviteExpiresAt) : null;
+  const resend = useMutation({
+    mutationFn: () => caFirmSeatsApi.resend(s.id),
+    onSuccess: (res) => {
+      toast.success(res.email.emailed ? `Emailed again to ${res.email.to}` : (res.email.note ?? 'Could not email'));
+      if (!res.email.emailed) void navigator.clipboard?.writeText(seatInviteLink(res.token));
+      refresh();
+    },
+    onError,
+  });
 
   return (
     <li className="rounded-xl border border-border/70 px-4 py-3">
@@ -131,9 +143,16 @@ function SeatCard({ seat: s, clients }: { seat: Seat; clients: CaClient[] }) {
             </Button>
           </div>
         ) : (
-          <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setConfirming(true)}>
-            Remove
-          </Button>
+          <div className="flex gap-1.5">
+            {s.status === 'PENDING' && (
+              <Button size="sm" variant="outline" disabled={resend.isPending} onClick={() => resend.mutate()}>
+                Email again
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setConfirming(true)}>
+              Remove
+            </Button>
+          </div>
         )}
       </div>
 

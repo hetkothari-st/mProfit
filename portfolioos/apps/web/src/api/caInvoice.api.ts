@@ -48,7 +48,16 @@ export interface Invoice {
   status: InvoiceStatus;
   paidOn: string | null;
   paymentNote: string | null;
+  emailCount: number;
+  lastEmailedAt: string | null;
+  lastEmailedTo: string | null;
   lines: InvoiceLineInput[];
+}
+
+export interface InvoiceEmailOutcome {
+  emailed: boolean;
+  to: string | null;
+  note: string | null;
 }
 
 export interface InvoiceList {
@@ -92,6 +101,11 @@ export const caInvoiceApi = {
   },
   async setPaid(id: string, input: { paid: boolean; paidOn?: string; paymentNote?: string | null }): Promise<void> {
     await api.post(`/api/ca/invoices/${id}/paid`, input);
+  },
+  /** Email the PDF to the address on record for the client. */
+  async email(id: string): Promise<{ email: InvoiceEmailOutcome; invoice: Invoice }> {
+    const { data } = await api.post<ApiResponse<{ email: InvoiceEmailOutcome; invoice: Invoice }>>(`/api/ca/invoices/${id}/email`);
+    return unwrap(data);
   },
   async cancel(id: string): Promise<void> {
     await api.post(`/api/ca/invoices/${id}/cancel`);

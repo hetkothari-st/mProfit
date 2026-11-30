@@ -14,6 +14,7 @@ import {
   renderInvoicePdf,
   savePracticeProfile,
 } from '../services/ca/caInvoice.service.js';
+import { emailInvoice } from '../services/ca/caEmails.service.js';
 
 const fy = z.string().regex(/^\d{4}-\d{2}$/);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -87,6 +88,12 @@ const paidBody = z.object({
 });
 export async function markInvoicePaidHandler(req: Request, res: Response): Promise<void> {
   ok(res, await markInvoicePaid(req.user!.id, String(req.params.id), paidBody.parse(req.body)));
+}
+
+/** POST /api/ca/invoices/:id/email — the PDF, to the address on record for that client. */
+export async function emailInvoiceHandler(req: Request, res: Response): Promise<void> {
+  const email = await emailInvoice(req.user!.id, String(req.params.id), req);
+  ok(res, { email, invoice: await getInvoice(req.user!.id, String(req.params.id)) });
 }
 
 export async function cancelInvoiceHandler(req: Request, res: Response): Promise<void> {

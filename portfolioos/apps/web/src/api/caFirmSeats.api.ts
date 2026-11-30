@@ -13,6 +13,19 @@ export interface Seat {
   clientIds: string[];
 }
 
+/** Whether the email went, in words the CA can act on when it did not. */
+export interface EmailOutcome {
+  emailed: boolean;
+  to: string | null;
+  note: string | null;
+}
+
+export interface SeatInviteResult {
+  seat: Seat;
+  token: string;
+  email: EmailOutcome;
+}
+
 export interface SeatInvitePreview {
   firm: string;
   invitedEmail: string;
@@ -24,8 +37,13 @@ export const caFirmSeatsApi = {
     const { data } = await api.get<ApiResponse<Seat[]>>('/api/ca/seats');
     return unwrap(data);
   },
-  async invite(input: { name: string; email: string }): Promise<{ seat: Seat; token: string }> {
-    const { data } = await api.post<ApiResponse<{ seat: Seat; token: string }>>('/api/ca/seats', input);
+  async invite(input: { name: string; email: string }): Promise<SeatInviteResult> {
+    const { data } = await api.post<ApiResponse<SeatInviteResult>>('/api/ca/seats', input);
+    return unwrap(data);
+  },
+  /** A fresh link (the old one stops working), emailed again. */
+  async resend(seatId: string): Promise<SeatInviteResult> {
+    const { data } = await api.post<ApiResponse<SeatInviteResult>>(`/api/ca/seats/${seatId}/resend`);
     return unwrap(data);
   },
   async assign(seatId: string, clientId: string): Promise<void> {

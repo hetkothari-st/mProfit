@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   create: vi.fn(),
   setPaid: vi.fn(),
   cancel: vi.fn(),
+  email: vi.fn(),
   defaults: vi.fn(),
   downloadPdf: vi.fn(),
 }));
@@ -33,7 +34,7 @@ beforeEach(() => {
         id: 'i1', clientId: 'c1', number: 'IC/26-27/0001', invoiceDate: '2026-07-20', financialYear: '2026-27',
         seller: { ...profile }, buyerName: 'Asha Verma', buyerAddress: null, buyerGstin: null, placeOfSupply: '27',
         taxable: '5000.00', cgst: '450.00', sgst: '450.00', igst: '0.00', total: '5900.00', status: 'ISSUED',
-        paidOn: null, paymentNote: null, lines: [],
+        paidOn: null, paymentNote: null, emailCount: 0, lastEmailedAt: null, lastEmailedTo: null, lines: [],
       },
     ],
   });
@@ -71,5 +72,33 @@ describe('BillingPage', () => {
     fireEvent.change(within(row).getByLabelText(/paid on/i), { target: { value: '2026-07-25' } });
     fireEvent.click(within(row).getByRole('button', { name: /save/i }));
     await waitFor(() => expect(api.setPaid).toHaveBeenCalledWith('i1', { paid: true, paidOn: '2026-07-25' }));
+  });
+
+  it('emails the PDF after a confirm, and shows where it went', async () => {
+    api.profile.mockResolvedValue(profile);
+    api.email.mockResolvedValue({ email: { emailed: true, to: 'asha@example.test', note: null }, invoice: {} });
+    renderPage();
+    const row = (await screen.findByText('IC/26-27/0001')).closest('tr')!;
+    fireEvent.click(within(row).getByRole('button', { name: /^email$/i }));
+    expect(api.email).not.toHaveBeenCalled(); // a confirm first
+    fireEvent.click(within(row).getByRole('button', { name: /email pdf to client/i }));
+    await waitFor(() => expect(api.email).toHaveBeenCalledWith('i1'));
+  });
+
+  it('shows when an invoice was last emailed, and offers to email again', async () => {
+    api.profile.mockResolvedValue(profile);
+    api.list.mockResolvedValue({
+      summary: { billed: '5900.00', paid: '0.00', outstanding: '5900.00' },
+      invoices: [{
+        id: 'i2', clientId: 'c1', number: 'IC/26-27/0002', invoiceDate: '2026-07-21', financialYear: '2026-27',
+        seller: { ...profile }, buyerName: 'Asha Verma', buyerAddress: null, buyerGstin: null, placeOfSupply: '27',
+        taxable: '5000.00', cgst: '450.00', sgst: '450.00', igst: '0.00', total: '5900.00', status: 'ISSUED',
+        paidOn: null, paymentNote: null, emailCount: 1, lastEmailedAt: '2026-07-22T10:00:00Z', lastEmailedTo: 'asha@example.test', lines: [],
+      }],
+    });
+    renderPage();
+    const row = (await screen.findByText('IC/26-27/0002')).closest('tr')!;
+    expect(within(row).getByText(/Emailed to asha@example\.test on 22\/07\/2026/)).toBeTruthy();
+    expect(within(row).getByRole('button', { name: /email again/i })).toBeTruthy();
   });
 });

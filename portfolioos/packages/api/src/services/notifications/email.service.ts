@@ -39,6 +39,8 @@ export interface SendEmailInput {
   text?: string;
   /** Reply-To header (e.g. landlord's actual email). */
   replyTo?: string;
+  /** Files to attach (e.g. an invoice PDF). Held in memory; keep them small. */
+  attachments?: Array<{ filename: string; content: Buffer; contentType: string }>;
   /**
    * Per-user SMTP config. When omitted we fall back to env-var SMTP
    * (legacy / single-tenant mode); when env is also empty the send
@@ -101,6 +103,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       html: input.html,
       text: input.text ?? input.html.replace(/<[^>]+>/g, ''),
       replyTo: input.replyTo,
+      attachments: input.attachments,
     });
     logger.info(
       { to: input.to, subject: input.subject, messageId: info.messageId },

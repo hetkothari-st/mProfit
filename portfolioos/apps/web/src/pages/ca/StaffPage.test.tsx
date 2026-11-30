@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const seats = vi.hoisted(() => ({ list: vi.fn(), invite: vi.fn(), assign: vi.fn(), unassign: vi.fn(), revoke: vi.fn(), peek: vi.fn(), accept: vi.fn() }));
+const seats = vi.hoisted(() => ({ list: vi.fn(), invite: vi.fn(), resend: vi.fn(), assign: vi.fn(), unassign: vi.fn(), revoke: vi.fn(), peek: vi.fn(), accept: vi.fn() }));
 const ca = vi.hoisted(() => ({ listClients: vi.fn() }));
 vi.mock('@/api/caFirmSeats.api', async (orig) => ({
   ...(await orig<typeof import('@/api/caFirmSeats.api')>()),
@@ -23,7 +23,7 @@ beforeEach(() => {
     { id: 'c1', displayName: 'Asha Verma', status: 'ACTIVE', actingAs: 'ADVISOR' },
     { id: 'c2', displayName: 'Someone Else', status: 'ACTIVE', actingAs: 'STAFF' },
   ]);
-  seats.invite.mockResolvedValue({ seat: {}, token: 'tok123456789' });
+  seats.invite.mockResolvedValue({ seat: {}, token: 'tok123456789', email: { emailed: true, to: 'priya@example.test', note: null } });
 });
 afterEach(() => cleanup());
 
@@ -46,6 +46,25 @@ describe('StaffPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /invite/i }));
     await waitFor(() => expect(seats.invite).toHaveBeenCalledWith({ name: 'Priya', email: 'priya@example.test' }));
     expect(await screen.findByText(/\/firm-invite\/tok123456789/)).toBeTruthy();
+    expect(screen.getByText('Emailed to priya@example.test.')).toBeTruthy();
+  });
+
+  it('says so, and keeps the link, when the email could not go', async () => {
+    seats.invite.mockResolvedValue({ seat: {}, token: 'tok123456789', email: { emailed: false, to: 'p@example.test', note: 'The email could not be sent just now. Copy the link and send it yourself.' } });
+    renderPage();
+    fireEvent.change(screen.getByRole('textbox', { name: /staff name/i }), { target: { value: 'Priya' } });
+    fireEvent.change(screen.getByRole('textbox', { name: /staff email/i }), { target: { value: 'p@example.test' } });
+    fireEvent.click(screen.getByRole('button', { name: /invite/i }));
+    expect(await screen.findByText(/could not be sent just now/i)).toBeTruthy();
+    expect(screen.getByText(/\/firm-invite\/tok123456789/)).toBeTruthy();
+  });
+
+  it('offers to email a pending invitation again', async () => {
+    seats.list.mockResolvedValue([{ id: 's2', name: 'Meera', invitedEmail: 'meera@example.test', status: 'PENDING', inviteExpiresAt: '2099-01-01T00:00:00Z', acceptedAt: null, clientIds: [] }]);
+    seats.resend.mockResolvedValue({ seat: {}, token: 'newtok1234567', email: { emailed: true, to: 'meera@example.test', note: null } });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /email again/i }));
+    await waitFor(() => expect(seats.resend).toHaveBeenCalledWith('s2'));
   });
 
   it("assigns only the CA's own clients", async () => {
