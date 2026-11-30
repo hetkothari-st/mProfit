@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Select } from '@/components/ui/select';
 import { PortfolioSelect } from '@/components/common/PortfolioSelect';
 import { Figure, ReceiptShell } from '@/components/receipt/Receipt';
@@ -438,6 +439,12 @@ export function CreateLoanDialog({
     className: `w-full${errors[key] ? ' border-negative' : ''}`,
   });
 
+  // A date box: the same props, without a `type` (DateInput is always dd/mm/yyyy).
+  const dateInp = (key: keyof CreateLoanInput) => {
+    const { type: _type, ...rest } = inp(key, 'date');
+    return rest;
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
@@ -539,12 +546,12 @@ export function CreateLoanDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Label>Disbursement date *</Label>
-              <Input {...inp('disbursementDate', 'date')} />
+              <DateInput {...dateInp('disbursementDate')} />
               {errors['disbursementDate'] && <p className="text-xs text-negative mt-1">{errors['disbursementDate']}</p>}
             </div>
             <div>
               <Label>First EMI date *</Label>
-              <Input {...inp('firstEmiDate', 'date')} />
+              <DateInput {...dateInp('firstEmiDate')} />
               {errors['firstEmiDate'] && <p className="text-xs text-negative mt-1">{errors['firstEmiDate']}</p>}
             </div>
           </div>
