@@ -10,7 +10,11 @@ import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { apiErrorMessage } from '@/api/client';
-import { corporateActionsAdminApi, type ManualCorporateActionInput } from '@/api/corporateActionsAdmin.api';
+import {
+  corporateActionResultMessage,
+  corporateActionsAdminApi,
+  type ManualCorporateActionInput,
+} from '@/api/corporateActionsAdmin.api';
 import { useAuthStore } from '@/stores/auth.store';
 
 const QUERY_KEY = ['admin-corporate-actions-manual'];
@@ -34,11 +38,8 @@ export function CorporateActionsAdminPage() {
   const list = useQuery({ queryKey: QUERY_KEY, queryFn: () => corporateActionsAdminApi.list(), enabled: isAdmin });
   const add = useMutation({
     mutationFn: (input: ManualCorporateActionInput) => corporateActionsAdminApi.add(input),
-    onSuccess: (r) => {
-      toast.success(
-        `${r.symbol} ${r.type.toLowerCase()} ${r.created ? 'saved' : 'already stored'} (ratio ${r.ratio}). ` +
-          `Applied to ${r.portfoliosApplied} portfolio${r.portfoliosApplied === 1 ? '' : 's'}.`,
-      );
+    onSuccess: (r, input) => {
+      toast.success(corporateActionResultMessage(r, input.applyNow), { duration: 8000 });
       void qc.invalidateQueries({ queryKey: QUERY_KEY });
     },
     onError: (err) => toast.error(apiErrorMessage(err, 'Could not save the corporate action')),
