@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { CalendarClock, Loader2, Target, TrendingUp } from 'lucide-react';
+import { CalendarDays, Info, Loader2, PiggyBank, Target, UserRound, Wallet } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { formatINR, formatDateIST } from '@everypaisa/shared';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Money } from '@/components/ui/money';
 import { cn } from '@/lib/cn';
 import {
@@ -11,6 +11,7 @@ import {
   type FamilyGoal,
   type FamilyGoals,
 } from '@/api/family/familyDashboard.api';
+import { goalVisual } from '@/pages/goals/goalVisual';
 import { PartialDataNotice } from './RestrictedNotice';
 import { isPositiveMoney } from './money';
 
@@ -82,28 +83,26 @@ export function FamilyGoalsCard({ data, isLoading, isError }: FamilyGoalsCardPro
 
   return (
     <Card>
-      <CardHeader className="pb-2">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0">
             <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Shared goals
             </p>
             <CardTitle className="mt-1">What the household is saving for</CardTitle>
           </div>
           {goals.length > 0 && (
-            <div className="text-right">
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
-                Off track
-              </p>
-              <p
-                className={cn(
-                  'numeric-display text-[15px] font-medium',
-                  offTrack > 0 ? 'text-negative' : 'text-positive',
-                )}
-              >
-                {offTrack} / {goals.length}
-              </p>
-            </div>
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium tabular-nums',
+                offTrack > 0
+                  ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+              )}
+            >
+              <i className={cn('inline-block h-1.5 w-1.5 rounded-full', offTrack > 0 ? 'bg-rose-500' : 'bg-emerald-500')} />
+              {offTrack > 0 ? `${offTrack} of ${goals.length} off track` : 'All on track'}
+            </span>
           )}
         </div>
       </CardHeader>
@@ -140,7 +139,7 @@ export function FamilyGoalsCard({ data, isLoading, isError }: FamilyGoalsCardPro
         )}
 
         {!isLoading && !isError && goals.length > 0 && (
-          <ul className="divide-y divide-border/50">
+          <ul className="space-y-3">
             {goals.map((g) => (
               <GoalRow key={g.id} goal={g} days={g.days} />
             ))}
@@ -148,10 +147,13 @@ export function FamilyGoalsCard({ data, isLoading, isError }: FamilyGoalsCardPro
         )}
 
         {!isLoading && !isError && goals.length > 0 && (
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
-            &ldquo;Needs monthly&rdquo; is the SIP that closes the shortfall by the target
-            date at the goal&apos;s assumed return. A goal is off track when the current
-            contribution rate won&apos;t get there.
+          <p className="flex items-start gap-2 rounded-xl bg-muted/40 px-3.5 py-3 text-[12px] leading-relaxed text-muted-foreground">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>
+              &ldquo;Needs monthly&rdquo; is the SIP that closes the shortfall by the target
+              date at the goal&apos;s assumed return. A goal is off track when the current
+              contribution rate won&apos;t get there.
+            </span>
           </p>
         )}
       </CardContent>
@@ -159,98 +161,116 @@ export function FamilyGoalsCard({ data, isLoading, isError }: FamilyGoalsCardPro
   );
 }
 
+function Fact({
+  icon: FactIcon,
+  label,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-w-0 rounded-xl bg-muted/40 px-3 py-2.5">
+      <dt className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+        <FactIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden />
+        {label}
+      </dt>
+      <dd className="mt-1 truncate text-[13.5px] font-semibold tabular-nums">{children}</dd>
+    </div>
+  );
+}
+
 function GoalRow({ goal, days }: { goal: FamilyGoal; days: number | null }) {
   const pct = Math.max(0, Math.min(100, goal.progressPct ?? 0));
   const urgent = days !== null && days < 180;
   const overdue = days !== null && days < 0;
+  const off = goal.isOnTrack === false;
+  const { Icon, tint } = goalVisual(goal.category, goal.name);
+  const needsSip = goal.requiredMonthlySip !== null && isPositiveMoney(goal.requiredMonthlySip);
 
   return (
-    <li className="py-3.5 first:pt-1">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[14px] font-medium text-foreground">{goal.name}</span>
-            <Badge variant="outline" className="text-[10px] uppercase tracking-kerned">
+    <li className="rounded-2xl border border-border/70 bg-card/40 p-4">
+      <div className="flex items-start gap-3">
+        <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', tint)}>
+          <Icon className="h-5 w-5" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 text-[15px] font-semibold leading-snug" title={goal.name}>
+            {goal.name}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
               {FAMILY_GOAL_CATEGORY_LABEL[goal.category]}
-            </Badge>
-            {goal.isOnTrack === false && (
-              <Badge
-                variant="outline"
-                className="border-negative/45 text-[10px] uppercase tracking-kerned text-negative"
-              >
+            </span>
+            {off && (
+              <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300">
                 Off track
-              </Badge>
+              </span>
             )}
           </div>
-          <p className="mt-1 text-[11.5px] text-muted-foreground">
-            {/* Ownership is never implicit on a shared surface — a goal always
-                belongs to exactly one member, and the family needs to know who. */}
-            Owned by <span className="text-foreground/90">{memberLabel(goal.owner)}</span>
-            {' · '}
-            <span
-              className={cn(
-                'inline-flex items-center gap-1',
-                overdue ? 'text-negative' : urgent ? 'text-amber-600 dark:text-amber-400' : '',
-              )}
-            >
-              <CalendarClock className="h-3 w-3" strokeWidth={1.8} />
-              {horizonLabel(days)}
-            </span>
-            {' · '}
-            <span className="numeric">{formatDate(goal.targetDate)}</span>
-          </p>
         </div>
+      </div>
 
-        <div className="text-right">
-          <Money className="numeric-display text-[15px] font-medium text-foreground">
+      <div className="mt-4 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <Money className="numeric-display text-[22px] font-semibold leading-none text-foreground">
             {formatINR(goal.currentValue)}
           </Money>
-          <p className="text-[11px] text-muted-foreground">
-            of <Money>{formatINR(goal.targetAmount)}</Money>
+          <p className="mt-1.5 text-[12px] text-muted-foreground">
+            of <Money className="text-foreground/80">{formatINR(goal.targetAmount)}</Money>
           </p>
         </div>
+        <span className="numeric shrink-0 text-[18px] font-semibold tabular-nums">{pct.toFixed(0)}%</span>
+      </div>
+      <div
+        className="mt-2.5 h-2 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`${goal.name} progress`}
+      >
+        <div
+          className={cn('h-full rounded-full transition-all', off ? 'bg-rose-500' : 'bg-accent')}
+          style={{ width: `${Math.max(pct > 0 ? 2 : 0, pct)}%` }}
+        />
       </div>
 
-      <div className="mt-2.5 flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-          <div
-            className={cn(
-              'h-full transition-all',
-              goal.isOnTrack === false ? 'bg-negative/80' : 'bg-accent',
-            )}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <span className="numeric w-12 shrink-0 text-right text-[12px] font-medium tabular-nums">
-          {pct.toFixed(0)}%
-        </span>
-      </div>
-
-      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] text-muted-foreground">
-        <span>
-          Shortfall{' '}
-          <Money
-            className={cn(
-              'font-medium',
-              isPositiveMoney(goal.shortfall) ? 'text-foreground' : 'text-positive',
-            )}
-          >
+      {/* Ownership is never implicit on a shared surface: a goal always belongs
+          to exactly one member, and the family needs to know who. */}
+      <dl className="mt-4 grid grid-cols-2 gap-2">
+        <Fact icon={UserRound} label="Owner">
+          {memberLabel(goal.owner)}
+        </Fact>
+        <Fact icon={CalendarDays} label="Target date">
+          {formatDate(goal.targetDate)}
+        </Fact>
+        <Fact icon={Wallet} label="Shortfall">
+          <Money className={isPositiveMoney(goal.shortfall) ? 'text-foreground' : 'text-positive'}>
             {formatINR(goal.shortfall)}
           </Money>
-        </span>
+        </Fact>
         {/* Null when the goal needs no further funding, or has no horizon to
             fund it over — distinct from a zero SIP, so it is checked before the
             amount is read. */}
-        {goal.requiredMonthlySip !== null && isPositiveMoney(goal.requiredMonthlySip) && (
-          <span className="inline-flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" strokeWidth={1.8} />
-            Needs monthly{' '}
-            <Money className="font-medium text-foreground">
-              {formatINR(goal.requiredMonthlySip)}
-            </Money>
-          </span>
+        {needsSip ? (
+          <Fact icon={PiggyBank} label="Needs monthly">
+            <Money className="text-foreground">{formatINR(goal.requiredMonthlySip as string)}</Money>
+          </Fact>
+        ) : (
+          <div />
         )}
-      </div>
+      </dl>
+
+      <p
+        className={cn(
+          'mt-3 text-[12.5px] font-medium',
+          overdue ? 'text-negative' : urgent ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground',
+        )}
+      >
+        {horizonLabel(days)}
+      </p>
     </li>
   );
 }
