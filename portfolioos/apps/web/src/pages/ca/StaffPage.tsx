@@ -47,7 +47,7 @@ export function StaffPage() {
       <PageHeader
         eyebrow="Practice"
         title="Staff"
-        description="Give your staff their own login to work on the clients you choose. They see only those clients, within the limits each client set, and never your billing."
+        description="Your team: staff you give their own login. They work only on the clients you assign, within the limits each client set, and never see your billing."
       />
 
       <form
@@ -126,7 +126,7 @@ function SeatCard({ seat: s, clients }: { seat: Seat; clients: CaClient[] }) {
             {s.invitedEmail}
             {s.status === 'PENDING' ? (
               <span className={link?.expired ? 'ml-2 text-negative' : 'ml-2 text-warning'}>
-                Not accepted yet{link ? ` · ${link.text}` : ''}
+                Invited, waiting for {s.name} to accept{link ? ` · ${link.text}` : ''}
               </span>
             ) : (
               s.acceptedAt && <span className="ml-2">Joined {fmtDate(s.acceptedAt)}</span>
