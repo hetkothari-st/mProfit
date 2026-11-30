@@ -7,14 +7,14 @@
  * fails to load, shows initials: the honest placeholder. A guessed logo would
  * be worse.
  *
- * The images are transparent and sit straight on the page. The few drawn in
- * near-black ink (STOCK_LOGO_DARK_INK) would vanish on the dark theme, so those
- * are drawn as a white silhouette there; dark coloured ones (STOCK_LOGO_DIM) are
- * brightened, keeping their colour.
+ * The images are transparent and sit straight on a light page. Brand marks are
+ * drawn for light backgrounds, so on the dark theme each one sits on a small,
+ * snug light chip and keeps its true colours; recolouring them (white
+ * silhouettes, brightening) made the set look inconsistent.
  */
 import { useState } from 'react';
 
-import { STOCK_LOGOS, STOCK_LOGO_DARK_INK, STOCK_LOGO_DIM } from '@/lib/stockLogos';
+import { STOCK_LOGOS } from '@/lib/stockLogos';
 
 /** NSE symbol as the logo map keys it: upper case, no exchange suffix. */
 export function stockLogoKey(symbol: string | null | undefined): string {
@@ -30,31 +30,26 @@ export function StockLogo({
   name: string;
   size?: number;
 }) {
-  const key = stockLogoKey(symbol);
-  const src = STOCK_LOGOS[key];
+  const src = STOCK_LOGOS[stockLogoKey(symbol)];
   const [failed, setFailed] = useState(false);
 
-  // Wider than tall: most marks are wordmarks, which a square would shrink to nothing.
-  const dims = { width: size * 2.4, height: size };
+  // A fixed-width slot keeps the symbol column aligned whatever the logo's shape.
+  const slot = { width: size * 2.4, height: size };
 
   if (src !== undefined && !failed) {
-    // Dark-theme treatment: near-black marks become white; dark coloured ones are brightened.
-    const tone = STOCK_LOGO_DARK_INK.has(key)
-      ? 'dark:brightness-0 dark:invert'
-      : STOCK_LOGO_DIM.has(key)
-        ? 'dark:brightness-[1.9]'
-        : '';
     return (
-      <span className="inline-flex shrink-0 items-center justify-center" style={dims}>
-        <img
-          src={src}
-          alt={`${name} logo`}
-          loading="lazy"
-          decoding="async"
-          className={`max-h-full max-w-full object-contain ${tone}`}
-          style={{ maxHeight: size * 0.8 }}
-          onError={() => setFailed(true)}
-        />
+      <span className="inline-flex shrink-0 items-center justify-center" style={slot}>
+        <span className="inline-flex items-center justify-center rounded-lg dark:bg-white dark:px-2 dark:py-1">
+          <img
+            src={src}
+            alt={`${name} logo`}
+            loading="lazy"
+            decoding="async"
+            className="object-contain"
+            style={{ maxHeight: size * 0.7, maxWidth: size * 2.1 }}
+            onError={() => setFailed(true)}
+          />
+        </span>
       </span>
     );
   }
@@ -63,7 +58,7 @@ export function StockLogo({
     <span
       aria-hidden
       className="inline-flex shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-semibold tracking-wide text-foreground/80 ring-1 ring-border"
-      style={dims}
+      style={slot}
     >
       {(symbol ?? name).slice(0, 2).toUpperCase()}
     </span>
