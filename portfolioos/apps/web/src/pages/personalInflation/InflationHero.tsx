@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import {
   CPI_SECTORS,
   CPI_SECTOR_LABELS,
@@ -74,17 +75,35 @@ export function InflationHero({ data, saving, onProfile }: Props) {
               Add your expenses to see your own rate{cpi && <> against CPI of <span className="numeric">{formatRatePct(headline?.longRunRate)}</span></>}.
             </p>
           )}
-          <p className="mt-2 text-xs text-muted-foreground">
-            {cpi
-              ? <>
-                  CPI: {place}{data.profile.sector !== 'COMBINED' && `, ${CPI_SECTOR_LABELS[data.profile.sector].toLowerCase()}`}, 5-year average
-                  {headline?.latestYoy && <> · last 12 months {formatRatePct(headline.latestYoy)}</>}
-                  {mine && (data.rateBasis === 'bank'
-                    ? <> · your rate is an estimate from your bank spending and expenses you&apos;ve added</>
-                    : <> · your rate is an estimate from the expenses you&apos;ve added</>)}
-                </>
-              : <>Official figures haven&apos;t loaded yet. They usually appear within a few minutes of the app starting.</>}
-          </p>
+          {cpi ? (
+            <>
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]">
+                <span className="rounded-full bg-muted px-2.5 py-1 text-foreground/80">
+                  CPI · {place}{data.profile.sector !== 'COMBINED' && `, ${CPI_SECTOR_LABELS[data.profile.sector].toLowerCase()}`}
+                </span>
+                <span className="rounded-full bg-muted px-2.5 py-1 text-foreground/80">5-year average</span>
+                {headline?.latestYoy && (
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-foreground/80">
+                    Last 12 months {formatRatePct(headline.latestYoy)}
+                  </span>
+                )}
+              </div>
+              {mine && (
+                <p className="mt-2.5 flex items-start gap-1.5 text-[12px] leading-snug text-muted-foreground">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>
+                    {data.rateBasis === 'bank'
+                      ? "Your rate is an estimate from your bank spending and expenses you've added."
+                      : "Your rate is an estimate from the expenses you've added."}
+                  </span>
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Official figures haven&apos;t loaded yet. They usually appear within a few minutes of the app starting.
+            </p>
+          )}
 
           {(mine || cpi) && (
             <div className="mt-8" aria-hidden>
@@ -128,22 +147,33 @@ export function InflationHero({ data, saving, onProfile }: Props) {
           )}
 
           {atMine && !today.isZero() && (
-            <p className="mt-6 text-[15px] leading-relaxed">
-              <span className="numeric font-medium">{lakh(today)}</span> a year today costs{' '}
-              <span className="numeric font-semibold">{lakh(atMine)}</span> in {horizon} years.
+            <div className="mt-6">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl bg-muted/40 px-4 py-3.5">
+                  <p className="text-[12px] text-muted-foreground">A year today</p>
+                  <p className="numeric mt-1 text-[22px] font-semibold leading-none">{lakh(today)}</p>
+                </div>
+                <div className="rounded-xl bg-muted/40 px-4 py-3.5">
+                  <p className="text-[12px] text-muted-foreground">In {horizon} years</p>
+                  <p className="numeric mt-1 text-[22px] font-semibold leading-none">{lakh(atMine)}</p>
+                </div>
+              </div>
               {extra && extra.abs().greaterThanOrEqualTo(1000) && (
-                <span className="block text-sm text-muted-foreground">
-                  That&apos;s <span className={cn('numeric font-medium', extra.greaterThan(0) ? 'text-warning' : 'text-positive')}>
-                    {lakh(extra.abs())} {extra.greaterThan(0) ? 'more' : 'less'}
-                  </span>{' '}
-                  than at CPI.
-                </span>
+                <p
+                  className={cn(
+                    'mt-3 inline-flex flex-wrap items-center gap-x-1.5 rounded-full px-3 py-1.5 text-[13px]',
+                    extra.greaterThan(0) ? 'bg-warning/10 text-warning' : 'bg-positive/10 text-positive',
+                  )}
+                >
+                  <span className="numeric font-semibold">{lakh(extra.abs())} {extra.greaterThan(0) ? 'more' : 'less'}</span>
+                  <span>than at CPI</span>
+                </p>
               )}
-            </p>
+            </div>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:block lg:space-y-3 lg:border-l lg:pl-7">
+        <div className="grid grid-cols-2 gap-3 self-start rounded-xl bg-muted/30 p-4 lg:block lg:space-y-3 lg:rounded-none lg:border-l lg:bg-transparent lg:p-0 lg:pl-7">
           <div>
             <label htmlFor="pi-state" className="text-xs text-muted-foreground">Where you live</label>
             <Select id="pi-state" className="mt-1" value={data.profile.stateCode} disabled={saving}

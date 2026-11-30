@@ -110,7 +110,8 @@ export function GoalImpactCard({ basketVersion }: { basketVersion: string }) {
           const canPick = replannable(g);
           const gap = g.gap ? new Decimal(g.gap) : null;
           return (
-            <div key={g.goalId} className="rounded-lg border p-4 flex gap-3">
+            <div key={g.goalId} className="rounded-2xl border border-border/70 p-4">
+              <div className="flex gap-3">
               <input
                 type="checkbox"
                 className="mt-1 h-4 w-4 shrink-0"
@@ -120,36 +121,53 @@ export function GoalImpactCard({ basketVersion }: { basketVersion: string }) {
                 onChange={() => toggle(g.goalId)}
               />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium">{g.name} ({year(g.targetDate)})</span>
-                  <span className="text-xs text-muted-foreground">
+                <p className="break-words text-[15px] font-semibold leading-snug">{g.name} ({year(g.targetDate)})</p>
+                <p className="mt-1.5">
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11.5px] text-muted-foreground">
                     {g.rateInUse ? 'Already uses this rate' : g.currentRate ? `Uses ${formatRatePct(g.currentRate)} now` : 'No inflation set'}
                   </span>
-                </div>
-                {g.neededAtSuggested && g.neededAtOfficial ? (
-                  <p className="text-sm mt-1">
-                    Needs <strong className="numeric">{lakh(g.neededAtSuggested)}</strong> at {g.suggestedLabel} (
-                    {formatRatePct(g.suggestedRate)}), not <span className="numeric">{lakh(g.neededAtOfficial)}</span> at
-                    official CPI ({formatRatePct(g.officialRate)}).
-                  </p>
-                ) : (
-                  <p className="text-sm mt-1 text-muted-foreground">Official figures haven&apos;t loaded yet.</p>
-                )}
-                {gap && !gap.isZero() && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {gap.greaterThan(0) ? (
-                      <>Gap {lakh(g.gap)}{g.extraMonthlySip && <> · extra SIP about {rupees(g.extraMonthlySip)}/month to cover it, at {formatRatePct(g.assumedReturn, 0)}{g.returnIsDefault && ' (assumed)'}</>}</>
-                    ) : (
-                      <>Your rate is lower, so the goal needs {lakh(gap.abs().toString())} less than a CPI plan.</>
-                    )}
-                  </p>
-                )}
+                </p>
               </div>
+              </div>
+              {g.neededAtSuggested && g.neededAtOfficial ? (
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+                    <p className="text-[12px] leading-snug text-muted-foreground">
+                      Needs at {g.suggestedLabel} ({formatRatePct(g.suggestedRate)})
+                    </p>
+                    <p className="numeric mt-1 text-[18px] font-semibold">{lakh(g.neededAtSuggested)}</p>
+                  </div>
+                  <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+                    <p className="text-[12px] leading-snug text-muted-foreground">
+                      At official CPI ({formatRatePct(g.officialRate)})
+                    </p>
+                    <p className="numeric mt-1 text-[18px] font-semibold text-muted-foreground">{lakh(g.neededAtOfficial)}</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">Official figures haven&apos;t loaded yet.</p>
+              )}
+              {gap && !gap.isZero() && (
+                gap.greaterThan(0) ? (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 text-[12px]">
+                    <span className="rounded-full bg-warning/10 px-2.5 py-1 font-medium text-warning">Gap {lakh(g.gap)}</span>
+                    {g.extraMonthlySip && (
+                      <span className="rounded-full bg-muted px-2.5 py-1 text-foreground/80">
+                        Extra SIP about {rupees(g.extraMonthlySip)}/month to cover it, at {formatRatePct(g.assumedReturn, 0)}{g.returnIsDefault && ' (assumed)'}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-2.5 text-[12.5px] text-muted-foreground">
+                    Your rate is lower, so the goal needs {lakh(gap.abs().toString())} less than a CPI plan.
+                  </p>
+                )
+              )}
             </div>
           );
         })}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[12px] leading-relaxed text-muted-foreground">
             The extra SIP is paid at the start of each month and assumes each goal&apos;s expected return, or 12% a year if none is set.
           </p>
           {goals.some(replannable) ? (

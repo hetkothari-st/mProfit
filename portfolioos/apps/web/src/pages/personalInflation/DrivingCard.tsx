@@ -27,24 +27,30 @@ export function DrivingCard({ data }: { data: PersonalInflationSummary }) {
         <CardTitle>What&apos;s driving it</CardTitle>
         <p className="text-sm text-muted-foreground">
           Biggest push first: how much you spend in each category, and how fast it rises.
-          {headline && <> Orange means faster than official CPI ({formatRatePct(headline)}).</>}
         </p>
+        {headline && (
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <i className="inline-block h-2 w-2 rounded-full bg-warning" /> Faster than official CPI ({formatRatePct(headline)})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <i className="inline-block h-2 w-2 rounded-full bg-primary" /> At or below CPI
+            </span>
+          </p>
+        )}
       </CardHeader>
       <CardContent>
-        <ul className="space-y-4">
+        <ul className="space-y-5">
           {rows.map((r) => {
             const hot = headline != null && r.rate.greaterThan(headline);
             const width = Decimal.max(r.rate, 0).dividedBy(max).times(100).toDecimalPlaces(1).toNumber();
             return (
               <li key={r.code ?? 'other'}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0">
-                    <span className="font-medium">
-                      {r.code ? cpiDivisionLabel(r.code) : `${r.count} small categories`}
-                    </span>
-                    <span className="text-muted-foreground"> · {r.share.times(100).toFixed(0)}% of spend</span>
+                  <span className="min-w-0 font-medium">
+                    {r.code ? cpiDivisionLabel(r.code) : `${r.count} small categories`}
                   </span>
-                  <span className="numeric font-semibold shrink-0">{formatRatePct(r.rate.toString())}</span>
+                  <span className={cn('numeric shrink-0 font-semibold', hot && 'text-warning')}>{formatRatePct(r.rate.toString())}</span>
                 </div>
                 <div className="mt-1.5 h-2 rounded-full bg-muted overflow-hidden" aria-hidden>
                   <div
@@ -52,15 +58,16 @@ export function DrivingCard({ data }: { data: PersonalInflationSummary }) {
                     style={{ width: `${width}%` }}
                   />
                 </div>
-                {r.official && (
-                  <div className="text-[11px] text-muted-foreground mt-1">Official for this category: {formatRatePct(r.official)}</div>
-                )}
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
+                  <span>{r.share.times(100).toFixed(0)}% of spend</span>
+                  {r.official && <span>· Official for this category: {formatRatePct(r.official)}</span>}
+                </div>
               </li>
             );
           })}
         </ul>
         {fixed && (
-          <p className="mt-5 border-t pt-4 text-xs text-muted-foreground leading-relaxed">
+          <p className="mt-5 rounded-xl bg-muted/40 px-3.5 py-3 text-[12.5px] text-muted-foreground leading-relaxed">
             Not counted: {fixed.count === 1 ? 'one EMI or life premium' : `${fixed.count} EMIs and life premiums`}{' '}
             (<span className="numeric">{formatINR(fixed.annualAmount, { compact: true })}</span> a year). They repay the same
             loan or buy the same cover each month, so they don&apos;t rise with prices.
