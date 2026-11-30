@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HScroll } from '@/components/ui/h-scroll';
+import { ScrollTabs } from '@/components/ui/scroll-tabs';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { FileDown, Loader2, Info, Pencil, RotateCcw, AlertTriangle } from 'lucide-react';
+import { FileDown, Loader2, Info, Pencil, RotateCcw, AlertTriangle, ChevronDown } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -258,84 +258,90 @@ export function TaxPage() {
   return (
     <div>
       <PageHeader
-        title="Tax Reports"
-        description="ITR-aligned capital gains, business income and tax-harvesting across all portfolios"
+        eyebrow="Planning"
+        title="Tax Planning"
+        description="Capital gains, business income and tax-harvesting across all portfolios, laid out for the ITR."
       />
 
-      <Card className="mb-4">
-        <CardContent className="pt-4 flex flex-col sm:flex-row sm:items-end gap-3">
-          <div className="w-full sm:w-auto">
-            <Label>Financial Year</Label>
-            <Select className="mt-1 w-full sm:w-auto" value={fy} onChange={(e) => setFy(e.target.value)}>
-              {fyOptions.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
+      <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card/60 p-3.5 sm:p-4">
+        <div className="min-w-[8.5rem] flex-1 sm:flex-none">
+          <Label>Financial year</Label>
+          <Select className="mt-1 w-full sm:w-auto" value={fy} onChange={(e) => setFy(e.target.value)}>
+            {fyOptions.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </Select>
+        </div>
+        {/* Governs the downloads on this page only. The tables below stay
+            your own, so the label says "Download" rather than implying the
+            whole page follows the selection. Tax artefacts are per-assessee
+            — there is no "whole family" option here, and the server refuses
+            one, because a combined return is not a valid filing for
+            anybody. */}
+        {reportSubject.enabled && (
+          <div className="min-w-[11rem] flex-1 sm:flex-none">
+            <Label>Download reports for</Label>
+            <Select
+              className="mt-1 w-full sm:w-52"
+              value={reportSubject.subject}
+              onChange={(e) => reportSubject.setSubject(e.target.value)}
+            >
+              {reportSubject.options
+                .filter((o) => o.value !== 'family')
+                .map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
             </Select>
           </div>
-          {/* Governs the downloads on this page only. The tables below stay
-              your own, so the label says "Download" rather than implying the
-              whole page follows the selection. Tax artefacts are per-assessee
-              — there is no "whole family" option here, and the server refuses
-              one, because a combined return is not a valid filing for
-              anybody. */}
-          {reportSubject.enabled && (
-            <div className="w-full sm:w-auto">
-              <Label>Download reports for</Label>
-              <Select
-                className="mt-1 w-full sm:w-52"
-                value={reportSubject.subject}
-                onChange={(e) => reportSubject.setSubject(e.target.value)}
-              >
-                {reportSubject.options
-                  .filter((o) => o.value !== 'family')
-                  .map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-              </Select>
-            </div>
-          )}
-          {tab === 'schedule-112a' && (
-            <Button variant="outline" className="w-full sm:w-auto sm:ml-auto" onClick={downloadCsv}>
-              <FileDown className="h-4 w-4" /> ITR-portal CSV
-            </Button>
-          )}
-          {tab === 'grandfathering' && (
-            <Button variant="outline" className="w-full sm:w-auto sm:ml-auto" onClick={downloadGrandfatheringCsv}>
-              <FileDown className="h-4 w-4" /> Schedule 112A CSV (with FMV)
-            </Button>
-          )}
-          {tab === 'summary' && (
-            <Button variant="outline" className="w-full sm:w-auto sm:ml-auto gap-1" onClick={downloadTaxReport}>
+        )}
+        {tab === 'schedule-112a' && (
+          <Button variant="outline" className="w-full sm:ml-auto sm:w-auto" onClick={downloadCsv}>
+            <FileDown className="h-4 w-4" /> ITR-portal CSV
+          </Button>
+        )}
+        {tab === 'grandfathering' && (
+          <Button variant="outline" className="w-full sm:ml-auto sm:w-auto" onClick={downloadGrandfatheringCsv}>
+            <FileDown className="h-4 w-4" /> Schedule 112A CSV (with FMV)
+          </Button>
+        )}
+        {tab === 'summary' && (
+          <>
+            <Button variant="outline" className="w-full gap-1 sm:ml-auto sm:w-auto" onClick={downloadTaxReport}>
               <FileDown className="h-4 w-4" />
               CA Tax Report (PDF)
             </Button>
-          )}
-        </CardContent>
-      </Card>
+            <p className="basis-full text-[12px] leading-snug text-muted-foreground">
+              One PDF for your CA: tax summary, unrealised snapshot, harvesting opportunities and full transaction detail.
+            </p>
+          </>
+        )}
+      </div>
 
-      <HScroll className="flex gap-1 mb-4 border-b overflow-x-auto scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0">
+      <ScrollTabs aria-label="Tax report sections" activeKey={tab} className="mb-5">
         {TABS.map((t) => (
           <button
             key={t.key}
+            type="button"
             onClick={() => setTab(t.key)}
+            aria-current={tab === t.key ? 'page' : undefined}
             className={cn(
-              'px-3 py-2 text-sm border-b-2 transition-colors shrink-0 whitespace-nowrap',
+              'focus-ring inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] transition-colors',
               tab === t.key
-                ? 'border-accent text-accent font-medium'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
+                ? 'bg-card font-medium text-foreground shadow-sm ring-1 ring-border/60'
+                : 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
             )}
           >
             {t.label}
           </button>
         ))}
-      </HScroll>
+      </ScrollTabs>
 
       {tab === 'summary' && (
-        <SummaryView data={summaryQ.data} loading={summaryQ.isLoading} onDownloadReport={downloadTaxReport} />
+        <SummaryView data={summaryQ.data} loading={summaryQ.isLoading} />
       )}
       {tab === 'schedule-112a' && (
         <GainsView
@@ -389,265 +395,322 @@ function Loading() {
   );
 }
 
-function SummaryView({
-  data,
-  loading,
-  onDownloadReport,
-}: {
-  data: TaxSummary | undefined;
-  loading: boolean;
-  onDownloadReport: () => void;
-}) {
+interface BreakdownLine {
+  key: string;
+  section: string;
+  description: React.ReactNode;
+  gain: string;
+  taxable: string;
+  rate: string;
+  tax: string;
+}
+
+const BREAKDOWN_COLS = 'md:grid-cols-[92px_minmax(0,1fr)_repeat(4,104px)]';
+
+function BreakdownRow({ line }: { line: BreakdownLine }) {
+  return (
+    <li
+      className={cn(
+        'grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5 md:items-center md:gap-y-0',
+        BREAKDOWN_COLS,
+      )}
+    >
+      <div className="min-w-0 md:contents">
+        <span className="mb-1 inline-flex w-fit items-center rounded-md bg-muted px-2 py-0.5 text-[11.5px] font-semibold text-foreground/80 md:mb-0">
+          {line.section}
+        </span>
+        <p className="text-[13.5px] leading-snug">{line.description}</p>
+      </div>
+      <div className="col-span-2 grid grid-cols-3 gap-2 md:contents">
+        <div className="md:text-right">
+          <p className="text-[11px] text-muted-foreground md:hidden">Gain</p>
+          <p className={cn('text-[13.5px] tabular-nums', signTone(line.gain))}>₹{fmt(line.gain)}</p>
+        </div>
+        <div className="md:text-right">
+          <p className="text-[11px] text-muted-foreground md:hidden">Taxable</p>
+          <p className="text-[13.5px] tabular-nums">₹{fmt(line.taxable)}</p>
+        </div>
+        <div className="md:text-right">
+          <p className="text-[11px] text-muted-foreground md:hidden">Rate</p>
+          <p className="text-[13.5px] tabular-nums">{line.rate}</p>
+        </div>
+      </div>
+      <p className="col-start-2 row-start-1 text-right text-[15px] font-semibold tabular-nums md:col-start-auto md:row-start-auto md:text-[13.5px]">
+        <span className="mr-1.5 text-[11px] font-normal text-muted-foreground md:hidden">Tax</span>₹{fmt(line.tax)}
+      </p>
+    </li>
+  );
+}
+
+function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading: boolean }) {
   if (loading) return <Loading />;
   if (!data) return null;
   const cg = data.capitalGains;
+
+  const lines: BreakdownLine[] = [
+    {
+      key: '111a',
+      section: 'Sec. 111A',
+      description: 'STCG on listed equity (STT paid)',
+      gain: cg.section111A_stcgEquity.gain,
+      taxable: cg.section111A_stcgEquity.taxable,
+      rate: effectiveRate(cg.section111A_stcgEquity, data.rates.stcgEquityPct),
+      tax: cg.section111A_stcgEquity.tax,
+    },
+    {
+      key: '112a',
+      section: 'Sec. 112A',
+      description: `LTCG on listed equity (exemption used ₹${fmt(cg.section112A_ltcgEquity.exemption, 0)} of ₹${fmt(data.rates.ltcgEquityExemption, 0)})`,
+      gain: cg.section112A_ltcgEquity.gain,
+      taxable: cg.section112A_ltcgEquity.taxable,
+      rate: effectiveRate(cg.section112A_ltcgEquity, data.rates.ltcgEquityPct),
+      tax: cg.section112A_ltcgEquity.tax,
+    },
+    {
+      key: '112',
+      section: 'Sec. 112',
+      description: 'LTCG on other assets (with / without indexation)',
+      gain: cg.section112_ltcgOther.gain,
+      taxable: cg.section112_ltcgOther.taxable,
+      rate: effectiveRate(cg.section112_ltcgOther, data.rates.ltcgOtherNonIndexedPct),
+      tax: cg.section112_ltcgOther.tax,
+    },
+    {
+      key: 'slab',
+      section: 'Slab',
+      description: 'STCG on non-equity (debt, bonds, gold, etc.)',
+      gain: cg.stcgOther.gain,
+      taxable: cg.stcgOther.taxable,
+      rate: `${data.rates.slabPct}%`,
+      tax: cg.stcgOther.tax,
+    },
+    {
+      key: 'intraday',
+      section: 'Sec. 43(5)',
+      description: 'Intraday speculative business income',
+      gain: cg.intradaySpeculative.gain,
+      taxable: cg.intradaySpeculative.taxable,
+      rate: `${data.rates.slabPct}%`,
+      tax: cg.intradaySpeculative.tax,
+    },
+    ...(!isZeroMoney(cg.virtualDigitalAssets.gain)
+      ? [
+          {
+            key: '115bbh',
+            section: 'Sec. 115BBH',
+            description: 'Virtual digital assets (losses cannot be set off)',
+            gain: cg.virtualDigitalAssets.gain,
+            taxable: cg.virtualDigitalAssets.taxable,
+            rate: effectiveRate(cg.virtualDigitalAssets, null),
+            tax: cg.virtualDigitalAssets.tax,
+          },
+        ]
+      : []),
+    {
+      key: 'fno',
+      section: 'Sec. 43(5)',
+      description: (
+        <>
+          F&O non-speculative
+          {data.fnoBusinessIncome.auditApplicable && <span className="ml-1.5 text-[12px] text-amber-600 dark:text-amber-400">· Sec. 44AB audit</span>}
+        </>
+      ),
+      gain: data.fnoBusinessIncome.netPnl,
+      taxable: data.fnoBusinessIncome.netPnl,
+      rate: `${data.rates.slabPct}%`,
+      tax: data.fnoBusinessIncome.tax,
+    },
+  ];
+  // Sections with nothing in them stay available, tucked below the active ones,
+  // so the list opens on what actually produced gain or tax.
+  const isIdle = (l: BreakdownLine) => isZeroMoney(l.gain) && isZeroMoney(l.taxable) && isZeroMoney(l.tax);
+  const active = lines.filter((l) => !isIdle(l));
+  const idle = lines.filter(isIdle);
+
+  const g = toDecimal(data.totalRealisedGain);
+  const effective =
+    g.isZero() || g.isNegative() ? '—' : `${toDecimal(data.totalEstimatedTax).dividedBy(g).times(100).toFixed(2)}%`;
+
+  const carry = [
+    { label: 'Short-term', v: data.carryForward.shortTermLoss },
+    { label: 'Long-term', v: data.carryForward.longTermLoss },
+    { label: 'Speculative', v: data.carryForward.speculativeLoss },
+  ];
+  const hasCarry = carry.some((c) => !isZeroMoney(c.v));
+
   return (
     <div className="space-y-4">
-      <Card className="border-accent/30 bg-accent/5">
-        <CardContent className="pt-4 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-sm font-medium">CA-ready capital gains report</div>
-            <div className="text-xs text-muted-foreground mt-1">
-              One PDF with tax summary, unrealised snapshot, harvesting opportunities, and full
-              transaction detail — ready to share with your CA.
-            </div>
-          </div>
-          <Button onClick={onDownloadReport} className="shrink-0 gap-1">
-            <FileDown className="h-4 w-4" />
-            Download PDF
-          </Button>
-        </CardContent>
-      </Card>
-
       {data.unmatchedSales.count > 0 && (
         <div
           role="alert"
-          className="flex items-start gap-2 p-3 rounded-md border border-amber-300 bg-amber-50 text-sm text-amber-800"
+          className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-800 dark:text-amber-200"
         >
-          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>
-            {data.unmatchedSales.count} sale{data.unmatchedSales.count === 1 ? '' : 's'}
-            {data.unmatchedSales.assets.length > 0 && <> ({data.unmatchedSales.assets.slice(0, 3).join(', ')}
-            {data.unmatchedSales.assets.length > 3 ? ' …' : ''})</>} in this year ha
-            {data.unmatchedSales.count === 1 ? 's' : 've'} no purchase recorded. The full sale value
-            (₹{fmt(data.unmatchedSales.proceeds)}) is counted as profit, so the gain and tax below
-            are higher than they will be. Add the missing purchase in{' '}
-            <Link to="/transactions" className="underline font-medium">Transactions</Link> to correct it.
-          </span>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="min-w-0 text-[13px] leading-relaxed">
+            <p className="text-[14px] font-semibold">
+              {data.unmatchedSales.count} sale{data.unmatchedSales.count === 1 ? ' has' : 's have'} no purchase recorded
+              {data.unmatchedSales.assets.length > 0 && (
+                <span className="font-normal">
+                  {' '}({data.unmatchedSales.assets.slice(0, 3).join(', ')}
+                  {data.unmatchedSales.assets.length > 3 ? ' …' : ''})
+                </span>
+              )}
+            </p>
+            <p className="mt-1">
+              The full sale value (₹{fmt(data.unmatchedSales.proceeds)}) is counted as profit, so the gain and tax below
+              are higher than they will be. Add the missing purchase in{' '}
+              <Link to="/transactions" className="font-medium underline">Transactions</Link> to correct it.
+            </p>
+          </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Total Realised Gain</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div
-              className={cn(
-                'text-xl sm:text-2xl font-semibold break-words',
-                signTone(data.totalRealisedGain),
-              )}
-            >
-              ₹{fmt(data.totalRealisedGain)}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">FY {data.financialYear}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Estimated Tax Liability</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl sm:text-2xl font-semibold break-words">₹{fmt(data.totalEstimatedTax)}</div>
-            <div className="text-xs text-muted-foreground mt-1">
-              Excludes surcharge & cess
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Effective Rate</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl sm:text-2xl font-semibold break-words">
-              {(() => {
-                const g = toDecimal(data.totalRealisedGain);
-                if (g.isZero() || g.isNegative()) return '—';
-                const t = toDecimal(data.totalEstimatedTax);
-                return `${t.dividedBy(g).times(100).toFixed(2)}%`;
-              })()}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">Tax / Realised Gain</div>
-          </CardContent>
-        </Card>
-      </div>
+      <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-[12.5px] text-muted-foreground">Total realised gain · FY {data.financialYear}</p>
+        <p className={cn('mt-1 break-words text-[32px] font-semibold leading-tight tabular-nums tracking-tight sm:text-[40px]', signTone(data.totalRealisedGain))}>
+          ₹{fmt(data.totalRealisedGain)}
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <p className="text-[12px] text-muted-foreground">Estimated tax</p>
+            <p className="mt-1 break-words text-[19px] font-semibold tabular-nums">₹{fmt(data.totalEstimatedTax)}</p>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Excludes surcharge & cess</p>
+          </div>
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <p className="text-[12px] text-muted-foreground">Effective rate</p>
+            <p className="mt-1 text-[19px] font-semibold tabular-nums">{effective}</p>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Tax / realised gain</p>
+          </div>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Capital Gains Breakdown</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <table className="text-sm w-full rtable">
-            <thead>
-              <tr className="border-b bg-muted/30">
-                <th className="text-left p-2">Section</th>
-                <th className="text-left p-2">Description</th>
-                <th className="text-right p-2">Gain</th>
-                <th className="text-right p-2">Taxable</th>
-                <th className="text-right p-2">Rate</th>
-                <th className="text-right p-2">Tax</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b">
-                <td data-label="Section" className="p-2 font-medium">Sec. 111A</td>
-                <td data-label="Description" className="p-2">STCG on listed equity (STT paid)</td>
-                <td data-label="Gain" className={cn('p-2 text-right', signTone(cg.section111A_stcgEquity.gain))}>
-                  ₹{fmt(cg.section111A_stcgEquity.gain)}
-                </td>
-                <td data-label="Taxable" className="p-2 text-right">₹{fmt(cg.section111A_stcgEquity.taxable)}</td>
-                <td data-label="Rate" className="p-2 text-right">{effectiveRate(cg.section111A_stcgEquity, data.rates.stcgEquityPct)}</td>
-                <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(cg.section111A_stcgEquity.tax)}</td>
-              </tr>
-              <tr className="border-b">
-                <td data-label="Section" className="p-2 font-medium">Sec. 112A</td>
-                <td data-label="Description" className="p-2">
-                  LTCG on listed equity (exemption used ₹{fmt(cg.section112A_ltcgEquity.exemption, 0)} of ₹{fmt(data.rates.ltcgEquityExemption, 0)})
-                </td>
-                <td data-label="Gain" className={cn('p-2 text-right', signTone(cg.section112A_ltcgEquity.gain))}>
-                  ₹{fmt(cg.section112A_ltcgEquity.gain)}
-                </td>
-                <td data-label="Taxable" className="p-2 text-right">₹{fmt(cg.section112A_ltcgEquity.taxable)}</td>
-                <td data-label="Rate" className="p-2 text-right">{effectiveRate(cg.section112A_ltcgEquity, data.rates.ltcgEquityPct)}</td>
-                <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(cg.section112A_ltcgEquity.tax)}</td>
-              </tr>
-              <tr className="border-b">
-                <td data-label="Section" className="p-2 font-medium">Sec. 112</td>
-                <td data-label="Description" className="p-2">LTCG on other assets (with / without indexation)</td>
-                <td data-label="Gain" className={cn('p-2 text-right', signTone(cg.section112_ltcgOther.gain))}>
-                  ₹{fmt(cg.section112_ltcgOther.gain)}
-                </td>
-                <td data-label="Taxable" className="p-2 text-right">₹{fmt(cg.section112_ltcgOther.taxable)}</td>
-                <td data-label="Rate" className="p-2 text-right">{effectiveRate(cg.section112_ltcgOther, data.rates.ltcgOtherNonIndexedPct)}</td>
-                <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(cg.section112_ltcgOther.tax)}</td>
-              </tr>
-              <tr className="border-b">
-                <td data-label="Section" className="p-2 font-medium">Slab</td>
-                <td data-label="Description" className="p-2">STCG on non-equity (debt, bonds, gold, etc.)</td>
-                <td data-label="Gain" className={cn('p-2 text-right', signTone(cg.stcgOther.gain))}>
-                  ₹{fmt(cg.stcgOther.gain)}
-                </td>
-                <td data-label="Taxable" className="p-2 text-right">₹{fmt(cg.stcgOther.taxable)}</td>
-                <td data-label="Rate" className="p-2 text-right">{data.rates.slabPct}%</td>
-                <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(cg.stcgOther.tax)}</td>
-              </tr>
-              <tr className="border-b">
-                <td data-label="Section" className="p-2 font-medium">Sec. 43(5)</td>
-                <td data-label="Description" className="p-2">Intraday speculative business income</td>
-                <td data-label="Gain" className={cn('p-2 text-right', signTone(cg.intradaySpeculative.gain))}>
-                  ₹{fmt(cg.intradaySpeculative.gain)}
-                </td>
-                <td data-label="Taxable" className="p-2 text-right">₹{fmt(cg.intradaySpeculative.taxable)}</td>
-                <td data-label="Rate" className="p-2 text-right">{data.rates.slabPct}%</td>
-                <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(cg.intradaySpeculative.tax)}</td>
-              </tr>
-              {!isZeroMoney(cg.virtualDigitalAssets.gain) && (
-                <tr className="border-b">
-                  <td data-label="Section" className="p-2 font-medium">Sec. 115BBH</td>
-                  <td data-label="Description" className="p-2">Virtual digital assets (losses cannot be set off)</td>
-                  <td data-label="Gain" className={cn('p-2 text-right', signTone(cg.virtualDigitalAssets.gain))}>
-                    ₹{fmt(cg.virtualDigitalAssets.gain)}
-                  </td>
-                  <td data-label="Taxable" className="p-2 text-right">₹{fmt(cg.virtualDigitalAssets.taxable)}</td>
-                  <td data-label="Rate" className="p-2 text-right">{effectiveRate(cg.virtualDigitalAssets, null)}</td>
-                  <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(cg.virtualDigitalAssets.tax)}</td>
-                </tr>
-              )}
-              <tr className="border-b">
-                <td data-label="Section" className="p-2 font-medium">Sec. 43(5)</td>
-                <td data-label="Description" className="p-2">
-                  F&O non-speculative {data.fnoBusinessIncome.auditApplicable && <span className="text-xs text-amber-600 ml-1">· Sec. 44AB audit</span>}
-                </td>
-                <td data-label="Gain" className={cn('p-2 text-right', signTone(data.fnoBusinessIncome.netPnl))}>
-                  ₹{fmt(data.fnoBusinessIncome.netPnl)}
-                </td>
-                <td data-label="Taxable" className="p-2 text-right">₹{fmt(data.fnoBusinessIncome.netPnl)}</td>
-                <td data-label="Rate" className="p-2 text-right">{data.rates.slabPct}%</td>
-                <td data-label="Tax" className="p-2 text-right font-medium">₹{fmt(data.fnoBusinessIncome.tax)}</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr className="border-t bg-muted/20 font-semibold">
-                <td colSpan={2} data-fullrow className="p-2">Total</td>
-                <td data-label="Gain" className="p-2 text-right">₹{fmt(data.totalRealisedGain)}</td>
-                <td className="p-2 text-right hidden md:table-cell">—</td>
-                <td className="p-2 text-right hidden md:table-cell">—</td>
-                <td data-label="Tax" className="p-2 text-right">₹{fmt(data.totalEstimatedTax)}</td>
-              </tr>
-            </tfoot>
-          </table>
-          <div className="mt-3 space-y-1 px-3 pb-3 text-xs text-muted-foreground md:px-0 md:pb-0">
-            <p>
-              Taxable amounts are after setting off losses (short-term losses against any capital gain,
-              long-term losses against long-term gains only) and the 112A exemption; rates follow each
-              sale&apos;s date.
-            </p>
+      <section className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="px-4 pb-3 pt-4 sm:px-5">
+          <h2 className="text-[15px] font-semibold">Capital gains breakdown</h2>
+          <p className="mt-0.5 text-[12px] text-muted-foreground">By section of the Income-tax Act</p>
+        </div>
+
+        <div className={cn('hidden border-y border-border/60 bg-muted/30 px-5 py-2 text-[11.5px] text-muted-foreground md:grid', BREAKDOWN_COLS)}>
+          <span>Section</span>
+          <span>Description</span>
+          <span className="text-right">Gain</span>
+          <span className="text-right">Taxable</span>
+          <span className="text-right">Rate</span>
+          <span className="text-right">Tax</span>
+        </div>
+
+        <ul className="divide-y divide-border/60 border-t border-border/60 md:border-t-0">
+          {active.length === 0 ? (
+            <li className="px-5 py-5 text-[13px] text-muted-foreground">No gains or tax in any section this year.</li>
+          ) : (
+            active.map((l) => <BreakdownRow key={l.key} line={l} />)
+          )}
+        </ul>
+
+        {idle.length > 0 && (
+          <details className="group border-t border-border/60">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[12.5px] text-muted-foreground hover:text-foreground sm:px-5">
+              <span>
+                {idle.length} section{idle.length === 1 ? '' : 's'} with nothing this year
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <ul className="divide-y divide-border/60 border-t border-border/60">
+              {idle.map((l) => (
+                <BreakdownRow key={l.key} line={l} />
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border bg-muted/30 px-4 py-3.5 text-[14px] font-semibold sm:px-5">
+          <span>Total</span>
+          <span className="flex flex-wrap gap-x-6 gap-y-1 tabular-nums">
+            <span>
+              <span className="mr-1.5 text-[11.5px] font-normal text-muted-foreground">Gain</span>₹{fmt(data.totalRealisedGain)}
+            </span>
+            <span>
+              <span className="mr-1.5 text-[11.5px] font-normal text-muted-foreground">Tax</span>₹{fmt(data.totalEstimatedTax)}
+            </span>
+          </span>
+        </div>
+
+        {(data.slabIsEstimate || hasCarry) && (
+          <div className="space-y-2.5 border-t border-border/60 px-4 py-3.5 text-[12.5px] text-muted-foreground sm:px-5">
             {data.slabIsEstimate && (
-              <p>
-                Slab-rate lines use {data.rates.slabPct}% because your income-tax slab is not on file. Add it
-                in your risk profile for an exact figure.
+              <p className="flex items-start gap-2">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>
+                  Slab-rate lines use {data.rates.slabPct}% because your income-tax slab is not on file. Add it in your
+                  risk profile for an exact figure.
+                </span>
               </p>
             )}
-            {(!isZeroMoney(data.carryForward.shortTermLoss) ||
-              !isZeroMoney(data.carryForward.longTermLoss) ||
-              !isZeroMoney(data.carryForward.speculativeLoss)) && (
-              <p>
-                Losses to carry forward: short-term ₹{fmt(data.carryForward.shortTermLoss)}, long-term ₹
-                {fmt(data.carryForward.longTermLoss)}, speculative ₹{fmt(data.carryForward.speculativeLoss)}.
-              </p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Other Income (taxed at slab — outside this estimate)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-            <div>
-              <div className="text-xs text-muted-foreground">Dividends</div>
-              <div className="font-medium">₹{fmt(data.otherIncome.dividend)}</div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Interest</div>
-              <div className="font-medium">₹{fmt(data.otherIncome.interest)}</div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground" title="Interest built up inside your FDs, RDs, NSC and post-office deposits this year, counted up to today even if nothing was paid out. Taxable at slab rate for most investors; an estimate.">
-                Deposit interest accrued (FD/RD/NSC)
+            {hasCarry && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1">Losses to carry forward</span>
+                {carry
+                  .filter((c) => !isZeroMoney(c.v))
+                  .map((c) => (
+                    <span key={c.label} className="rounded-full bg-muted px-2.5 py-0.5 tabular-nums text-foreground/80 ring-1 ring-border/70">
+                      {c.label} ₹{fmt(c.v)}
+                    </span>
+                  ))}
               </div>
-              <div className="font-medium">₹{fmt(data.otherIncome.accruedDepositInterest)}</div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Maturity Proceeds</div>
-              <div className="font-medium">₹{fmt(data.otherIncome.maturity)}</div>
-            </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </section>
 
-      <div className="text-xs text-muted-foreground flex items-start gap-2 px-1">
-        <Info className="h-3 w-3 mt-0.5 shrink-0" />
-        <span>
-          Estimates use current statutory rates and exclude surcharge, cess, deductions
-          (Sec. 80C / Sec. 80D) and set-off of brought-forward losses. Sec. 112A gains on
-          pre-31-Jan-2018 equity already use the 31-Jan-2018 FMV where it is known
-          (grandfathering). Confirm with your CA before filing.
-        </span>
-      </div>
+      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <h2 className="text-[15px] font-semibold">Other income</h2>
+        <p className="mt-0.5 text-[12px] text-muted-foreground">Taxed at your slab, outside the estimate above</p>
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <p className="text-[12px] text-muted-foreground">Dividends</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.dividend)}</p>
+          </div>
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <p className="text-[12px] text-muted-foreground">Interest</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.interest)}</p>
+          </div>
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <p
+              className="text-[12px] text-muted-foreground"
+              title="Interest built up inside your FDs, RDs, NSC and post-office deposits this year, counted up to today even if nothing was paid out. Taxable at slab rate for most investors; an estimate."
+            >
+              Deposit interest accrued
+            </p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.accruedDepositInterest)}</p>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">FD, RD, NSC</p>
+          </div>
+          <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <p className="text-[12px] text-muted-foreground">Maturity proceeds</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.maturity)}</p>
+          </div>
+        </div>
+      </section>
+
+      <details className="group rounded-2xl border border-border bg-card/60">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[13px] font-medium sm:px-5">
+          <span className="flex items-center gap-2">
+            <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+            How this is worked out
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="space-y-2.5 border-t border-border/60 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted-foreground sm:px-5">
+          <p>
+            Taxable amounts are after setting off losses (short-term losses against any capital gain, long-term losses
+            against long-term gains only) and the 112A exemption; rates follow each sale&apos;s date.
+          </p>
+          <p>
+            Estimates use current statutory rates and exclude surcharge, cess, deductions (Sec. 80C / Sec. 80D) and
+            set-off of brought-forward losses. Sec. 112A gains on pre-31-Jan-2018 equity already use the 31-Jan-2018 FMV
+            where it is known (grandfathering). Confirm with your CA before filing.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }
