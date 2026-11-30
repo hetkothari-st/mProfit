@@ -19,6 +19,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PriceAsOf } from '@/components/common/PriceAsOf';
+import { StockLogo } from '@/components/stocks/StockLogo';
 import { portfoliosApi } from '@/api/portfolios.api';
 import { assetsApi } from '@/api/assets.api';
 import { transactionsApi } from '@/api/transactions.api';
@@ -414,14 +415,9 @@ function StockRow({
         <td data-label="" className="py-3.5 pl-4 pr-1 text-muted-foreground">
           {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
         </td>
-        <td data-label="Stock" className="py-3.5 pr-4">
+        <td data-label="" className="py-3.5 pr-4">
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-semibold tracking-wide text-foreground/80 ring-1 ring-border"
-            >
-              {(h.symbol ?? h.assetName).slice(0, 2).toUpperCase()}
-            </span>
+            <StockLogo symbol={h.symbol} name={h.assetName} />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold tracking-wide text-foreground">{h.symbol ?? '—'}</span>
@@ -452,13 +448,14 @@ function StockRow({
         <td data-label="Value" className="py-3.5 pr-4 text-right tabular-nums font-medium">
           {h.currentValue != null ? formatINR(h.currentValue) : '—'}
         </td>
-        <td data-label="P&L" className="py-3.5 pr-4 text-right tabular-nums">
+        <td data-label="P&L" className="py-3.5 pr-4 text-right tabular-nums"><div className="flex flex-col items-end">
           <div className={`font-medium ${pnlCls}`}>{h.unrealisedPnL != null ? formatINR(h.unrealisedPnL) : '—'}</div>
           {pnlPct != null && (
             <span className={`mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-xs font-medium ${pnlPctCls} ${pnlPct > 0 ? 'bg-emerald-500/10' : pnlPct < 0 ? 'bg-rose-500/10' : 'bg-muted'}`}>
               {formatPercent(pnlPct)}
             </span>
           )}
+          </div>
         </td>
         <td data-label="Portfolios" className="py-3.5 pr-5 text-xs text-muted-foreground">
           <div className="flex max-w-[11rem] flex-wrap gap-1">
