@@ -211,7 +211,7 @@ function CashFlowRow({ cf }: { cf: CashFlowDTO }) {
               <ArrowUpRight className="h-3.5 w-3.5" />
             )}
           </div>
-          <span className="truncate max-w-xs">
+          <span className="break-words sm:max-w-xs sm:truncate">
             {cf.description ?? (isInflow ? 'Credit' : 'Debit')}
           </span>
         </div>

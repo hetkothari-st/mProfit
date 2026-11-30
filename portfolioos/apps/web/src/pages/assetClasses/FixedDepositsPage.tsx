@@ -158,7 +158,7 @@ function ReminderNote({ reminder }: { reminder: DepositReminder | undefined }) {
       className={`flex items-center gap-2 rounded-md px-3 py-2 text-[13px] ${REMINDER_STRIP[reminder.tone]}`}
     >
       <BellRing className="h-3.5 w-3.5 shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{reminder.text}</span>
+      <span className="min-w-0 flex-1 break-words sm:truncate">{reminder.text}</span>
       <span className="shrink-0 tabular-nums opacity-80">{formatShortDate(reminder.date)}</span>
     </div>
   );

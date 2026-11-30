@@ -427,7 +427,7 @@ function ConnectStep({
             <div className="flex items-center gap-2 min-w-0">
               <Chrome className="h-4 w-4 shrink-0 text-accent" />
               <div className="min-w-0">
-                <div className="font-medium text-sm truncate">
+                <div className="font-medium text-sm break-all sm:truncate">
                   {m.googleEmail ?? m.label ?? 'Gmail'}
                 </div>
                 <div className="text-[11px] text-muted-foreground">
@@ -626,7 +626,7 @@ function DiscoveryCard({
       <div className="flex items-center justify-between gap-3 px-3 py-2 bg-muted/30">
         <div className="flex items-center gap-2 min-w-0">
           <Chrome className="h-4 w-4 shrink-0 text-accent" />
-          <span className="font-medium text-sm truncate">
+          <span className="font-medium text-sm break-all sm:truncate">
             {mailbox.googleEmail ?? mailbox.label ?? 'Gmail'}
           </span>
           {results !== null && (

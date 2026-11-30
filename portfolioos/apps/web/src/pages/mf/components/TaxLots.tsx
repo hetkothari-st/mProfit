@@ -126,7 +126,7 @@ function LotRow({ lot }: { lot: MfLotDto }) {
           <span
             data-grandfathered
             title="Cost basis substituted with the fair market value on 31 January 2018 under §112A, because that is higher than what you paid."
-            className="ml-2 rounded-full border border-border bg-muted px-1.5 py-px text-[9.5px] uppercase tracking-kerned text-muted-foreground"
+            className="ml-2 rounded-full border border-border bg-muted px-1.5 py-px text-[10px] uppercase tracking-kerned text-muted-foreground"
           >
             Grandfathered
           </span>

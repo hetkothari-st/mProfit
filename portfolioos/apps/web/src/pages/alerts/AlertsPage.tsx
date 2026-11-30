@@ -157,7 +157,7 @@ function AlertRow({ alert, onMarkRead, onDelete }: {
 
       {/* What */}
       <div className="min-w-0">
-        <p className="text-[9.5px] uppercase tracking-kerned text-muted-foreground/80">
+        <p className="text-[10px] uppercase tracking-kerned text-muted-foreground/80">
           {typeLabel}
         </p>
         <p className={cn(

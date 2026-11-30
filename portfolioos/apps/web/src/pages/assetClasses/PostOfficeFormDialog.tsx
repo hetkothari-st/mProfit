@@ -182,7 +182,7 @@ export function PostOfficeFormDialog({ open, onOpenChange, initial, defaultPortf
                   >
                     <input type="radio" value={s} {...register('schemeType')} className="sr-only" />
                     <span className="font-medium text-[11px] leading-tight">{SCHEMES[s].label}</span>
-                    <span className="text-[9px] leading-tight mt-0.5 text-muted-foreground">
+                    <span className="text-[10px] leading-tight mt-0.5 text-muted-foreground">
                       {SCHEMES[s].fullName.replace('Post Office ', '').replace('Senior ', '').replace('National ', '')}
                     </span>
                   </label>

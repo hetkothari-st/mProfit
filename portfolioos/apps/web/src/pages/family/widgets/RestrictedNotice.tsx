@@ -65,7 +65,7 @@ export function RestrictedChip({ className }: { className?: string }) {
     <span
       title="Some of this member's asset classes or categories are not shared with you — their figures are a partial view."
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[9.5px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300',
+        'inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300',
         className,
       )}
     >
@@ -282,7 +282,7 @@ export function EstimatedChip({ className }: { className?: string }) {
     <span
       title="Fund prices did not reach us on this date, so this figure was calculated from the last prices we had."
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[9.5px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300',
+        'inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300',
         className,
       )}
     >

@@ -101,7 +101,7 @@ export function BankAccountVisual({
           {/* tympanum emblem */}
           <div className="absolute inset-x-0 bottom-1 sm:bottom-1.5 flex justify-center">
             <span
-              className={`text-[9px] sm:text-[11px] font-bold tracking-[0.15em] ${TONE.primary} drop-shadow`}
+              className={`text-[10px] sm:text-[11px] font-bold tracking-[0.15em] ${TONE.primary} drop-shadow`}
             >
               {bankInitials(account.bankName)}
             </span>
@@ -153,7 +153,7 @@ export function BankAccountVisual({
           <div className="mx-auto max-w-[88%] rounded-md bg-black/25 ring-1 ring-white/15 backdrop-blur-[2px] px-3 sm:px-4 py-3 sm:py-3.5 space-y-2.5">
             {/* top row: type + nickname */}
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[9.5px] uppercase tracking-[0.22em] ${TONE.tertiary}`}>
+              <span className={`text-[10px] uppercase tracking-[0.22em] ${TONE.tertiary}`}>
                 {account.accountType}
               </span>
               {account.nickname && (
@@ -168,7 +168,7 @@ export function BankAccountVisual({
 
             {/* balance */}
             <div>
-              <p className={`text-[9.5px] uppercase tracking-[0.22em] ${TONE.tertiary}`}>
+              <p className={`text-[10px] uppercase tracking-[0.22em] ${TONE.tertiary}`}>
                 {account.status === 'ACTIVE' ? 'Available balance' : account.status}
               </p>
               <p
@@ -180,7 +180,7 @@ export function BankAccountVisual({
 
             {/* holder */}
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className={`text-[9.5px] uppercase tracking-[0.22em] ${TONE.tertiary}`}>
+              <span className={`text-[10px] uppercase tracking-[0.22em] ${TONE.tertiary}`}>
                 Holder
               </span>
               <span

@@ -356,7 +356,7 @@ function TargetComparison({ target }: { target: MfAllocationComparison | null })
                   <td className="px-4 py-2 text-foreground">
                     {k}
                     {target.outsideTolerance.includes(k) && (
-                      <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[9.5px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
+                      <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
                         Outside tolerance
                       </span>
                     )}

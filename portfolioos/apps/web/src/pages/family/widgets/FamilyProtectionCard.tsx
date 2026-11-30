@@ -339,7 +339,7 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
                           <span className="inline-flex items-center gap-2">
                             <span className="text-foreground">{m.label}</span>
                             {m.hasNoCover === true && (
-                              <span className="inline-flex items-center whitespace-nowrap gap-1 rounded-full border border-negative/45 bg-negative/10 px-1.5 py-px text-[9.5px] font-medium uppercase tracking-kerned text-negative">
+                              <span className="inline-flex items-center whitespace-nowrap gap-1 rounded-full border border-negative/45 bg-negative/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-negative">
                                 <AlertTriangle className="h-2.5 w-2.5" strokeWidth={2.2} />
                                 No cover
                               </span>

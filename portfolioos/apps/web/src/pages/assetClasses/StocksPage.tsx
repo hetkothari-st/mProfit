@@ -381,7 +381,7 @@ function Stat({
 }) {
   return (
     <div className="flex flex-col items-end leading-tight">
-      <span className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
+      <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
         {label}
       </span>
       <span
@@ -460,7 +460,7 @@ function StockRow({
               {h.symbol ?? '—'}
             </span>
             {h.assetClass === 'ETF' && (
-              <span className="text-[9px] uppercase tracking-wider px-1 py-0.5 rounded bg-muted text-muted-foreground ring-1 ring-border">
+              <span className="text-[10px] uppercase tracking-wider px-1 py-0.5 rounded bg-muted text-muted-foreground ring-1 ring-border">
                 ETF
               </span>
             )}

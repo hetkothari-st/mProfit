@@ -168,7 +168,7 @@ function TransactionLog({
                       <span className="inline-flex items-center gap-1.5">
                         {TXN_LABEL[r.type] ?? r.type}
                         {isSynthetic && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider font-semibold"
+                          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold"
                             style={{ background: `${CHART_INTEREST}22`, color: CHART_INTEREST }}>
                             accrued
                           </span>
@@ -699,7 +699,7 @@ export function PostOfficeDetailPage() {
                   <p className="font-display text-4xl sm:text-5xl text-accent leading-none tabular-nums">
                     {rate.toString()}<span className="text-xl sm:text-2xl align-top">%</span>
                   </p>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.28em] text-muted-foreground">per annum</p>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">per annum</p>
                 </div>
               )}
             </div>
@@ -834,7 +834,7 @@ export function PostOfficeDetailPage() {
                         </PieChart>
                       </ResponsiveContainer>
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">Total</p>
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Total</p>
                         <p className="text-sm font-semibold tabular-nums leading-tight mt-0.5">
                           {formatINR((maturityValue ?? totalPrincipal).toString())}
                         </p>

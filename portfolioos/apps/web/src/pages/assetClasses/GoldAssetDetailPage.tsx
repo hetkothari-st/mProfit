@@ -572,7 +572,7 @@ export function GoldAssetDetailPage() {
 
                 {livePricePerUnit && (
                   <div className="flex flex-col justify-center gap-0.5 border-l border-border/70 pl-5">
-                    <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">
+                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">
                       Per {unitLabel}{purityTag ? ` · ${purityTag}` : ''}
                     </span>
                     <span className="text-base sm:text-lg font-semibold tabular-nums whitespace-nowrap">
@@ -588,7 +588,7 @@ export function GoldAssetDetailPage() {
 
                 {pnl && (
                   <div className={`flex flex-col justify-center gap-0.5 border-l-2 pl-5 ${isGain ? 'border-emerald-500/60' : 'border-rose-500/60'}`}>
-                    <span className="text-[9px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">Unrealised</span>
+                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">Unrealised</span>
                     <span className={`text-base sm:text-lg font-semibold tabular-nums whitespace-nowrap ${isGain ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
                       {isGain ? '+' : ''}{formatINR(pnl.toString())}
                       {pnlPct != null && (
