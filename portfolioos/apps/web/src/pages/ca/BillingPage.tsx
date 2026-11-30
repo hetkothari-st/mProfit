@@ -49,7 +49,7 @@ export function BillingPage() {
       <PageHeader
         eyebrow="Practice"
         title="Billing"
-        description="Your fee invoices to clients. Nothing is collected through the app: mark an invoice paid when the money arrives."
+        description="Invoices you send to your clients. Nothing is collected here: mark an invoice paid when the money arrives."
         actions={
           profile ? (
             <Button size="sm" onClick={() => setNewOpen(true)}>

@@ -76,8 +76,8 @@ export function CaWorkspacePage() {
     <div className="mx-auto max-w-6xl">
       <PageHeader
         eyebrow="Practice"
-        title="Clients"
-        description="The people whose books you keep. Each of them decides what you can see and do, and can withdraw it at any time."
+        title="Client books"
+        description="The books you keep for your clients. Each client chooses what you can see and do, and can withdraw access at any time."
         actions={
           staffOnly ? undefined : (
           <div className="flex gap-2">
@@ -149,9 +149,9 @@ export function CaWorkspacePage() {
 
           {pending.length > 0 && (
             <Group
-              title="Waiting to accept"
+              title="Invited, waiting for the client"
               count={pending.length}
-              hint="Invited, not yet accepted. Their books stay closed to you until they do."
+              hint="You invited them. Their books stay closed to you until they accept."
             >
               {pending.map((c) => (
                 <PendingClient
@@ -252,6 +252,7 @@ function PendingClient({
         <Initials name={c.displayName} tone="invited" />
         <div className="min-w-0">
           <p className="truncate text-[15px] text-foreground">{c.displayName}</p>
+          <p className="mt-0.5 text-[12.5px] text-foreground/80">Waiting for {c.displayName} to accept</p>
           <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
             {clientEmail(c) ?? 'No email on record'}
             {link && (

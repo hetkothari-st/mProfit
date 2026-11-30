@@ -120,8 +120,8 @@ export function ProfessionalAccessPage() {
     <div className="mx-auto max-w-4xl">
       <PageHeader
         eyebrow="Settings"
-        title="Account access"
-        description="The accountants and advisors you have let into your books, what each of them can reach, and everything they have done."
+        title="Account Access"
+        description="Who you have let into your own books, such as your accountant. You choose what they can see and do, and can withdraw access at any time."
         actions={
           <Button size="sm" onClick={() => setInviteOpen(true)}>
             <UserPlus className="h-4 w-4" /> Invite a professional
@@ -159,9 +159,9 @@ export function ProfessionalAccessPage() {
 
           {invited.length > 0 && (
             <Group
-              title="Waiting to accept"
+              title="Invited, waiting for them to accept"
               count={invited.length}
-              hint="Nothing of yours is shared until they accept from their own account."
+              hint="You invited them. Nothing of yours is shared until they accept from their own account."
             >
               {invited.map((g) => (
                 <InvitedGrant
@@ -444,6 +444,7 @@ function InvitedGrant({
         <Initials name={g.name} tone="invited" />
         <div className="min-w-0">
           <p className="truncate text-[15px] text-foreground">{g.name}</p>
+          <p className="mt-0.5 text-[12.5px] text-foreground/80">Waiting for {g.name} to accept</p>
           <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
             {g.invitedEmail}
             {link && (
