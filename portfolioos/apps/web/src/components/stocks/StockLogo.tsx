@@ -8,12 +8,13 @@
  * be worse.
  *
  * The images are transparent and sit straight on the page. The few drawn in
- * near-black ink (STOCK_LOGO_DARK_INK) would vanish on the dark theme, so only
- * those are drawn as a white silhouette there.
+ * near-black ink (STOCK_LOGO_DARK_INK) would vanish on the dark theme, so those
+ * are drawn as a white silhouette there; dark coloured ones (STOCK_LOGO_DIM) are
+ * brightened, keeping their colour.
  */
 import { useState } from 'react';
 
-import { STOCK_LOGOS, STOCK_LOGO_DARK_INK } from '@/lib/stockLogos';
+import { STOCK_LOGOS, STOCK_LOGO_DARK_INK, STOCK_LOGO_DIM } from '@/lib/stockLogos';
 
 /** NSE symbol as the logo map keys it: upper case, no exchange suffix. */
 export function stockLogoKey(symbol: string | null | undefined): string {
@@ -34,10 +35,15 @@ export function StockLogo({
   const [failed, setFailed] = useState(false);
 
   // Wider than tall: most marks are wordmarks, which a square would shrink to nothing.
-  const dims = { width: size * 1.8, height: size };
+  const dims = { width: size * 2.4, height: size };
 
   if (src !== undefined && !failed) {
-    const needsLight = STOCK_LOGO_DARK_INK.has(key);
+    // Dark-theme treatment: near-black marks become white; dark coloured ones are brightened.
+    const tone = STOCK_LOGO_DARK_INK.has(key)
+      ? 'dark:brightness-0 dark:invert'
+      : STOCK_LOGO_DIM.has(key)
+        ? 'dark:brightness-[1.9]'
+        : '';
     return (
       <span className="inline-flex shrink-0 items-center justify-center" style={dims}>
         <img
@@ -45,9 +51,7 @@ export function StockLogo({
           alt={`${name} logo`}
           loading="lazy"
           decoding="async"
-          // Near-black marks turn into a plain white silhouette on the dark theme, so they stay visible
-          // without a background tile.
-          className={`max-h-full max-w-full object-contain ${needsLight ? 'dark:brightness-0 dark:invert' : ''}`}
+          className={`max-h-full max-w-full object-contain ${tone}`}
           style={{ maxHeight: size * 0.8 }}
           onError={() => setFailed(true)}
         />
