@@ -24,6 +24,7 @@ import {
   FolderOpen,
   History,
   NotebookPen,
+  ShieldCheck,
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
@@ -51,6 +52,7 @@ import { FmvFormDialog } from '@/components/ca/FmvFormDialog';
 import { ClientReportsTab } from '@/components/ca/ClientReportsTab';
 import { ClientDocumentsTab } from '@/components/ca/ClientDocumentsTab';
 import { ClientNotesTasksTab } from '@/components/ca/ClientNotesTasksTab';
+import { AisTab } from '@/components/ca/AisTab';
 import { DocumentRequestsPanel } from '@/components/ca/DocumentRequestsPanel';
 import { Initials, ClientAccessStrip } from '@/components/ca/AccessParts';
 import { editModeOfClient, EDIT_MODE_LABEL, type EditMode } from '@/components/ca/accessModel';
@@ -73,6 +75,7 @@ type Tab =
   | 'trial-balance'
   | 'reports'
   | 'documents'
+  | 'ais'
   | 'notes'
   | 'activity';
 
@@ -94,6 +97,7 @@ const TAB_GROUPS: { key: Tab; label: string; icon: typeof BookOpen }[][] = [
   [
     { key: 'reports', label: 'Reports', icon: FileBarChart },
     { key: 'documents', label: 'Documents', icon: FolderOpen },
+    { key: 'ais', label: 'AIS', icon: ShieldCheck },
   ],
   [{ key: 'notes', label: 'Notes & tasks', icon: NotebookPen }],
   [{ key: 'activity', label: 'Activity', icon: History }],
@@ -712,6 +716,7 @@ export function ClientBooksPage() {
         </>
       )}
 
+      {tab === 'ais' && <AisTab clientId={clientId} canUpload={may.imports} />}
       {tab === 'notes' && <ClientNotesTasksTab clientId={clientId} />}
 
       {tab === 'activity' && (

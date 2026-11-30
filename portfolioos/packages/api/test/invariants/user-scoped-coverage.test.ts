@@ -83,6 +83,7 @@ const MUST_BE_PROTECTED_BY_NAME = [
   'InvoiceLine',
   'FirmSeat',
   'FirmSeatClient',
+  'AisStatement',
 ] as const;
 
 describe('USER_SCOPED_MODELS covers every RLS-protected table', () => {
