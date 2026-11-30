@@ -175,8 +175,8 @@ export function NewInvoiceDialog({
 
         <div className="mt-2 space-y-2">
           {lines.map((l, i) => (
-            <div key={i} className="grid grid-cols-[1fr_80px_110px_70px_auto] items-end gap-2">
-              <Input aria-label={`Line ${i + 1} description`} placeholder="e.g. ITR filing FY 2025-26" value={l.description} maxLength={300} onChange={(e) => setLine(i, { description: e.target.value })} />
+            <div key={i} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[1fr_80px_110px_70px_auto]">
+              <Input aria-label={`Line ${i + 1} description`} placeholder="e.g. ITR filing FY 2025-26" value={l.description} maxLength={300} onChange={(e) => setLine(i, { description: e.target.value })} className="col-span-2 sm:col-span-1" />
               <Input aria-label={`Line ${i + 1} SAC`} placeholder="SAC" value={l.sac ?? ''} maxLength={8} onChange={(e) => setLine(i, { sac: e.target.value })} />
               <Input aria-label={`Line ${i + 1} amount`} inputMode="decimal" placeholder="Amount" value={l.amount} onChange={(e) => setLine(i, { amount: e.target.value })} />
               <select

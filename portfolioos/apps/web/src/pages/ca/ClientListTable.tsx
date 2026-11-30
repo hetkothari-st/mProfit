@@ -150,9 +150,9 @@ export function ClientListTable({
           {q || status ? 'No client matches that.' : 'No active clients yet.'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border/70">
-          <table className="w-full min-w-[760px] text-[13px]">
-            <thead className="bg-muted/30 text-left text-[11.5px] uppercase tracking-wide text-muted-foreground">
+        <div className="rounded-xl border border-border/70 sm:overflow-x-auto">
+          <table className="block w-full text-[13px] sm:table sm:min-w-[760px]">
+            <thead className="hidden bg-muted/30 text-left text-[11.5px] uppercase tracking-wide text-muted-foreground sm:table-header-group">
               <tr>
                 <th className="px-3 py-2 font-medium">Client</th>
                 <th className="px-3 py-2 font-medium">PAN</th>
@@ -162,7 +162,7 @@ export function ClientListTable({
                 <th className="px-3 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="block divide-y divide-border/50 sm:table-row-group">
               {data.rows.map((r) => (
                 <ClientRow
                   key={r.clientId}
@@ -229,17 +229,17 @@ function ClientRow({
   const [confirming, setConfirming] = useState(false);
   const late = r.filing.daysLeft !== null && r.filing.daysLeft < 0;
   return (
-    <tr className="align-middle">
-      <td className="px-3 py-2.5">
+    <tr className="block p-3 align-middle sm:table-row sm:p-0">
+      <td className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5">
         <p className="font-medium text-foreground">{r.name}</p>
         <p className="text-[12px] text-muted-foreground">{r.email ?? 'No email on record'}</p>
       </td>
-      <td className="numeric px-3 py-2.5 text-muted-foreground">{r.panMasked ?? '—'}</td>
-      <td className="px-3 py-2.5 text-muted-foreground">
+      <td data-label="PAN" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden numeric text-muted-foreground">{r.panMasked ?? '—'}</td>
+      <td data-label="Access" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden text-muted-foreground">
         {ACCESS_LABEL[r.access]}
         {r.accessUntil && <span className="block text-[11.5px]">until {fmtDate(r.accessUntil)}</span>}
       </td>
-      <td className="px-3 py-2.5">
+      <td data-label="Return" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden">
         <select
           aria-label={`Return status for ${r.name}`}
           value={r.filing.status}
@@ -255,13 +255,13 @@ function ClientRow({
         </select>
         {r.filing.itrForm && <span className="ml-2 text-[12px] text-muted-foreground">{r.filing.itrForm}</span>}
       </td>
-      <td className="px-3 py-2.5">
+      <td data-label="Due" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden">
         <p className="numeric text-foreground">{fmtDate(r.filing.dueDate)}</p>
         <p className={cn('text-[12px]', late ? 'text-negative' : 'text-muted-foreground')}>
           {r.filing.filedOn ? `Filed ${fmtDate(r.filing.filedOn)}` : dueLabel(r.filing.daysLeft)}
         </p>
       </td>
-      <td className="px-3 py-2.5">
+      <td className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5">
         <div className="flex items-center justify-end gap-1.5">
           {confirming ? (
             <>

@@ -100,3 +100,20 @@ describe('dueLabel', () => {
     expect(dueLabel(null)).toBe('');
   });
 });
+
+describe('ClientListTable on a phone', () => {
+  it('stacks each client into a card with labelled values, so Open books is never off-screen', async () => {
+    renderTable();
+    const row = (await screen.findByText('Asha Verma')).closest('tr')!;
+    const table = row.closest('table')!;
+    // Below the sm breakpoint the table is not a table: no sideways scroll to hide the actions.
+    expect(table.className).toContain('block');
+    expect(table.className).toContain('sm:table');
+    expect(table.className).not.toMatch(/(^|\s)min-w-\[/); // the fixed width only applies from sm up
+    expect(row.className).toContain('block');
+    const labels = [...row.querySelectorAll('td[data-label]')].map((td) => td.getAttribute('data-label'));
+    expect(labels).toEqual(['PAN', 'Access', 'Return', 'Due']);
+    // The way into the books stays in the card.
+    expect(within(row).getByRole('link', { name: /open books/i })).toBeTruthy();
+  });
+});

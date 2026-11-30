@@ -131,9 +131,9 @@ export function BillingPage() {
           {data && data.invoices.length === 0 ? (
             <p className="rounded-xl border border-dashed p-6 text-center text-[13px] text-muted-foreground">No invoices here yet.</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border/70">
-              <table className="w-full min-w-[720px] text-[13px]">
-                <thead className="bg-muted/30 text-left text-[11.5px] uppercase tracking-wide text-muted-foreground">
+            <div className="rounded-xl border border-border/70 sm:overflow-x-auto">
+              <table className="block w-full text-[13px] sm:table sm:min-w-[720px]">
+                <thead className="hidden bg-muted/30 text-left text-[11.5px] uppercase tracking-wide text-muted-foreground sm:table-header-group">
                   <tr>
                     <th className="px-3 py-2 font-medium">Invoice</th>
                     <th className="px-3 py-2 font-medium">Client</th>
@@ -142,7 +142,7 @@ export function BillingPage() {
                     <th className="px-3 py-2" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/50">
+                <tbody className="block divide-y divide-border/50 sm:table-row-group">
                   {(data?.invoices ?? []).map((inv) => (
                     <InvoiceRow key={inv.id} inv={inv} />
                   ))}
@@ -187,14 +187,14 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
   });
 
   return (
-    <tr className={cn(inv.status === 'CANCELLED' && 'text-muted-foreground')}>
-      <td className="px-3 py-2.5">
+    <tr className={cn('block p-3 sm:table-row sm:p-0', inv.status === 'CANCELLED' && 'text-muted-foreground')}>
+      <td className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5">
         <p className="numeric font-medium">{inv.number}</p>
         <p className="text-[12px] text-muted-foreground">{fmtDate(inv.invoiceDate)}</p>
       </td>
-      <td className="px-3 py-2.5">{inv.buyerName}</td>
-      <td className="numeric px-3 py-2.5 text-right">{formatINR(inv.total)}</td>
-      <td className="px-3 py-2.5">
+      <td data-label="Client" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden">{inv.buyerName}</td>
+      <td data-label="Total" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden numeric sm:text-right">{formatINR(inv.total)}</td>
+      <td data-label="Status" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden">
         <span className={cn(inv.status === 'PAID' ? 'text-positive' : inv.status === 'ISSUED' ? 'text-warning' : '')}>
           {STATUS_LABEL[inv.status]}
         </span>
@@ -205,8 +205,8 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
           </span>
         )}
       </td>
-      <td className="px-3 py-2.5">
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <td className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
           <Button
             size="sm"
             variant="outline"
