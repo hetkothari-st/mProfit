@@ -1,14 +1,15 @@
-import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowLeftRight } from 'lucide-react';
+import { toDecimal } from '@everypaisa/shared';
 import { forexApi } from '@/api/forex.api';
-import { useScrollFade } from '@/hooks/useScrollFade';
 
-// Compact rates strip for the main dashboard. Shows the four most-referenced
-// INR rates (USD, EUR, GBP, JPY) with source badge. 30s auto-poll mirrors the
-// /forex page. Clicking the strip routes to the full Forex section.
+// Compact rates card for the main dashboard. Shows the four most-referenced
+// INR rates (USD, EUR, GBP, JPY). 30s auto-poll mirrors the /forex page.
+// Clicking the card routes to the full Forex section.
 const DASHBOARD_PAIRS = ['USDINR', 'EURINR', 'GBPINR', 'JPYINR'];
+
+const SOURCE_LABEL: Record<string, string> = { RBI: 'RBI', FRANKFURTER: 'Frankfurter' };
 
 export function DashboardFxStrip() {
   const { data: rows } = useQuery({
@@ -18,41 +19,42 @@ export function DashboardFxStrip() {
     staleTime: 0,
   });
 
-  const stripRef = useRef<HTMLDivElement>(null);
-  useScrollFade(stripRef, rows?.length);
-
   if (!rows || rows.length === 0) return null;
+
+  // One line says where the rates come from, instead of a badge on every rate.
+  const sources = [...new Set(rows.map((r) => SOURCE_LABEL[r.source] ?? r.source))];
 
   return (
     <Link
       to="/forex"
-      className="flex items-center justify-between rounded-lg border border-border bg-card/60 px-3 py-2 text-xs transition-colors hover:bg-card"
+      aria-label="Exchange rates: open the Forex section"
+      className="group block rounded-2xl border border-border bg-card/60 p-4 transition-colors hover:bg-card sm:p-5"
     >
-      <div ref={stripRef} className="flex min-w-0 items-center gap-4 overflow-x-auto">
-        <span className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground shrink-0">
-          FX
-        </span>
-        {rows.map((r) => (
-          <span key={`${r.base}${r.quote}`} className="flex shrink-0 items-center gap-1.5">
-            <span className="text-muted-foreground">
-              {r.base}/{r.quote}
-            </span>
-            <span className="font-mono tabular-nums text-foreground">
-              {Number(r.rate).toFixed(2)}
-            </span>
-            <span
-              className={`rounded px-1 py-0.5 text-[10px] uppercase tracking-wider ${
-                r.source === 'RBI' || r.source === 'FRANKFURTER'
-                  ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                  : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-              }`}
-            >
-              {r.source}
-            </span>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+            <ArrowLeftRight className="h-[18px] w-[18px]" aria-hidden />
           </span>
-        ))}
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold leading-tight">Exchange rates</p>
+            <p className="mt-0.5 truncate text-[12px] text-muted-foreground">Live in rupees · {sources.join(', ')}</p>
+          </div>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+          All rates <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </span>
       </div>
-      <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+
+      <dl className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {rows.map((r) => (
+          <div key={`${r.base}${r.quote}`} className="rounded-xl bg-muted/40 px-3.5 py-3">
+            <dt className="text-[12px] text-muted-foreground">
+              {r.base} <span aria-hidden>→</span> {r.quote}
+            </dt>
+            <dd className="mt-1 text-[18px] font-semibold tabular-nums tracking-tight">{toDecimal(r.rate).toFixed(2)}</dd>
+          </div>
+        ))}
+      </dl>
     </Link>
   );
 }

@@ -93,118 +93,96 @@ export function DashboardTaxStrip() {
     : 0;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card/60 px-3 py-2.5 text-xs">
-      {/* Left — icon + label */}
-      <div className="flex items-center gap-2 shrink-0">
-        <Receipt className="h-3.5 w-3.5 text-muted-foreground" />
-        <span className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
-          Tax · FY {fy}
-        </span>
+    <section aria-label={`Tax summary for FY ${fy}`} className="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+            <Receipt className="h-[18px] w-[18px]" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold leading-tight">Tax this year</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">Financial year {fy}</p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={downloadReport}
+            disabled={downloading}
+            title="Download CA-ready tax report (PDF)"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[12.5px] font-medium transition-colors hover:bg-muted/60 disabled:opacity-50"
+          >
+            {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+            Report
+          </button>
+          <Link
+            to="/tax"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[12.5px] font-medium transition-colors hover:bg-muted/60"
+          >
+            Details <span className="text-muted-foreground" aria-hidden>→</span>
+          </Link>
+        </div>
       </div>
 
-      {/* Middle — stats */}
-      <div className="flex items-center gap-4 overflow-x-auto flex-1 min-w-0">
-        {/* Realised gain */}
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span className="text-muted-foreground">Realised gain</span>
-          <span className={cn('font-mono tabular-nums font-medium',
-            signTone(totalGain.toString())
-          )}>
-            {fmtINR(totalGain)}
-          </span>
-        </span>
-
-        {/* Divider */}
-        <span className="text-border shrink-0">·</span>
-
-        {/* Estimated tax */}
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span className="text-muted-foreground">Est. tax</span>
-          <span className={cn('font-mono tabular-nums font-medium',
-            isTaxPositive ? 'text-foreground' : 'text-muted-foreground'
-          )}>
+      <dl className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <TaxStat label="Realised gain">
+          <span className={cn('text-[18px] font-semibold tabular-nums tracking-tight', signTone(totalGain.toString()))}>{fmtINR(totalGain)}</span>
+        </TaxStat>
+        <TaxStat label="Estimated tax">
+          <span className={cn('text-[18px] font-semibold tabular-nums tracking-tight', isTaxPositive ? 'text-foreground' : 'text-muted-foreground')}>
             {fmtINR(totalTax)}
           </span>
-        </span>
-
-        {/* Sales with no recorded purchase are counted as 100% profit — say so
-            here too, not only on the Tax page, or this strip overstates tax. */}
-        {summary.unmatchedSales.count > 0 && (
-          <>
-            <span className="text-border shrink-0">·</span>
-            <Link
-              to="/tax"
-              title={`${summary.unmatchedSales.count} sale(s) have no purchase recorded, so their full value is counted as profit. Add the purchase to correct the figure.`}
-              className="flex shrink-0 items-center gap-1 font-medium text-amber-600 dark:text-amber-400 hover:underline"
-            >
-              <AlertTriangle className="h-3 w-3" />
-              {summary.unmatchedSales.count} sale{summary.unmatchedSales.count === 1 ? '' : 's'} unverified
-            </Link>
-          </>
-        )}
-
-        {/* LTCG exemption used — only show if any LTCG exists */}
-        {ltcgGain.gt(0) && (
-          <>
-            <span className="text-border shrink-0">·</span>
-            <span className="flex shrink-0 items-center gap-1.5">
-              <span className="text-muted-foreground">LTCG exempt</span>
-              <span className={cn(
-                'font-mono tabular-nums',
-                ltcgExemptPct >= 90 ? 'text-amber-600 dark:text-amber-400 font-medium'
-                  : ltcgExemptPct >= 100 ? 'text-negative font-medium'
-                  : 'text-foreground'
-              )}>
-                {fmtINR(ltcgExemptUsed)}
-                <span className="text-muted-foreground font-normal">
-                  {' '}/ {fmtINR(ltcgExemption)}
-                </span>
-              </span>
-            </span>
-          </>
-        )}
-
-        {/* STCG this FY — only if non-zero */}
+        </TaxStat>
         {stcgGain.gt(0) && (
-          <>
-            <span className="text-border shrink-0">·</span>
-            <span className="flex shrink-0 items-center gap-1.5">
-              <span className="text-muted-foreground">STCG</span>
-              <span className="font-mono tabular-nums text-foreground">{fmtINR(stcgGain)}</span>
-            </span>
-          </>
+          <TaxStat label="Short-term gain">
+            <span className="text-[18px] font-semibold tabular-nums tracking-tight">{fmtINR(stcgGain)}</span>
+          </TaxStat>
         )}
-      </div>
+        {ltcgGain.gt(0) && (
+          <TaxStat label="Long-term exemption used">
+            <span
+              className={cn(
+                'text-[18px] font-semibold tabular-nums tracking-tight',
+                ltcgExemptPct >= 100 ? 'text-negative' : ltcgExemptPct >= 90 ? 'text-amber-600 dark:text-amber-400' : '',
+              )}
+            >
+              {fmtINR(ltcgExemptUsed)}
+            </span>
+            <span className="text-[12px] text-muted-foreground"> of {fmtINR(ltcgExemption)}</span>
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <span
+                className={cn('block h-full rounded-full', ltcgExemptPct >= 100 ? 'bg-negative' : ltcgExemptPct >= 90 ? 'bg-amber-500' : 'bg-primary')}
+                style={{ width: `${Math.min(100, ltcgExemptPct)}%` }}
+              />
+            </span>
+          </TaxStat>
+        )}
+      </dl>
 
-      {/* Right — actions */}
-      <div className="flex items-center gap-2 shrink-0">
-        {/* Download PDF */}
-        <button
-          type="button"
-          onClick={downloadReport}
-          disabled={downloading}
-          title="Download CA-ready tax report (PDF)"
-          className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium
-            border border-border bg-background hover:bg-muted/60 transition-colors
-            disabled:opacity-50"
-        >
-          {downloading
-            ? <Loader2 className="h-3 w-3 animate-spin" />
-            : <FileDown className="h-3 w-3" />
-          }
-          Report
-        </button>
-
-        {/* Link to Tax page */}
+      {/* Sales with no recorded purchase are counted as 100% profit — say so
+          here too, not only on the Tax page, or this card overstates tax. */}
+      {summary.unmatchedSales.count > 0 && (
         <Link
           to="/tax"
-          className="flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium
-            border border-border bg-background hover:bg-muted/60 transition-colors"
+          title={`${summary.unmatchedSales.count} sale(s) have no purchase recorded, so their full value is counted as profit. Add the purchase to correct the figure.`}
+          className="mt-3 flex items-start gap-2.5 rounded-xl bg-amber-500/10 px-3.5 py-3 text-[13px] leading-snug text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
         >
-          Details
-          <span className="text-muted-foreground">→</span>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>
+            {summary.unmatchedSales.count} sale{summary.unmatchedSales.count === 1 ? ' has' : 's have'} no purchase recorded, so the full value counts as profit. Add the purchase to correct the figure.
+          </span>
         </Link>
-      </div>
+      )}
+    </section>
+  );
+}
+
+function TaxStat({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+      <dt className="text-[12px] text-muted-foreground">{label}</dt>
+      <dd className="mt-1">{children}</dd>
     </div>
   );
 }
