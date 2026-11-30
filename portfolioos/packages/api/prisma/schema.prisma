@@ -551,6 +551,7 @@ model Client {
   notes           ClientNote[]
   tasks           ClientTask[]
   documentRequests DocumentRequest[]
+  aisStatements   AisStatement[]
   invoices         Invoice[]
   staffAssignments FirmSeatClient[]
 
@@ -594,6 +595,29 @@ model ClientNote {
   updatedAt    DateTime @updatedAt
 
   @@index([clientId, createdAt])
+}
+
+/// An Annual Information Statement a CA imported for one client (from the
+/// PDF the client downloads from the income-tax portal). Practice-private
+/// working paper, like ClientNote. Only what was parsed is stored, never the
+/// PDF itself or the client's profile details; `parsed` carries the parser
+/// version and every row the parser could not read, so nothing is silently
+/// dropped.
+model AisStatement {
+  id               String   @id @default(cuid())
+  clientId         String
+  client           Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  uploadedByUserId String
+  financialYear    String
+  /// sha256 of the PDF bytes: the same file imported twice is one statement.
+  sourceHash       String
+  parserVersion    String
+  fileName         String?
+  parsed           Json
+  createdAt        DateTime @default(now())
+
+  @@unique([clientId, sourceHash])
+  @@index([clientId, financialYear])
 }
 
 /// A to-do for one client ("collect Form 16", "file by 31 July").
@@ -5483,6 +5507,7 @@ enum CaAuditAction {
   STAFF_ASSIGNED
   STAFF_UNASSIGNED
   INVOICE_EMAILED
+  AIS_IMPORTED
 }
 
 /// A user's data-encryption key, wrapped by the KEK (lib/userKeys). Never

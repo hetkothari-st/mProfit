@@ -94,6 +94,7 @@ import {
   answerNotApplicableHandler,
 } from '../controllers/caDocumentRequests.controller.js';
 import { uploadDocumentFile } from '../middleware/documentUpload.js';
+import { listAisHandler, getAisHandler, importAisHandler, deleteAisHandler } from '../controllers/caAis.controller.js';
 
 import {
   getPracticeProfileHandler,
@@ -259,6 +260,13 @@ caRouter.post(
   rebindUserContext,
   asyncHandler(caCreateImport),
 );
+
+// Annual Information Statement: import the PDF, read it back with its
+// reconciliation against the client's books. Practice-private.
+caRouter.get('/clients/:clientId/ais', asyncHandler(listAisHandler));
+caRouter.post('/clients/:clientId/ais', uploadDocumentFile, rebindUserContext, asyncHandler(importAisHandler));
+caRouter.get('/clients/:clientId/ais/:id', asyncHandler(getAisHandler));
+caRouter.delete('/clients/:clientId/ais/:id', asyncHandler(deleteAisHandler));
 
 // Section 55(2)(ac) fair market values. PUT is an upsert keyed by ISIN — the
 // override either exists for that scrip or it does not, so there is no

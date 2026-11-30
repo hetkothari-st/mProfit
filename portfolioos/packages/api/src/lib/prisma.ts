@@ -224,6 +224,9 @@ export const USER_SCOPED_MODELS: ReadonlySet<string> = new Set([
   // Policies in 20261127200000_ca_firm_seats.
   'FirmSeat',
   'FirmSeatClient',
+  // AisStatement: a CA's imported AIS for a client, practice-private.
+  // Policies in 20261130120000_ca_ais.
+  'AisStatement',
   // Owner policies in 20260910180000_property_photos_and_location and
   // 20260913100000_insurance_extras. Unregistered, property photos read as
   // empty and uploads failed 42501; dismissed premium suggestions never stuck.
