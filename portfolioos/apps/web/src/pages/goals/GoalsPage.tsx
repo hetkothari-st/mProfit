@@ -5,7 +5,10 @@ import {
   AlertTriangle,
   CalendarClock,
   CalendarDays,
+  Check,
   CheckCircle2,
+  CirclePause,
+  CircleSlash,
   Hourglass,
   Loader2,
   Pencil,
@@ -232,16 +235,34 @@ function GoalCard({ goal, portfolios, onEdit, onDelete }: CardProps) {
   const pct = Math.round(goal.progressPct);
   const { Icon, tint } = goalVisual(goal.category, goal.name);
   const achieved = goal.status === 'ACHIEVED';
+  const inactive = goal.status === 'PAUSED' || goal.status === 'ABANDONED';
   const tone: Tone = achieved ? 'ok' : goal.targetDatePassed ? 'warn' : goal.isOnTrack === false ? 'bad' : goal.isOnTrack ? 'ok' : 'neutral';
 
   return (
-    <Card className="group flex flex-col gap-5 p-5 transition-shadow hover:shadow-md sm:p-6">
+    <Card
+      className={`group flex flex-col gap-5 p-5 transition-shadow hover:shadow-md sm:p-6 ${
+        achieved
+          ? 'border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.08] via-transparent to-transparent'
+          : inactive
+            ? 'border-dashed bg-muted/20'
+            : ''
+      }`}
+    >
       <div className="flex items-start gap-3.5">
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tint}`}>
+        <span
+          className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${
+            inactive ? 'bg-muted text-muted-foreground' : tint
+          }`}
+        >
           <Icon className="h-6 w-6" aria-hidden />
+          {achieved && (
+            <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-card">
+              <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+            </span>
+          )}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug" title={goal.name}>
+          <h3 className={`line-clamp-2 text-[17px] font-semibold leading-snug ${inactive ? 'text-foreground/70' : ''}`} title={goal.name}>
             {goal.name}
           </h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted-foreground">
@@ -267,16 +288,20 @@ function GoalCard({ goal, portfolios, onEdit, onDelete }: CardProps) {
         </div>
       </div>
 
-      {(achieved || goal.targetDatePassed || goal.isOnTrack !== null || goal.status !== 'ACTIVE') && (
+      {(achieved || inactive || goal.targetDatePassed || goal.isOnTrack !== null) && (
         <div className="-mt-2 flex flex-wrap gap-2">
           {achieved ? (
             <Chip tone="ok" icon={CheckCircle2}>Achieved</Chip>
           ) : (
             <>
-              {goal.status !== 'ACTIVE' && <Chip tone="neutral">{humanizeEnum(goal.status)}</Chip>}
-              {goal.targetDatePassed && <Chip tone="warn" icon={CalendarClock}>Target date passed</Chip>}
-              {!goal.targetDatePassed && goal.isOnTrack === false && <Chip tone="bad" icon={AlertTriangle}>Off track</Chip>}
-              {!goal.targetDatePassed && goal.isOnTrack === true && <Chip tone="ok" icon={CheckCircle2}>On track</Chip>}
+              {inactive && (
+                <Chip tone="neutral" icon={goal.status === 'PAUSED' ? CirclePause : CircleSlash}>
+                  {humanizeEnum(goal.status)}
+                </Chip>
+              )}
+              {!inactive && goal.targetDatePassed && <Chip tone="warn" icon={CalendarClock}>Target date passed</Chip>}
+              {!inactive && !goal.targetDatePassed && goal.isOnTrack === false && <Chip tone="bad" icon={AlertTriangle}>Off track</Chip>}
+              {!inactive && !goal.targetDatePassed && goal.isOnTrack === true && <Chip tone="ok" icon={CheckCircle2}>On track</Chip>}
             </>
           )}
         </div>
@@ -290,7 +315,7 @@ function GoalCard({ goal, portfolios, onEdit, onDelete }: CardProps) {
               of <span className="tabular-nums text-foreground/80">{formatINR(goal.targetAmount)}</span>
             </div>
           </div>
-          <div className="text-[22px] font-semibold tabular-nums text-foreground/90">{pct}%</div>
+          <div className={`text-[22px] font-semibold tabular-nums ${achieved ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground/90'}`}>{pct}%</div>
         </div>
         <div
           className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
@@ -300,32 +325,46 @@ function GoalCard({ goal, portfolios, onEdit, onDelete }: CardProps) {
           aria-valuemax={100}
           aria-label={`${goal.name} progress`}
         >
-          <div className={`h-full rounded-full transition-all ${TONE_BAR[tone]}`} style={{ width: `${Math.max(pct > 0 ? 2 : 0, Math.min(100, pct))}%` }} />
+          <div className={`h-full rounded-full transition-all ${inactive ? 'bg-muted-foreground/40' : TONE_BAR[tone]}`} style={{ width: `${Math.max(pct > 0 ? 2 : 0, Math.min(100, pct))}%` }} />
         </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-2.5">
-        <Stat icon={Wallet} label="Still to go" value={formatINR(goal.remaining)} />
-        <Stat icon={CalendarDays} label="Target date" value={formatDateIST(goal.targetDate)} />
-        <Stat icon={Hourglass} label="Time left" value={goal.targetDatePassed ? 'Date passed' : `${goal.yearsRemaining.toFixed(1)} years`} />
-        {goal.requiredMonthlySip != null && (
-          <Stat
-            icon={PiggyBank}
-            label="Save each month"
-            value={formatINR(goal.requiredMonthlySip)}
-            hint="What to put aside every month, from today, to reach the target on the target date (at the expected return you set, or with no growth if none)."
-          />
+        {achieved ? (
+          <>
+            <Stat icon={CheckCircle2} label="Goal reached" value={formatINR(goal.targetAmount)} />
+            <Stat icon={CalendarDays} label="Target date" value={formatDateIST(goal.targetDate)} />
+          </>
+        ) : inactive ? (
+          <>
+            <Stat icon={Wallet} label="Still to go" value={formatINR(goal.remaining)} />
+            <Stat icon={CalendarDays} label="Target date" value={formatDateIST(goal.targetDate)} />
+          </>
+        ) : (
+          <>
+            <Stat icon={Wallet} label="Still to go" value={formatINR(goal.remaining)} />
+            <Stat icon={CalendarDays} label="Target date" value={formatDateIST(goal.targetDate)} />
+            <Stat icon={Hourglass} label="Time left" value={goal.targetDatePassed ? 'Date passed' : `${goal.yearsRemaining.toFixed(1)} years`} />
+            {goal.requiredMonthlySip != null && (
+              <Stat
+                icon={PiggyBank}
+                label="Save each month"
+                value={formatINR(goal.requiredMonthlySip)}
+                hint="What to put aside every month, from today, to reach the target on the target date (at the expected return you set, or with no growth if none)."
+              />
+            )}
+          </>
         )}
       </dl>
 
-      {goal.inflationAdjustedTarget != null && goal.inflationRate != null && (
+      {!achieved && !inactive && goal.inflationAdjustedTarget != null && goal.inflationRate != null && (
         <p className="-mt-1 text-[12.5px] text-muted-foreground">
           With {inflationPct(goal.inflationRate)}% inflation the target becomes{' '}
           <span className="font-medium tabular-nums text-foreground/80">{formatINR(goal.inflationAdjustedTarget)}</span>.
         </p>
       )}
 
-      {(goal.targetDatePassed || (goal.isOnTrack === false && goal.requiredCagr != null)) && (
+      {!achieved && !inactive && (goal.targetDatePassed || (goal.isOnTrack === false && goal.requiredCagr != null)) && (
         <div
           className={`flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-[13px] leading-snug ${
             goal.targetDatePassed ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
