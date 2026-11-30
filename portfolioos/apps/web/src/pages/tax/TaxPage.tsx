@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { ScrollTabs } from '@/components/ui/scroll-tabs';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { FileDown, Loader2, Info, Pencil, RotateCcw, AlertTriangle, ChevronDown } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
@@ -715,6 +715,115 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
   );
 }
 
+/* ── Shared pieces for the report tabs ───────────────────────────────── */
+
+function Tile({
+  label,
+  value,
+  sub,
+  tone,
+  className,
+}: {
+  label: string;
+  value: React.ReactNode;
+  sub?: React.ReactNode;
+  tone?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn('min-w-0 rounded-xl bg-muted/40 px-3.5 py-3', className)}>
+      <p className="text-[12px] text-muted-foreground">{label}</p>
+      <p className={cn('mt-1 break-words text-[17px] font-semibold tabular-nums', tone)}>{value}</p>
+      {sub && <p className="mt-0.5 text-[11.5px] text-muted-foreground">{sub}</p>}
+    </div>
+  );
+}
+
+function Panel({
+  title,
+  subtitle,
+  children,
+  flush,
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  children: React.ReactNode;
+  flush?: boolean;
+}) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="px-4 pb-3 pt-4 sm:px-5">
+        <h2 className="text-[15px] font-semibold leading-snug">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
+      </div>
+      <div className={flush ? '' : 'px-4 pb-4 sm:px-5'}>{children}</div>
+    </section>
+  );
+}
+
+function Alert({ tone = 'amber', children }: { tone?: 'amber'; children: React.ReactNode }) {
+  void tone;
+  return (
+    <div
+      role="alert"
+      className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-[13px] leading-relaxed text-amber-800 dark:text-amber-200"
+    >
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** The long "how to read this" notes, kept but tucked away. */
+function Notes({ children }: { children: React.ReactNode }) {
+  return (
+    <details className="group rounded-2xl border border-border bg-card/60">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[13px] font-medium sm:px-5">
+        <span className="flex items-center gap-2">
+          <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+          How this is worked out
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="space-y-2.5 border-t border-border/60 px-4 py-3.5 text-[12.5px] leading-relaxed text-muted-foreground sm:px-5">
+        {children}
+      </div>
+    </details>
+  );
+}
+
+function Facts({ items }: { items: Array<[string, React.ReactNode]> }) {
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-border/60 pt-3">
+      {items.map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-[11px] text-muted-foreground">{label}</dt>
+          <dd className="mt-0.5 break-words text-[13px] font-medium tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="px-2 py-8 text-center text-[13px] text-muted-foreground">{children}</p>;
+}
+
+function Chip({ children, className, title }: { children: React.ReactNode; className?: string; title?: string }) {
+  return (
+    <span
+      title={title}
+      className={cn('inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground', className)}
+    >
+      {children}
+    </span>
+  );
+}
+
+const PHONE = '(max-width: 767px)';
+
+/* ── Capital-gain tabs (112A, 112, STCG, LTCG, Intraday) ─────────────── */
+
 function GainsView({
   data,
   loading,
@@ -732,6 +841,7 @@ function GainsView({
   grandfatheringData?: GrandfatheringReport;
   onEditFmv?: () => void;
 }) {
+  const isPhone = useMediaQuery(PHONE);
   if (loading) return <Loading />;
   if (!data) return null;
   const fmvRowsWithData = grandfatheringData
@@ -741,11 +851,11 @@ function GainsView({
   return (
     <div className="space-y-3">
       {grandfatheringData && fmvRowsTotal !== undefined && fmvRowsTotal > 0 && (
-        <div className="flex items-center justify-between gap-3 text-sm px-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-muted/40 px-4 py-2.5 text-sm">
           <span
             className={cn(
-              'text-xs',
-              fmvRowsWithData === fmvRowsTotal ? 'text-muted-foreground' : 'text-amber-600',
+              'text-[12.5px]',
+              fmvRowsWithData === fmvRowsTotal ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400',
             )}
           >
             FMV data: {fmvRowsWithData} of {fmvRowsTotal} rows have FMV
@@ -754,7 +864,7 @@ function GainsView({
             <button
               type="button"
               onClick={onEditFmv}
-              className="text-xs text-accent hover:underline font-medium"
+              className="text-[12.5px] font-medium text-accent hover:underline"
             >
               Edit FMV values →
             </button>
@@ -762,28 +872,68 @@ function GainsView({
         </div>
       )}
       {data.rowsNeedingReview > 0 && (
-        <div className="flex items-start gap-2 p-3 rounded-md border border-amber-300 bg-amber-50 text-sm text-amber-800">
-          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>
-            {data.rowsNeedingReview} row(s) need a check before you rely on the figure — for
-            example a sale with no recorded purchase (counted at nil cost), or an asset whose
-            indexation or fund category could not be resolved. Hover the Review tag on a row
-            for the exact reason.
-          </span>
-        </div>
+        <Alert>
+          {data.rowsNeedingReview} row(s) need a check before you rely on the figure — for
+          example a sale with no recorded purchase (counted at nil cost), or an asset whose
+          indexation or fund category could not be resolved.{' '}
+          {isPhone ? 'Each flagged row shows its reason.' : 'Hover the Review tag on a row for the exact reason.'}
+        </Alert>
       )}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">
-            {kind} · {data.count} rows · Total ₹{fmt(data.totalGain)}
-            {data.exemptionLimit && <span> · Exemption ₹{fmt(data.exemptionLimit)}</span>}
-            {data.taxable && <span> · Taxable ₹{fmt(data.taxable)}</span>}
-            {showRate && data.ratePct !== undefined && <span> · Rate {data.ratePct}%</span>}
-            {data.estimatedTax && <span> · Est. Tax ₹{fmt(data.estimatedTax)}</span>}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-auto">
+
+      <Panel title={kind} subtitle={`${data.count} rows`} flush>
+        <div className="grid grid-cols-2 gap-2.5 px-4 pb-4 sm:px-5 lg:grid-cols-5">
+          <Tile label="Total gain" value={`₹${fmt(data.totalGain)}`} tone={signTone(data.totalGain)} />
+          {data.exemptionLimit && <Tile label="Exemption" value={`₹${fmt(data.exemptionLimit)}`} />}
+          {data.taxable && <Tile label="Taxable" value={`₹${fmt(data.taxable)}`} />}
+          {showRate && data.ratePct !== undefined && <Tile label="Rate" value={`${data.ratePct}%`} />}
+          {data.estimatedTax && <Tile label="Estimated tax" value={`₹${fmt(data.estimatedTax)}`} />}
+        </div>
+
+        {isPhone ? (
+          <ul className="space-y-2.5 border-t border-border/60 p-3.5">
+            {data.rows.map((r, i) => (
+              <li
+                key={i}
+                className={cn('rounded-xl border border-border/70 p-3.5', r.needsReview && 'border-amber-500/40 bg-amber-500/5')}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-[14px] font-semibold leading-snug">{r.assetName || r.isin || '—'}</p>
+                    {r.isin && <p className="mt-0.5 text-[11.5px] text-muted-foreground">{r.isin}</p>}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.gainLoss))}>₹{fmt(r.gainLoss)}</p>
+                    <p className="text-[11px] text-muted-foreground">gain / loss</p>
+                  </div>
+                </div>
+                <Facts
+                  items={[
+                    ['Bought', formatDateOnly(r.buyDate)],
+                    ['Sold', formatDateOnly(r.sellDate)],
+                    ['Quantity', fmt(r.quantity, 4)],
+                    ['Taxable gain', `₹${fmt(r.taxableGain)}`],
+                    ['Cost', `₹${fmt(r.buyAmount)}`],
+                    ['Proceeds', `₹${fmt(r.sellAmount)}`],
+                    ...(showIndexed
+                      ? ([['Indexed cost', r.indexedCostOfAcquisition ? `₹${fmt(r.indexedCostOfAcquisition)}` : '—']] as Array<[string, React.ReactNode]>)
+                      : []),
+                  ]}
+                />
+                {r.needsReview && (
+                  <p className="mt-3 flex items-start gap-1.5 rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] leading-snug text-amber-800 dark:text-amber-200">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      <span className="font-medium">Review: </span>
+                      {r.reviewReason ?? 'Needs manual verification before filing.'}
+                    </span>
+                  </p>
+                )}
+              </li>
+            ))}
+            {data.rows.length === 0 && <Empty>No records for selected FY.</Empty>}
+          </ul>
+        ) : (
+          <div className="overflow-auto border-t border-border/60 px-2">
             <table className="text-sm w-full rtable">
               <thead>
                 <tr className="border-b bg-muted/30">
@@ -815,13 +965,7 @@ function GainsView({
                         {r.indexedCostOfAcquisition ? fmt(r.indexedCostOfAcquisition) : '—'}
                       </td>
                     )}
-                    <td
-                      data-label="Gain/Loss"
-                      className={cn(
-                        'p-2 text-right',
-                        signTone(r.gainLoss),
-                      )}
-                    >
+                    <td data-label="Gain/Loss" className={cn('p-2 text-right', signTone(r.gainLoss))}>
                       {fmt(r.gainLoss)}
                     </td>
                     <td data-label="Taxable" className="p-2 text-right">{fmt(r.taxableGain)}</td>
@@ -847,68 +991,73 @@ function GainsView({
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </Panel>
     </div>
   );
 }
 
+/* ── F&O (Schedule 43) ───────────────────────────────────────────────── */
+
 function Schedule43View({ data, loading }: { data: Schedule43Report | undefined; loading: boolean }) {
+  const isPhone = useMediaQuery(PHONE);
   if (loading) return <Loading />;
   if (!data) return null;
   const ns = data.nonSpeculative;
   return (
     <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">
-            F&O Schedule 43 / ITR-3 Schedule BP · FY {data.financialYear}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 text-sm">
-            <div>
-              <div className="text-xs text-muted-foreground">Gross Profit</div>
-              <div className="font-medium text-positive">₹{fmt(ns.grossProfit)}</div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Gross Loss</div>
-              <div className="font-medium text-negative">₹{fmt(ns.grossLoss)}</div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Net P&L</div>
-              <div className={cn('font-medium', signTone(ns.netPnl))}>
-                ₹{fmt(ns.netPnl)}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Turnover (ICAI)</div>
-              <div className="font-medium">₹{fmt(ns.turnover)}</div>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Trades</div>
-              <div className="font-medium">{ns.tradeCount}</div>
-            </div>
-          </div>
-          <div
-            className={cn(
-              'mt-3 text-xs px-3 py-2 rounded border',
-              data.taxAuditApplicable
-                ? 'bg-amber-500/10 text-amber-700 border-amber-300'
-                : 'bg-muted/30 text-muted-foreground border-border',
-            )}
-          >
-            {data.taxAuditNote}
-          </div>
-        </CardContent>
-      </Card>
+      <Panel title="F&O Schedule 43 / ITR-3 Schedule BP" subtitle={`FY ${data.financialYear}`}>
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
+          <Tile label="Gross profit" value={`₹${fmt(ns.grossProfit)}`} tone="text-positive" />
+          <Tile label="Gross loss" value={`₹${fmt(ns.grossLoss)}`} tone="text-negative" />
+          <Tile label="Net P&L" value={`₹${fmt(ns.netPnl)}`} tone={signTone(ns.netPnl)} />
+          <Tile label="Turnover (ICAI)" value={`₹${fmt(ns.turnover)}`} />
+          <Tile label="Trades" value={ns.tradeCount} />
+        </div>
+        <div
+          className={cn(
+            'mt-3 rounded-xl border px-3.5 py-3 text-[12.5px] leading-relaxed',
+            data.taxAuditApplicable
+              ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+              : 'border-border bg-muted/30 text-muted-foreground',
+          )}
+        >
+          {data.taxAuditNote}
+        </div>
+      </Panel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Per-instrument breakdown</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-auto">
+      <Panel title="Per-instrument breakdown" flush>
+        {isPhone ? (
+          <ul className="space-y-2.5 border-t border-border/60 p-3.5">
+            {data.perInstrumentRows.map((r, i) => (
+              <li key={i} className="rounded-xl border border-border/70 p-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-[14px] font-semibold leading-snug">{r.underlying}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Chip>{r.instrumentType}</Chip>
+                      <Chip>{r.side}</Chip>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.realizedPnl))}>₹{fmt(r.realizedPnl)}</p>
+                    <p className="text-[11px] text-muted-foreground">P&L</p>
+                  </div>
+                </div>
+                <Facts
+                  items={[
+                    ['Strike', r.strikePrice ?? '—'],
+                    ['Expiry', formatDateOnly(r.expiryDate)],
+                    ['Turnover', `₹${fmt(r.turnover)}`],
+                    ['Trades', r.closedTradeCount],
+                  ]}
+                />
+              </li>
+            ))}
+            {data.perInstrumentRows.length === 0 && <Empty>No F&O trades closed in this FY.</Empty>}
+          </ul>
+        ) : (
+          <div className="overflow-auto border-t border-border/60 px-2">
             <table className="text-sm w-full rtable">
               <thead>
                 <tr className="border-b bg-muted/30">
@@ -947,105 +1096,184 @@ function Schedule43View({ data, loading }: { data: Schedule43Report | undefined;
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </Panel>
     </div>
   );
 }
 
-function IncomeView({ data, loading }: { data: TaxIncomeReport | undefined; loading: boolean }) {
-  if (loading) return <Loading />;
-  if (!data) return null;
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-sm">
-          Dividends ₹{fmt(data.dividend)} · Interest ₹{fmt(data.interest)} · Maturity ₹{fmt(data.maturity)} · Total ₹{fmt(data.total)}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-auto">
-          <table className="text-sm w-full rtable">
-            <thead>
-              <tr className="border-b bg-muted/30">
-                <th className="text-left p-2">Date</th>
-                <th className="text-left p-2">Type</th>
-                <th className="text-left p-2">Portfolio</th>
-                <th className="text-left p-2">Asset</th>
-                <th className="text-right p-2">Amount</th>
-                <th className="text-left p-2">Narration</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((r) => (
-                <tr key={r.id} className="border-b">
-                  <td data-label="Date" className="p-2">{formatDateOnly(r.date)}</td>
-                  <td data-label="Type" className="p-2 text-xs">{r.type}</td>
-                  <td data-label="Portfolio" className="p-2 text-xs">{r.portfolioName}</td>
-                  <td data-label="Asset" className="p-2">{r.assetName}</td>
-                  <td data-label="Amount" className="p-2 text-right">{fmt(r.amount)}</td>
-                  <td data-label="Narration" className="p-2 text-xs text-muted-foreground">{r.narration ?? ''}</td>
-                </tr>
-              ))}
-              {data.rows.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="p-6 text-center text-muted-foreground">
-                    No income in this FY.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
+/* ── Dividend & interest ─────────────────────────────────────────────── */
 
-function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; loading: boolean }) {
+function IncomeView({ data, loading }: { data: TaxIncomeReport | undefined; loading: boolean }) {
+  const isPhone = useMediaQuery(PHONE);
   if (loading) return <Loading />;
   if (!data) return null;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Total Unrealised Loss</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl sm:text-2xl font-semibold text-negative break-words">₹{fmt(data.totals.unrealisedLoss)}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">STCG Loss Available</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl sm:text-2xl font-semibold break-words">₹{fmt(data.totals.stcgLossAvailable)}</div>
-            <div className="text-xs text-muted-foreground mt-1">
-              Realised STCG this FY: ₹{fmt(data.totals.realisedStcgInFy)}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">LTCG Loss Available</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl sm:text-2xl font-semibold break-words">₹{fmt(data.totals.ltcgLossAvailable)}</div>
-            <div className="text-xs text-muted-foreground mt-1">
-              Realised LTCG this FY: ₹{fmt(data.totals.realisedLtcgInFy)}
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Tile label="Dividends" value={`₹${fmt(data.dividend)}`} />
+        <Tile label="Interest" value={`₹${fmt(data.interest)}`} />
+        <Tile label="Maturity" value={`₹${fmt(data.maturity)}`} />
+        <Tile label="Total" value={`₹${fmt(data.total)}`} />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Holdings sorted by unrealised loss (harvest candidates)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-auto">
+      <Panel title="Income this year" flush>
+        {isPhone ? (
+          <ul className="divide-y divide-border/60 border-t border-border/60">
+            {data.rows.map((r) => (
+              <li key={r.id} className="px-4 py-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-[14px] font-semibold leading-snug">{r.assetName}</p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <Chip>{r.type}</Chip>
+                      <span className="text-[12px] text-muted-foreground">{formatDateOnly(r.date)}</span>
+                    </div>
+                  </div>
+                  <p className="shrink-0 text-[16px] font-semibold tabular-nums">₹{fmt(r.amount)}</p>
+                </div>
+                <p className="mt-2 text-[12px] text-muted-foreground">
+                  {r.portfolioName}
+                  {r.narration ? ` · ${r.narration}` : ''}
+                </p>
+              </li>
+            ))}
+            {data.rows.length === 0 && <li><Empty>No income in this FY.</Empty></li>}
+          </ul>
+        ) : (
+          <div className="overflow-auto border-t border-border/60 px-2">
+            <table className="text-sm w-full rtable">
+              <thead>
+                <tr className="border-b bg-muted/30">
+                  <th className="text-left p-2">Date</th>
+                  <th className="text-left p-2">Type</th>
+                  <th className="text-left p-2">Portfolio</th>
+                  <th className="text-left p-2">Asset</th>
+                  <th className="text-right p-2">Amount</th>
+                  <th className="text-left p-2">Narration</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((r) => (
+                  <tr key={r.id} className="border-b">
+                    <td data-label="Date" className="p-2">{formatDateOnly(r.date)}</td>
+                    <td data-label="Type" className="p-2 text-xs">{r.type}</td>
+                    <td data-label="Portfolio" className="p-2 text-xs">{r.portfolioName}</td>
+                    <td data-label="Asset" className="p-2">{r.assetName}</td>
+                    <td data-label="Amount" className="p-2 text-right">{fmt(r.amount)}</td>
+                    <td data-label="Narration" className="p-2 text-xs text-muted-foreground">{r.narration ?? ''}</td>
+                  </tr>
+                ))}
+                {data.rows.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                      No income in this FY.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+/* ── Tax harvest ─────────────────────────────────────────────────────── */
+
+/** Days until the lot turns long-term: a tick once it has, else a coloured countdown. */
+function LtcgCountdown({ r }: { r: TaxHarvestReport['rows'][number] }) {
+  // Already long-term — show a check, no countdown needed
+  if (r.longTermEligible) return <span className="text-muted-foreground">LTCG ✓</span>;
+  const days = daysToLtcg(r.oldestBuyDate, r.assetClass);
+  if (days === null) return <span className="text-muted-foreground">LTCG ✓</span>;
+  // Colour-code urgency: green if > 30 days, amber if ≤ 30, red if ≤ 7
+  const urgency =
+    days <= 7
+      ? 'text-positive font-medium'
+      : days <= 30
+        ? 'text-amber-600 dark:text-amber-400 font-medium'
+        : 'text-muted-foreground';
+  return (
+    <span className={urgency} title={`Oldest buy: ${formatDateOnly(r.oldestBuyDate)}`}>
+      {days}d
+    </span>
+  );
+}
+
+function classificationTone(c: string): string {
+  return cn(
+    c === 'STCG_LOSS' && 'bg-negative/10 text-negative',
+    c === 'LTCG_LOSS' && 'bg-amber-500/10 text-amber-700',
+    c === 'STCG_GAIN' && 'bg-positive/10 text-positive',
+    c === 'LTCG_GAIN' && 'bg-blue-500/10 text-blue-700',
+  );
+}
+
+function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; loading: boolean }) {
+  const isPhone = useMediaQuery(PHONE);
+  if (loading) return <Loading />;
+  if (!data) return null;
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+        <Tile
+          className="col-span-2 md:col-span-1"
+          label="Total unrealised loss"
+          value={`₹${fmt(data.totals.unrealisedLoss)}`}
+          tone="text-negative"
+        />
+        <Tile
+          label="STCG loss available"
+          value={`₹${fmt(data.totals.stcgLossAvailable)}`}
+          sub={`Realised STCG this FY: ₹${fmt(data.totals.realisedStcgInFy)}`}
+        />
+        <Tile
+          label="LTCG loss available"
+          value={`₹${fmt(data.totals.ltcgLossAvailable)}`}
+          sub={`Realised LTCG this FY: ₹${fmt(data.totals.realisedLtcgInFy)}`}
+        />
+      </div>
+
+      <Panel title="Harvest candidates" subtitle="Holdings sorted by unrealised loss" flush>
+        {isPhone ? (
+          <ul className="space-y-2.5 border-t border-border/60 p-3.5">
+            {data.rows.map((r, i) => (
+              <li key={i} className="rounded-xl border border-border/70 p-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-[14px] font-semibold leading-snug">{r.assetName || r.isin || '—'}</p>
+                    <p className="mt-0.5 text-[11.5px] text-muted-foreground">{r.assetClass}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.unrealisedPnL))}>₹{fmt(r.unrealisedPnL)}</p>
+                    <p className="text-[11px] tabular-nums text-muted-foreground">{r.pctReturn}%</p>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <Chip className={classificationTone(r.classification)}>{r.classification.replace('_', ' ')}</Chip>
+                  <span className="text-[12px] tabular-nums">
+                    <span className="text-muted-foreground">Days to LTCG </span>
+                    <LtcgCountdown r={r} />
+                  </span>
+                </div>
+                <Facts
+                  items={[
+                    ['Portfolio', r.portfolioName],
+                    ['Quantity', fmt(r.quantity, 4)],
+                    ['Avg price', `₹${fmt(r.avgCostPrice)}`],
+                    ['Current price', `₹${fmt(r.currentPrice)}`],
+                    ['Invested', `₹${fmt(r.totalCost)}`],
+                    ['Value', `₹${fmt(r.currentValue)}`],
+                  ]}
+                />
+              </li>
+            ))}
+            {data.rows.length === 0 && <Empty>No holdings to analyse.</Empty>}
+          </ul>
+        ) : (
+          <div className="overflow-auto border-t border-border/60 px-2">
             <table className="text-sm w-full rtable">
               <thead>
                 <tr className="border-b bg-muted/30">
@@ -1074,51 +1302,17 @@ function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; lo
                     <td data-label="CMP" className="p-2 text-right">{fmt(r.currentPrice)}</td>
                     <td data-label="Invested" className="p-2 text-right">{fmt(r.totalCost)}</td>
                     <td data-label="Value" className="p-2 text-right">{fmt(r.currentValue)}</td>
-                    <td
-                      data-label="P&L"
-                      className={cn(
-                        'p-2 text-right',
-                        signTone(r.unrealisedPnL),
-                      )}
-                    >
+                    <td data-label="P&L" className={cn('p-2 text-right', signTone(r.unrealisedPnL))}>
                       {fmt(r.unrealisedPnL)}
                     </td>
                     <td data-label="%" className="p-2 text-right">{r.pctReturn}%</td>
                     <td data-label="Classification" className="p-2 text-xs">
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded px-1.5 py-0.5 font-medium',
-                          r.classification === 'STCG_LOSS' && 'bg-negative/10 text-negative',
-                          r.classification === 'LTCG_LOSS' && 'bg-amber-500/10 text-amber-700',
-                          r.classification === 'STCG_GAIN' && 'bg-positive/10 text-positive',
-                          r.classification === 'LTCG_GAIN' && 'bg-blue-500/10 text-blue-700',
-                        )}
-                      >
+                      <span className={cn('inline-flex items-center rounded px-1.5 py-0.5 font-medium', classificationTone(r.classification))}>
                         {r.classification.replace('_', ' ')}
                       </span>
                     </td>
                     <td data-label="Days to LTCG" className="p-2 text-right text-xs tabular-nums">
-                      {(() => {
-                        // Already long-term — show a check, no countdown needed
-                        if (r.longTermEligible) {
-                          return (
-                            <span className="text-muted-foreground">LTCG ✓</span>
-                          );
-                        }
-                        const days = daysToLtcg(r.oldestBuyDate, r.assetClass);
-                        if (days === null) {
-                          return <span className="text-muted-foreground">LTCG ✓</span>;
-                        }
-                        // Colour-code urgency: green if > 30 days, amber if ≤ 30, red if ≤ 7
-                        const urgency = days <= 7 ? 'text-positive font-medium'
-                          : days <= 30 ? 'text-amber-600 dark:text-amber-400 font-medium'
-                          : 'text-muted-foreground';
-                        return (
-                          <span className={urgency} title={`Oldest buy: ${formatDateOnly(r.oldestBuyDate)}`}>
-                            {days}d
-                          </span>
-                        );
-                      })()}
+                      <LtcgCountdown r={r} />
                     </td>
                   </tr>
                 ))}
@@ -1132,21 +1326,22 @@ function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; lo
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </Panel>
 
-      <div className="text-xs text-muted-foreground flex items-start gap-2 px-1">
-        <Info className="h-3 w-3 mt-0.5 shrink-0" />
-        <span>
+      <Notes>
+        <p>
           STCG losses can offset both STCG and LTCG. LTCG losses can offset only LTCG.
           Unabsorbed losses can be carried forward for 8 AYs (Sec. 74). Holding-period
           classification uses the oldest BUY in the lot — actual FIFO matching at sell
           time may differ.
-        </span>
-      </div>
+        </p>
+      </Notes>
     </div>
   );
 }
+
+/* ── Grandfathering (Sec. 55(2)(ac) FMV) ─────────────────────────────── */
 
 function GrandfatheringView({
   data,
@@ -1157,6 +1352,7 @@ function GrandfatheringView({
   loading: boolean;
   fy: string;
 }) {
+  const isPhone = useMediaQuery(PHONE);
   // Local state for inline editing
   const [editingIsin, setEditingIsin] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
@@ -1199,96 +1395,177 @@ function GrandfatheringView({
     queryClient.invalidateQueries({ queryKey: ['tax-summary'] });
   };
 
+  type Row = GrandfatheringReport['rows'][number];
+
+  /** Tax saved by the FMV on this lot: the drop in gain times the LTCG rate that applied on the sale date. */
+  const taxSaving = (r: Row): string => {
+    if (!r.gainDifference) return '—';
+    const diff = toDecimal(r.gainDifference);
+    if (!diff.isNegative()) return '—'; // no FMV benefit for this row
+    const isPostRateChange = new Date(r.sellDate) >= new Date('2024-07-23T00:00:00Z');
+    const ltcgRatePct = isPostRateChange ? 12.5 : 10;
+    const taxSaved = diff.abs().times(ltcgRatePct).dividedBy(100);
+    return `₹${fmt(taxSaved.toFixed(2))}`;
+  };
+
+  /** The FMV cell: edit inline, show with its source, or ask for it. Same in the table and the phone card. */
+  const fmvCell = (r: Row) =>
+    !r.isin ? (
+      // No ISIN on this row — nothing to key the override on.
+      <span className="text-muted-foreground text-xs">no ISIN</span>
+    ) : editingIsin === r.isin ? (
+      <div className="flex items-center gap-1 justify-end">
+        <span className="text-muted-foreground text-xs">₹</span>
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          className="w-24 text-right border border-border rounded px-1 py-0.5 text-sm"
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleSave(r.isin!, r.assetName);
+            if (e.key === 'Escape') setEditingIsin(null);
+          }}
+        />
+        <button
+          className="text-positive text-xs font-medium"
+          onClick={() => handleSave(r.isin!, r.assetName)}
+          disabled={saving}
+        >
+          {saving ? '…' : '✓'}
+        </button>
+        <button className="text-muted-foreground text-xs" onClick={() => setEditingIsin(null)}>
+          ✕
+        </button>
+      </div>
+    ) : r.fmvPerUnit ? (
+      <div className={cn('flex items-center gap-1.5 justify-end', !isPhone && 'group')}>
+        <span>₹{fmt(r.fmvPerUnit)}</span>
+        <span
+          className={cn(
+            'text-[10px] px-1 rounded font-medium',
+            r.fmvSource === 'USER' ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground',
+          )}
+        >
+          {r.fmvSource === 'USER' ? 'edited' : 'seed'}
+        </span>
+        <button
+          className={cn('text-muted-foreground hover:text-foreground', !isPhone && 'opacity-0 group-hover:opacity-100')}
+          onClick={() => {
+            setEditingIsin(r.isin!);
+            setEditValue(r.fmvPerUnit!);
+          }}
+          title="Edit FMV"
+          aria-label="Edit FMV"
+        >
+          <Pencil className="h-3 w-3" />
+        </button>
+        {r.fmvSource === 'USER' && (
+          <button
+            className={cn('text-muted-foreground hover:text-negative', !isPhone && 'opacity-0 group-hover:opacity-100')}
+            onClick={() => r.isin && handleDelete(r.isin)}
+            title="Revert to seed value"
+            aria-label="Revert to seed value"
+          >
+            <RotateCcw className="h-3 w-3" />
+          </button>
+        )}
+      </div>
+    ) : (
+      <button
+        className="text-amber-600 text-xs font-medium hover:underline flex items-center gap-1"
+        onClick={() => {
+          setEditingIsin(r.isin!);
+          setEditValue('');
+        }}
+      >
+        <AlertTriangle className="h-3 w-3" /> Enter FMV
+      </button>
+    );
+
   return (
     <div className="space-y-4">
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Rows requiring FMV</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div
-              className={cn(
-                'text-2xl font-semibold',
-                data.summary.rowsNeedingInput > 0 ? 'text-amber-600' : 'text-positive',
-              )}
-            >
-              {data.summary.rowsNeedingInput}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">
-              {data.summary.rowsNeedingInput > 0
-                ? 'Enter FMV to get accurate tax'
-                : 'All FMVs are filled in'}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Gain without FMV</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div
-              className={cn(
-                'text-2xl font-semibold',
-                signTone(data.summary.totalUncorrectedGain),
-              )}
-            >
-              ₹{fmt(data.summary.totalUncorrectedGain)}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">Using actual purchase cost</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Gain with FMV</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div
-              className={cn(
-                'text-2xl font-semibold',
-                signTone(data.summary.totalCorrectedGain),
-              )}
-            >
-              ₹{fmt(data.summary.totalCorrectedGain)}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">Using Sec. 55(2)(ac) basis</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Tax benefit from FMV</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold text-positive">
-              ₹{fmt(data.summary.totalTaxSaving)}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">Est. at applicable LTCG rate</div>
-          </CardContent>
-        </Card>
+      {/* Summary tiles */}
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Tile
+          label="Rows requiring FMV"
+          value={data.summary.rowsNeedingInput}
+          tone={data.summary.rowsNeedingInput > 0 ? 'text-amber-600' : 'text-positive'}
+          sub={data.summary.rowsNeedingInput > 0 ? 'Enter FMV to get accurate tax' : 'All FMVs are filled in'}
+        />
+        <Tile
+          label="Gain without FMV"
+          value={`₹${fmt(data.summary.totalUncorrectedGain)}`}
+          tone={signTone(data.summary.totalUncorrectedGain)}
+          sub="Using actual purchase cost"
+        />
+        <Tile
+          label="Gain with FMV"
+          value={`₹${fmt(data.summary.totalCorrectedGain)}`}
+          tone={signTone(data.summary.totalCorrectedGain)}
+          sub="Using Sec. 55(2)(ac) basis"
+        />
+        <Tile
+          label="Tax benefit from FMV"
+          value={`₹${fmt(data.summary.totalTaxSaving)}`}
+          tone="text-positive"
+          sub="Est. at applicable LTCG rate"
+        />
       </div>
 
       {/* Warning banner if rows need input */}
       {data.summary.rowsNeedingInput > 0 && (
-        <div className="flex items-start gap-2 p-3 rounded-md border border-amber-300 bg-amber-50 text-sm text-amber-800">
-          <Info className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>
-            {data.summary.rowsNeedingInput} holding(s) bought before 31-Jan-2018 need the BSE/NSE
-            closing price on that date. Enter the FMV per unit inline below or check the NSE/BSE
-            bhavcopy archive for that date.
-          </span>
-        </div>
+        <Alert>
+          {data.summary.rowsNeedingInput} holding(s) bought before 31-Jan-2018 need the BSE/NSE
+          closing price on that date. Enter the FMV per unit inline below or check the NSE/BSE
+          bhavcopy archive for that date.
+        </Alert>
       )}
 
-      {/* Main table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">
-            {data.count} pre-31-Jan-2018 lots · FY {fy} · Sec. 55(2)(ac) grandfathering
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-auto">
+      {/* Main list */}
+      <Panel title="Pre-31-Jan-2018 lots" subtitle={`${data.count} lots · FY ${fy} · Sec. 55(2)(ac) grandfathering`} flush>
+        {isPhone ? (
+          <ul className="space-y-2.5 border-t border-border/60 p-3.5">
+            {data.rows.map((r, i) => (
+              <li
+                key={i}
+                className={cn('rounded-xl border border-border/70 p-3.5', r.needsUserInput && 'border-amber-500/40 bg-amber-500/5')}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words text-[14px] font-semibold leading-snug">{r.assetName || '—'}</p>
+                    {r.isin && <p className="mt-0.5 text-[11.5px] text-muted-foreground">{r.isin}</p>}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={cn('text-[16px] font-semibold tabular-nums', r.correctedGain ? signTone(r.correctedGain) : '')}>
+                      {r.correctedGain ? `₹${fmt(r.correctedGain)}` : '—'}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">corrected gain</p>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2">
+                  <span className="text-[12px] text-muted-foreground">FMV / unit</span>
+                  <div className="text-[13px] font-medium tabular-nums">{fmvCell(r)}</div>
+                </div>
+                <Facts
+                  items={[
+                    ['Bought', formatDateOnly(r.buyDate)],
+                    ['Sold', formatDateOnly(r.sellDate)],
+                    ['Quantity', fmt(r.quantity, 4)],
+                    ['Adjusted basis', r.adjustedCostBasis ? `₹${fmt(r.adjustedCostBasis)}` : '—'],
+                    ['Cost', `₹${fmt(r.buyAmount)}`],
+                    ['Proceeds', `₹${fmt(r.sellAmount)}`],
+                    ['Tax saving', <span key="ts" className="text-positive">{taxSaving(r)}</span>],
+                  ]}
+                />
+              </li>
+            ))}
+            {data.rows.length === 0 && <Empty>No pre-31-Jan-2018 equity/MF lots sold in this FY.</Empty>}
+          </ul>
+        ) : (
+          <div className="overflow-auto border-t border-border/60 px-2">
             <table className="text-sm w-full rtable">
               <thead>
                 <tr className="border-b bg-muted/30">
@@ -1315,112 +1592,18 @@ function GrandfatheringView({
                     <td data-label="Qty" className="p-2 text-right">{fmt(r.quantity, 4)}</td>
                     <td data-label="Cost" className="p-2 text-right">{fmt(r.buyAmount)}</td>
                     <td data-label="Proceeds" className="p-2 text-right">{fmt(r.sellAmount)}</td>
-
-                    {/* Inline FMV edit cell */}
-                    <td data-label="FMV / unit" className="p-2 text-right">
-                      {!r.isin ? (
-                        // No ISIN on this row — nothing to key the override on.
-                        <span className="text-muted-foreground text-xs">no ISIN</span>
-                      ) : editingIsin === r.isin ? (
-                        <div className="flex items-center gap-1 justify-end">
-                          <span className="text-muted-foreground text-xs">₹</span>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            className="w-24 text-right border border-border rounded px-1 py-0.5 text-sm"
-                            autoFocus
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') handleSave(r.isin!, r.assetName);
-                              if (e.key === 'Escape') setEditingIsin(null);
-                            }}
-                          />
-                          <button
-                            className="text-positive text-xs font-medium"
-                            onClick={() => handleSave(r.isin!, r.assetName)}
-                            disabled={saving}
-                          >
-                            {saving ? '…' : '✓'}
-                          </button>
-                          <button
-                            className="text-muted-foreground text-xs"
-                            onClick={() => setEditingIsin(null)}
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      ) : r.fmvPerUnit ? (
-                        <div className="flex items-center gap-1 justify-end group">
-                          <span>₹{fmt(r.fmvPerUnit)}</span>
-                          <span
-                            className={cn(
-                              'text-[10px] px-1 rounded font-medium',
-                              r.fmvSource === 'USER'
-                                ? 'bg-accent/10 text-accent'
-                                : 'bg-muted text-muted-foreground',
-                            )}
-                          >
-                            {r.fmvSource === 'USER' ? 'edited' : 'seed'}
-                          </span>
-                          <button
-                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
-                            onClick={() => {
-                              setEditingIsin(r.isin!);
-                              setEditValue(r.fmvPerUnit!);
-                            }}
-                            title="Edit FMV"
-                          >
-                            <Pencil className="h-3 w-3" />
-                          </button>
-                          {r.fmvSource === 'USER' && (
-                            <button
-                              className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-negative"
-                              onClick={() => r.isin && handleDelete(r.isin)}
-                              title="Revert to seed value"
-                            >
-                              <RotateCcw className="h-3 w-3" />
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <button
-                          className="text-amber-600 text-xs font-medium hover:underline flex items-center gap-1"
-                          onClick={() => {
-                            setEditingIsin(r.isin!);
-                            setEditValue('');
-                          }}
-                        >
-                          <AlertTriangle className="h-3 w-3" /> Enter FMV
-                        </button>
-                      )}
-                    </td>
-
+                    <td data-label="FMV / unit" className="p-2 text-right">{fmvCell(r)}</td>
                     <td data-label="Adjusted basis" className="p-2 text-right">
                       {r.adjustedCostBasis ? `₹${fmt(r.adjustedCostBasis)}` : '—'}
                     </td>
                     <td
                       data-label="Corrected gain"
-                      className={cn(
-                        'p-2 text-right',
-                        r.correctedGain
-                          ? signTone(r.correctedGain)
-                          : '',
-                      )}
+                      className={cn('p-2 text-right', r.correctedGain ? signTone(r.correctedGain) : '')}
                     >
                       {r.correctedGain ? `₹${fmt(r.correctedGain)}` : '—'}
                     </td>
                     <td data-label="Tax saving" className="p-2 text-right text-positive text-xs">
-                      {(() => {
-                        if (!r.gainDifference) return '—';
-                        const diff = toDecimal(r.gainDifference);
-                        if (!diff.isNegative()) return '—'; // no FMV benefit for this row
-                        const isPostRateChange = new Date(r.sellDate) >= new Date('2024-07-23T00:00:00Z');
-                        const ltcgRatePct = isPostRateChange ? 12.5 : 10;
-                        const taxSaved = diff.abs().times(ltcgRatePct).dividedBy(100);
-                        return `₹${fmt(taxSaved.toFixed(2))}`;
-                      })()}
+                      {taxSaving(r)}
                     </td>
                   </tr>
                 ))}
@@ -1434,19 +1617,17 @@ function GrandfatheringView({
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </Panel>
 
-      {/* Legal disclaimer */}
-      <div className="text-xs text-muted-foreground flex items-start gap-2 px-1">
-        <Info className="h-3 w-3 mt-0.5 shrink-0" />
-        <span>
+      <Notes>
+        <p>
           FMV per Sec. 55(2)(ac) is the higher of actual purchase cost and the BSE/NSE closing price
           on 31-Jan-2018. Seed values are approximate — verify against the official BSE bhavcopy for
           EQ310118. The adjusted cost basis cannot exceed the actual sale proceeds (per the CBDT
           FAQ). Confirm with your CA before filing.
-        </span>
-      </div>
+        </p>
+      </Notes>
     </div>
   );
 }

@@ -6,6 +6,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth.store';
 
 const toastError = vi.hoisted(() => vi.fn());
+// The tabs draw each row as a card on a phone and as a table above it.
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => phone.on }));
 vi.mock('react-hot-toast', () => ({
   default: Object.assign(vi.fn(), { success: vi.fn(), error: toastError }),
 }));
@@ -85,6 +88,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  phone.on = false;
   cleanup();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -160,5 +164,45 @@ describe('F&O (Sec. 43(5)) below Pro/Advisor', () => {
     expect(await screen.findByText(/F&O \(Sec\. 43\(5\)\) is locked/i)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Upgrade|View plans/i })).toBeTruthy();
     expect(api.schedule43).not.toHaveBeenCalled();
+  });
+});
+
+describe('on a phone the report tabs draw each row as a card, with nothing missing', () => {
+  it('Grandfathering: the card carries every figure and the FMV can still be entered and saved', async () => {
+    phone.on = true;
+    api.putFmvOverride.mockRejectedValue(new Error('fmvPerUnit must be positive'));
+    await openTab('Grandfathering (112A FMV)');
+    expect(await screen.findByText('Old Equity')).toBeTruthy();
+    expect(document.querySelector('table')).toBeNull();
+    for (const label of ['Bought', 'Sold', 'Quantity', 'Adjusted basis', 'Cost', 'Proceeds', 'Tax saving', 'FMV / unit']) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
+    fireEvent.click(screen.getByRole('button', { name: /Enter FMV/ }));
+    fireEvent.change(document.querySelector('input[type="number"]') as HTMLInputElement, { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: '✓' }));
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(document.querySelector('input[type="number"]')).toBeTruthy();
+  });
+
+  it('a gains tab shows a flagged row with its reason in plain sight, and the totals as tiles', async () => {
+    phone.on = true;
+    api.schedule112A.mockResolvedValue({
+      rows: [
+        {
+          assetName: 'Wipro Limited', isin: 'INE075A01022', buyDate: '2024-01-01', sellDate: '2025-02-01',
+          quantity: '10', buyAmount: '0', sellAmount: '2400', gainLoss: '2400', taxableGain: '2400',
+          needsReview: true, reviewReason: 'Sale with no recorded purchase', indexedCostOfAcquisition: null,
+        },
+      ],
+      count: 1, totalGain: '2400', taxable: '2400', ratePct: 12.5, estimatedTax: '300', exemptionLimit: '125000',
+      rowsNeedingReview: 1,
+    });
+    await openTab('Schedule 112A');
+    expect(await screen.findByText('Wipro Limited')).toBeTruthy();
+    expect(screen.getByText(/Sale with no recorded purchase/)).toBeTruthy();
+    expect(screen.getByText(/Each flagged row shows its reason/)).toBeTruthy();
+    for (const label of ['Total gain', 'Exemption', 'Taxable', 'Rate', 'Estimated tax']) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
   });
 });
