@@ -178,6 +178,12 @@ function UpdateClaimDialog({
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: e.target.value })),
   });
 
+  // A date box: the same props, without a `type` (DateInput is always dd/mm/yyyy).
+  const dateField = (key: keyof FormState) => {
+    const { type: _type, ...rest } = field(key, 'date');
+    return rest;
+  };
+
   function save() {
     if (form.settledAmount.trim() && !MONEY.test(form.settledAmount.trim())) {
       return setProblem('Enter the amount paid, like 85000');
@@ -234,12 +240,12 @@ function UpdateClaimDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor={id('documentsCompletedOn')}>Every document submitted on</Label>
-              <Input {...field('documentsCompletedOn', 'date')} />
+              <DateInput {...dateField('documentsCompletedOn')} />
             </div>
             {showSurveyor && (
               <div>
                 <Label htmlFor={id('surveyorAllocatedOn')}>Surveyor appointed on</Label>
-                <Input {...field('surveyorAllocatedOn', 'date')} />
+                <DateInput {...dateField('surveyorAllocatedOn')} />
               </div>
             )}
           </div>
@@ -251,7 +257,7 @@ function UpdateClaimDialog({
             </div>
             <div>
               <Label htmlFor={id('settledOn')}>Paid / decided on</Label>
-              <Input {...field('settledOn', 'date')} />
+              <DateInput {...dateField('settledOn')} />
             </div>
           </div>
 
@@ -267,7 +273,7 @@ function UpdateClaimDialog({
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor={id('grievanceFiledOn')}>Complaint to insurer on</Label>
-                <Input {...field('grievanceFiledOn', 'date')} />
+                <DateInput {...dateField('grievanceFiledOn')} />
               </div>
               <div>
                 <Label htmlFor={id('grievanceRef')}>Complaint reference</Label>
@@ -275,7 +281,7 @@ function UpdateClaimDialog({
               </div>
               <div>
                 <Label htmlFor={id('ombudsmanFiledOn')}>Filed with Ombudsman on</Label>
-                <Input {...field('ombudsmanFiledOn', 'date')} />
+                <DateInput {...dateField('ombudsmanFiledOn')} />
               </div>
               <div>
                 <Label htmlFor={id('ombudsmanRef')}>Ombudsman reference</Label>
