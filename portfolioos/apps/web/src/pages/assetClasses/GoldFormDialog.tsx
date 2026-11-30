@@ -577,7 +577,7 @@ export function GoldFormDialog({ open, onOpenChange, initial, defaultPortfolioId
                     >
                       <X className="h-2.5 w-2.5 text-white" />
                     </button>
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/40 text-[9px] text-white text-center py-0.5">
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/40 text-[10px] text-white text-center py-0.5">
                       pending
                     </div>
                   </div>

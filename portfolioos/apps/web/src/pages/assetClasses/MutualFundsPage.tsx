@@ -252,9 +252,9 @@ export function MutualFundsPage() {
                     key={j.id}
                     className="rounded border bg-muted/20 px-3 py-2 text-sm"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <span className="flex-1 truncate font-medium">{j.fileName}</span>
+                    <span className="min-w-[9rem] flex-1 truncate font-medium" title={j.fileName}>{j.fileName}</span>
                     {needsPassword ? (
                       <button
                         className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_STYLES[status]} hover:bg-amber-500/20 transition-colors`}
@@ -273,7 +273,7 @@ export function MutualFundsPage() {
                       </span>
                     )}
                     {!isRunning && (
-                      <span className="text-xs text-muted-foreground tabular-nums">
+                      <span className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                         {j.totalRows != null ? `${j.successRows ?? 0}/${j.totalRows} rows` : '—'}
                       </span>
                     )}

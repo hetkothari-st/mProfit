@@ -243,25 +243,25 @@ function ConsentRow({
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[9.5px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
             Initiated
           </div>
           <div>{fmtDate(consent.initiatedAt)}</div>
         </div>
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[9.5px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
             Approved
           </div>
           <div>{fmtDate(consent.approvedAt)}</div>
         </div>
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[9.5px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
             Expires
           </div>
           <div>{fmtDate(consent.expiresAt)}</div>
         </div>
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[9.5px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
             FI types
           </div>
           <div className="truncate">{consent.fiTypes.join(', ') || '—'}</div>

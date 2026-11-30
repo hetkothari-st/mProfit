@@ -169,7 +169,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
                   <span className="numeric text-[12px] font-medium tabular-nums text-foreground/90">
                     {members.length}
                   </span>
-                  <span className="uppercase tracking-kerned text-[9.5px]">
+                  <span className="uppercase tracking-kerned text-[10px]">
                     {members.length === 1 ? 'Member counted' : 'Members counted'}
                   </span>
                 </span>
@@ -180,7 +180,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
                       <span className="numeric text-[12px] font-medium tabular-nums">
                         {hiddenMembers}
                       </span>
-                      <span className="uppercase tracking-kerned text-[9.5px]">
+                      <span className="uppercase tracking-kerned text-[10px]">
                         Not shared with you
                       </span>
                     </span>

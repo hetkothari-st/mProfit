@@ -230,13 +230,13 @@ export function FailuresPage() {
                             <span className="block text-muted-foreground">v{r.adapterVersion}</span>
                           </div>
                         </td>
-                        <td data-label="Source" className="px-4 py-2 text-xs text-muted-foreground max-w-[28ch] truncate">
+                        <td data-label="Source" className="px-4 py-2 text-xs text-muted-foreground break-all sm:max-w-[28ch] sm:truncate" title={r.sourceRef}>
                           {r.sourceRef}
                         </td>
                         <td data-label="Error" className="px-4 py-2 max-w-[40ch]">
                           <div className="flex items-start gap-1.5">
                             <AlertTriangle className="h-3 w-3 mt-0.5 text-negative shrink-0" />
-                            <span className="truncate">{r.errorMessage}</span>
+                            <span className="break-words sm:truncate" title={r.errorMessage}>{r.errorMessage}</span>
                           </div>
                         </td>
                         <td data-label="When" className="px-4 py-2 text-xs text-muted-foreground">
@@ -489,7 +489,7 @@ function FeedFailures() {
                             feed and is fixed somewhere else, so it says so
                             rather than blending into the list. */}
                         {row.kind === 'SCORING' && (
-                          <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[9.5px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
+                          <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
                             Scoring
                           </span>
                         )}

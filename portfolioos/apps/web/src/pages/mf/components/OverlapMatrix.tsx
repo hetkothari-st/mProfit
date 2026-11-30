@@ -155,7 +155,7 @@ function PairRow({ pair }: { pair: MfOverlapPair }) {
               <span className="text-muted-foreground"> &amp; </span>
               <span className="font-medium text-foreground">{pair.schemeNameB}</span>
               {pair.sameSubCategory && (
-                <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[9.5px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
+                <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
                   Same sub-category
                 </span>
               )}

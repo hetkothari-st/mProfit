@@ -209,7 +209,7 @@ function LegacyPageContent() {
                 <span className="font-normal text-muted-foreground">· {n.relationship}</span>
                 {n.isVerifier && <Badge variant="secondary">Verifier</Badge>}
               </div>
-              <div className="truncate text-xs text-muted-foreground">
+              <div className="break-words text-xs text-muted-foreground sm:truncate">
                 {n.email}
                 {n.acknowledgedAt ? ' · confirmed' : o.status !== 'DRAFT' ? ' · ⚠ email not confirmed yet' : ''}
               </div>

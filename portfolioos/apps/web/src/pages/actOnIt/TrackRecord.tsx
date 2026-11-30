@@ -69,7 +69,7 @@ export function TrackRecord({ view }: { view: ActOnItView }) {
                   {formatDateIST(new Date(h.date), { month: 'short' })}<br />{h.date.slice(0, 4)}
                 </time>
                 <div className="min-w-0">
-                  <b className="block truncate font-semibold" title={h.headline}>{h.headline}</b>
+                  <b className="block break-words font-semibold sm:truncate" title={h.headline}>{h.headline}</b>
                   <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
                     <i className={cn('inline-block h-2 w-2 rounded-full', dot)} />
                     {stateLabel(h.state)} · {CATEGORY_LABEL[h.category] ?? h.category}

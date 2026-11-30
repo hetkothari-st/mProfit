@@ -86,7 +86,7 @@ export function SidebarNav({
             <BrandMark />
             <div className="leading-none min-w-0">
               <BrandWordmark className="-mt-0.5" everyClassName="text-sidebar-foreground" />
-              <div className="mt-1.5 text-[9.5px] font-medium uppercase tracking-kerned text-sidebar-foreground/45">
+              <div className="mt-1.5 text-[10px] font-medium uppercase tracking-kerned text-sidebar-foreground/45">
                 Wealth · Ledger
               </div>
             </div>

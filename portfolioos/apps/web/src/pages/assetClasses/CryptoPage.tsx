@@ -151,11 +151,11 @@ function CoinHoldingCard({
       {/* Footer row: qty + P&L + 24h */}
       <div className="grid grid-cols-3 gap-2 pt-2 border-t">
         <div>
-          <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Qty</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Qty</p>
           <p className="text-xs font-medium tabular-nums">{qty.toFixed(qty.lt(1) ? 6 : 4)}</p>
         </div>
         <div>
-          <p className="text-[9px] uppercase tracking-wider text-muted-foreground">P&L</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">P&L</p>
           {pnl ? (
             <p className={`text-xs font-semibold tabular-nums ${isGain ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {isGain ? '+' : ''}{pnlPct != null ? `${pnlPct.toFixed(1)}%` : formatINR(pnl.toString())}
@@ -163,7 +163,7 @@ function CoinHoldingCard({
           ) : <p className="text-xs text-muted-foreground">—</p>}
         </div>
         <div>
-          <p className="text-[9px] uppercase tracking-wider text-muted-foreground">24h</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">24h</p>
           {change24h != null ? (
             <p className={`text-xs font-semibold tabular-nums flex items-center gap-0.5 ${change24h >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {change24h >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}

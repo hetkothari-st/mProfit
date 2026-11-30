@@ -570,21 +570,21 @@ export function DashboardPage() {
                   <span className="w-px self-stretch bg-border/80" />
                   <span className="inline-flex items-baseline gap-1.5">
                     <span className="numeric text-[12px] font-medium text-foreground/90 tabular-nums">{totals.holdingCount}</span>
-                    <span className="uppercase tracking-kerned text-[9.5px]">
+                    <span className="uppercase tracking-kerned text-[10px]">
                       {totals.holdingCount === 1 ? 'Holding' : 'Holdings'}
                     </span>
                   </span>
                   <span className="w-px self-stretch bg-border/80" />
                   <span className="inline-flex items-baseline gap-1.5">
                     <span className="numeric text-[12px] font-medium text-foreground/90 tabular-nums">{portfolios.length}</span>
-                    <span className="uppercase tracking-kerned text-[9.5px]">
+                    <span className="uppercase tracking-kerned text-[10px]">
                       {portfolios.length === 1 ? 'Portfolio' : 'Portfolios'}
                     </span>
                   </span>
                   <span className="w-px self-stretch bg-border/80" />
                   <span className="inline-flex items-center gap-1.5">
                     <Layers className="h-3.5 w-3.5 text-accent-ink/70" strokeWidth={1.7} />
-                    <span className="uppercase tracking-kerned text-[9.5px]">
+                    <span className="uppercase tracking-kerned text-[10px]">
                       {selectedId === 'ALL' ? 'All accounts' : 'Filtered'}
                     </span>
                   </span>
@@ -1118,7 +1118,7 @@ export function DashboardPage() {
                                 ? `${pos ? '+' : ''}${h.unrealisedPnLPct.toFixed(2)}%`
                                 : (h.unrealisedPnL ? formatINR(h.unrealisedPnL, { showSign: true }) : '—')}
                               {method !== 'MARKET' && (
-                                <span className="text-[9px] uppercase tracking-wide text-muted-foreground/65">{method === 'ACCRUAL' ? 'accrued' : 'cost'}</span>
+                                <span className="text-[10px] uppercase tracking-wide text-muted-foreground/65">{method === 'ACCRUAL' ? 'accrued' : 'cost'}</span>
                               )}
                             </span>
                           ) : (
@@ -1224,8 +1224,8 @@ export function DashboardPage() {
                             <>
                               <AutoFitText>
                                 <div className={`inline-flex items-center justify-end gap-1.5 ${pos ? 'text-positive' : neg ? 'text-negative' : 'text-muted-foreground'}`}>
-                                  {pos && <span aria-hidden className="text-[9px] leading-none translate-y-px">▲</span>}
-                                  {neg && <span aria-hidden className="text-[9px] leading-none translate-y-px">▼</span>}
+                                  {pos && <span aria-hidden className="text-[10px] leading-none translate-y-px">▲</span>}
+                                  {neg && <span aria-hidden className="text-[10px] leading-none translate-y-px">▼</span>}
                                   <Money className="text-sm font-medium tabular-nums">{h.unrealisedPnL ? formatINR(h.unrealisedPnL, { showSign: true }) : '—'}</Money>
                                 </div>
                               </AutoFitText>
@@ -1235,7 +1235,7 @@ export function DashboardPage() {
                                 </div>
                               )}
                               {valuationMethodFor(h.assetClass) !== 'MARKET' && (
-                                <div className="text-[9px] uppercase tracking-wide text-muted-foreground/70 mt-0.5">
+                                <div className="text-[10px] uppercase tracking-wide text-muted-foreground/70 mt-0.5">
                                   {valuationMethodFor(h.assetClass) === 'ACCRUAL' ? 'accrued' : 'at cost'}
                                 </div>
                               )}

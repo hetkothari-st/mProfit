@@ -1418,7 +1418,7 @@ function Stat({
 }) {
   return (
     <div className="flex flex-col items-end leading-tight">
-      <span className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
+      <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
         {label}
       </span>
       <span

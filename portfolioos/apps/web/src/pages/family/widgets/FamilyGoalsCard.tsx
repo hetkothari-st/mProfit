@@ -170,13 +170,13 @@ function GoalRow({ goal, days }: { goal: FamilyGoal; days: number | null }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[14px] font-medium text-foreground">{goal.name}</span>
-            <Badge variant="outline" className="text-[9.5px] uppercase tracking-kerned">
+            <Badge variant="outline" className="text-[10px] uppercase tracking-kerned">
               {FAMILY_GOAL_CATEGORY_LABEL[goal.category]}
             </Badge>
             {goal.isOnTrack === false && (
               <Badge
                 variant="outline"
-                className="border-negative/45 text-[9.5px] uppercase tracking-kerned text-negative"
+                className="border-negative/45 text-[10px] uppercase tracking-kerned text-negative"
               >
                 Off track
               </Badge>

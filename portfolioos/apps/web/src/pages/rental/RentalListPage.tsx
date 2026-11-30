@@ -403,7 +403,7 @@ function PropertyCard({
               {property.address && (
                 <div className="flex items-center gap-1.5 mt-2.5 text-base text-muted-foreground">
                   <MapPin className="h-4 w-4 shrink-0 text-accent/70" />
-                  <span className="truncate">{property.address}</span>
+                  <span className="min-w-0 break-words sm:truncate" title={property.address}>{property.address}</span>
                 </div>
               )}
             </div>
@@ -469,7 +469,7 @@ function PropertyCard({
           {/* 12-month ledger */}
           <div className="mt-4 pt-3 border-t border-dashed border-border/70">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[9px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
                 Last 12 months
               </p>
               <div className="flex items-center gap-2 text-[10px] text-muted-foreground">

@@ -41,7 +41,7 @@ export function DashboardFxStrip() {
               {Number(r.rate).toFixed(2)}
             </span>
             <span
-              className={`rounded px-1 py-0.5 text-[8px] uppercase tracking-wider ${
+              className={`rounded px-1 py-0.5 text-[10px] uppercase tracking-wider ${
                 r.source === 'RBI' || r.source === 'FRANKFURTER'
                   ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
                   : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'

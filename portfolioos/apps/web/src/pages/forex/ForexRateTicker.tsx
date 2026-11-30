@@ -75,7 +75,7 @@ export function ForexRateTicker() {
                   {Number(r.rate).toFixed(r.quote === 'INR' ? 4 : 6)}
                 </span>
                 <span
-                  className={`shrink-0 rounded px-1 py-0.5 text-[9px] uppercase tracking-wider ${
+                  className={`shrink-0 rounded px-1 py-0.5 text-[10px] uppercase tracking-wider ${
                     r.source === 'RBI' || r.source === 'FRANKFURTER'
                       ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
                       : r.source === 'DERIVED'

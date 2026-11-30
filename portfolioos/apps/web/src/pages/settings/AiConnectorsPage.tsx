@@ -69,7 +69,7 @@ export function AiConnectorsPage() {
         <Button variant="outline" onClick={() => void start('Claude')}>Connect Claude</Button>
       </div>
       <div className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-muted/40 p-2">
-        <code className="min-w-0 flex-1 truncate text-xs text-foreground">{connectorUrl()}</code>
+        <code className="min-w-0 flex-1 break-all text-xs text-foreground sm:truncate">{connectorUrl()}</code>
         <Button size="sm" variant="ghost" aria-label="Copy connector address" onClick={() => void copyUrl().then((ok) => ok && toast.success('Copied'))}>
           <Copy className="h-4 w-4" />
         </Button>

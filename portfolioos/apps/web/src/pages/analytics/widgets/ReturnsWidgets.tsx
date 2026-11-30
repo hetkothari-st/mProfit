@@ -141,7 +141,7 @@ export function ConcentrationCard({ rows }: { rows: ConcentrationRow[] }) {
             {rows.map((r, i) => (
               <div key={`${r.assetName}-${i}`} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="truncate font-medium max-w-[60%]">{r.assetName}</span>
+                  <span className="break-words font-medium max-w-[60%] sm:truncate">{r.assetName}</span>
                   <span className="tabular-nums text-muted-foreground">{r.pct.toFixed(1)}%</span>
                 </div>
                 <div className="h-2 bg-muted rounded-full overflow-hidden">
