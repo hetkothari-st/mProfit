@@ -133,3 +133,29 @@ export const STOCK_LOGOS: Readonly<Record<string, string>> = {
   'ZOMATO': '/stocks/zomato.png',
   'ZYDUSLIFE': '/stocks/zyduslife.png',
 };
+
+/**
+ * Marks drawn in dark ink with no light variant (their visible pixels average dark).
+ * On a dark page these vanish, so the component draws them as a white silhouette there.
+ * GENERATED alongside the files; see public/stocks/SOURCES.md.
+ */
+export const STOCK_LOGO_DARK_INK: ReadonlySet<string> = new Set([
+  'BAJAJ-AUTO',
+  'CIPLA',
+  'COALINDIA',
+  'CUMMINSIND',
+  'DLF',
+  'DRREDDY',
+  'HDFCAMC',
+  'HEROMOTOCO',
+  'IRCTC',
+  'ITC',
+  'MARUTI',
+  'PERSISTENT',
+  'RELIANCE',
+  'SAIL',
+  'SHRIRAMFIN',
+  'TATAMOTORS',
+  'TATAPOWER',
+  'WIPRO',
+]);
