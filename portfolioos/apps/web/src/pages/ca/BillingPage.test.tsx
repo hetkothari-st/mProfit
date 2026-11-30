@@ -102,3 +102,17 @@ describe('BillingPage', () => {
     expect(within(row).getByRole('button', { name: /email again/i })).toBeTruthy();
   });
 });
+
+describe('BillingPage invoice list on a phone', () => {
+  it('stacks each invoice into a card with labelled values', async () => {
+    api.profile.mockResolvedValue(profile);
+    renderPage();
+    const row = (await screen.findByText('IC/26-27/0001')).closest('tr')!;
+    const table = row.closest('table')!;
+    expect(table.className).toContain('block');
+    expect(table.className).toContain('sm:table');
+    expect(row.className).toContain('block');
+    const labels = [...row.querySelectorAll('td[data-label]')].map((td) => td.getAttribute('data-label'));
+    expect(labels).toEqual(['Client', 'Total', 'Status']);
+  });
+});
