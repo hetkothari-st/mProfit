@@ -58,32 +58,67 @@ export function TrackRecord({ view }: { view: ActOnItView }) {
           Your history starts with your first piece of advice. Each one shows here with what happened next.
         </div>
       ) : (
-        <ol className="overflow-hidden rounded-3xl border bg-card">
+        <ol className="divide-y divide-border/70 overflow-hidden rounded-3xl border bg-card">
           {view.history.map((h) => {
             const share = barShare(h.outcomeInr, values);
-            const tone = h.outcome === 'GAINED' ? 'text-accent-ink' : h.outcome === 'MISSED' || h.outcome === 'LOST' ? 'text-negative' : 'text-muted-foreground';
-            const dot = h.state === 'CONFIRMED' ? 'bg-accent' : h.state === 'ACCEPTED' ? 'bg-warning' : h.state === 'SKIPPED' ? 'bg-negative' : 'bg-muted-foreground/60';
+            const tone =
+              h.outcome === 'GAINED'
+                ? 'text-accent-ink'
+                : h.outcome === 'MISSED' || h.outcome === 'LOST'
+                  ? 'text-negative'
+                  : 'text-muted-foreground';
+            const dot =
+              h.state === 'CONFIRMED'
+                ? 'bg-accent'
+                : h.state === 'ACCEPTED'
+                  ? 'bg-warning'
+                  : h.state === 'SKIPPED'
+                    ? 'bg-negative'
+                    : 'bg-muted-foreground/60';
+            const measured = ['GAINED', 'MISSED', 'LOST', 'AVOIDED'].includes(h.outcome);
             return (
-              <li key={h.id} className="grid grid-cols-[64px_1fr] items-center gap-x-4 gap-y-2 border-t px-5 py-3.5 first:border-t-0 sm:grid-cols-[72px_1fr_160px_minmax(110px,auto)] sm:px-6">
-                <time className="text-[12px] leading-tight text-muted-foreground" dateTime={h.date}>
-                  {formatDateIST(new Date(h.date), { month: 'short' })}<br />{h.date.slice(0, 4)}
-                </time>
-                <div className="min-w-0">
-                  <b className="block break-words font-semibold sm:truncate" title={h.headline}>{h.headline}</b>
-                  <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                    <i className={cn('inline-block h-2 w-2 rounded-full', dot)} />
-                    {stateLabel(h.state)} · {CATEGORY_LABEL[h.category] ?? h.category}
-                  </span>
+              <li
+                key={h.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 px-5 py-4 transition-colors hover:bg-muted/30 sm:grid-cols-[minmax(0,1fr)_130px_112px] sm:px-6"
+              >
+                <div className="col-span-2 min-w-0 sm:col-span-1">
+                  <time className="text-[11.5px] font-medium tabular-nums text-muted-foreground" dateTime={h.date}>
+                    {formatDateIST(new Date(h.date), { month: 'short' })} {h.date.slice(0, 4)}
+                  </time>
+                  <b className="mt-0.5 line-clamp-2 block text-[15px] font-semibold leading-snug" title={h.headline}>
+                    {h.headline}
+                  </b>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 px-2 py-0.5 text-foreground/80">
+                      <i className={cn('inline-block h-1.5 w-1.5 rounded-full', dot)} />
+                      {stateLabel(h.state)}
+                    </span>
+                    <span>{CATEGORY_LABEL[h.category] ?? h.category}</span>
+                  </div>
                 </div>
-                <div className="relative col-span-2 h-5 sm:col-span-1" aria-hidden>
-                  <span className="absolute inset-y-[-12px] left-1/2 w-px bg-border" />
-                  {h.outcome === 'GAINED' && <span className="absolute left-1/2 h-full rounded-r-md bg-accent" style={{ width: `${share / 2}%` }} />}
-                  {(h.outcome === 'MISSED' || h.outcome === 'LOST') && <span className="absolute right-1/2 h-full rounded-l-md bg-negative" style={{ width: `${share / 2}%` }} />}
-                  {h.outcome === 'AVOIDED' && <span className="absolute left-1/2 h-full rounded-r-md bg-muted-foreground/40" style={{ width: `${share / 2}%` }} />}
-                  {h.outcome === 'WAITING' && <span className="absolute left-1/2 h-full w-[30%] rounded-r-md border border-warning/60 bg-[repeating-linear-gradient(135deg,hsl(var(--warning)/0.35)_0_5px,transparent_5px_10px)]" />}
+
+                {/* Magnitude, drawn around a centre line: gains to the right, misses to the left. */}
+                <div className="relative h-1.5 rounded-full bg-muted/60" aria-hidden>
+                  <span className="absolute inset-y-[-3px] left-1/2 w-px bg-border" />
+                  {h.outcome === 'GAINED' && (
+                    <span className="absolute left-1/2 h-full rounded-r-full bg-accent" style={{ width: `${share / 2}%` }} />
+                  )}
+                  {(h.outcome === 'MISSED' || h.outcome === 'LOST') && (
+                    <span className="absolute right-1/2 h-full rounded-l-full bg-negative" style={{ width: `${share / 2}%` }} />
+                  )}
+                  {h.outcome === 'AVOIDED' && (
+                    <span className="absolute left-1/2 h-full rounded-r-full bg-muted-foreground/40" style={{ width: `${share / 2}%` }} />
+                  )}
                 </div>
-                <div className={cn('col-span-2 text-right sm:col-span-1', ['GAINED', 'MISSED', 'LOST'].includes(h.outcome) ? 'numeric-display text-[19px] font-semibold' : 'text-[13px]', tone)}>
-                  {outcomeLabel(h.outcome, h.outcomeInr)}
+
+                <div className={cn('text-right', tone)}>
+                  {measured ? (
+                    <span className="numeric-display text-[18px] font-semibold">{outcomeLabel(h.outcome, h.outcomeInr)}</span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full border border-dashed border-border px-2.5 py-1 text-[12px]">
+                      {outcomeLabel(h.outcome, h.outcomeInr)}
+                    </span>
+                  )}
                 </div>
               </li>
             );
