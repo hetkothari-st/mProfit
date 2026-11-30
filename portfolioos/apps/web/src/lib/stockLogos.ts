@@ -25,7 +25,6 @@ export const STOCK_LOGOS: Readonly<Record<string, string>> = {
   'AXISBANK': '/stocks/axisbank.png',
   'BAJAJ-AUTO': '/stocks/bajaj-auto.png',
   'BAJAJFINSV': '/stocks/bajajfinsv.png',
-  'BAJFINANCE': '/stocks/bajfinance.png',
   'BANDHANBNK': '/stocks/bandhanbnk.png',
   'BANKBARODA': '/stocks/bankbaroda.png',
   'BEL': '/stocks/bel.png',
