@@ -90,6 +90,13 @@ function fmt(n: string | number | null | undefined, decimals = 2): string {
   return fracPart ? `${signed}.${fracPart}` : signed;
 }
 
+/** "₹1,234.50", or "-₹1,234.50" for a negative (the sign belongs before the rupee mark). */
+function inr(n: string | number | null | undefined, decimals = 2): string {
+  const f = fmt(n, decimals);
+  if (f === '—') return f;
+  return f.startsWith('-') ? `-₹${f.slice(1)}` : `₹${f}`;
+}
+
 function isZeroMoney(s: string | number | null | undefined): boolean {
   if (s == null || s === '') return true;
   try {
@@ -424,11 +431,11 @@ function BreakdownRow({ line }: { line: BreakdownLine }) {
       <div className="col-span-2 grid grid-cols-3 gap-2 md:contents">
         <div className="md:text-right">
           <p className="text-[11px] text-muted-foreground md:hidden">Gain</p>
-          <p className={cn('text-[13.5px] tabular-nums', signTone(line.gain))}>₹{fmt(line.gain)}</p>
+          <p className={cn('text-[13.5px] tabular-nums', signTone(line.gain))}>{inr(line.gain)}</p>
         </div>
         <div className="md:text-right">
           <p className="text-[11px] text-muted-foreground md:hidden">Taxable</p>
-          <p className="text-[13.5px] tabular-nums">₹{fmt(line.taxable)}</p>
+          <p className="text-[13.5px] tabular-nums">{inr(line.taxable)}</p>
         </div>
         <div className="md:text-right">
           <p className="text-[11px] text-muted-foreground md:hidden">Rate</p>
@@ -436,7 +443,7 @@ function BreakdownRow({ line }: { line: BreakdownLine }) {
         </div>
       </div>
       <p className="col-start-2 row-start-1 text-right text-[15px] font-semibold tabular-nums md:col-start-auto md:row-start-auto md:text-[13.5px]">
-        <span className="mr-1.5 text-[11px] font-normal text-muted-foreground md:hidden">Tax</span>₹{fmt(line.tax)}
+        <span className="mr-1.5 text-[11px] font-normal text-muted-foreground md:hidden">Tax</span>{inr(line.tax)}
       </p>
     </li>
   );
@@ -460,7 +467,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
     {
       key: '112a',
       section: 'Sec. 112A',
-      description: `LTCG on listed equity (exemption used ₹${fmt(cg.section112A_ltcgEquity.exemption, 0)} of ₹${fmt(data.rates.ltcgEquityExemption, 0)})`,
+      description: `LTCG on listed equity (exemption used ${inr(cg.section112A_ltcgEquity.exemption, 0)} of ${inr(data.rates.ltcgEquityExemption, 0)})`,
       gain: cg.section112A_ltcgEquity.gain,
       taxable: cg.section112A_ltcgEquity.taxable,
       rate: effectiveRate(cg.section112A_ltcgEquity, data.rates.ltcgEquityPct),
@@ -557,7 +564,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
               )}
             </p>
             <p className="mt-1">
-              The full sale value (₹{fmt(data.unmatchedSales.proceeds)}) is counted as profit, so the gain and tax below
+              The full sale value ({inr(data.unmatchedSales.proceeds)}) is counted as profit, so the gain and tax below
               are higher than they will be. Add the missing purchase in{' '}
               <Link to="/transactions" className="font-medium underline">Transactions</Link> to correct it.
             </p>
@@ -568,12 +575,12 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-[12.5px] text-muted-foreground">Total realised gain · FY {data.financialYear}</p>
         <p className={cn('mt-1 break-words text-[32px] font-semibold leading-tight tabular-nums tracking-tight sm:text-[40px]', signTone(data.totalRealisedGain))}>
-          ₹{fmt(data.totalRealisedGain)}
+          {inr(data.totalRealisedGain)}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
             <p className="text-[12px] text-muted-foreground">Estimated tax</p>
-            <p className="mt-1 break-words text-[19px] font-semibold tabular-nums">₹{fmt(data.totalEstimatedTax)}</p>
+            <p className="mt-1 break-words text-[19px] font-semibold tabular-nums">{inr(data.totalEstimatedTax)}</p>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">Excludes surcharge & cess</p>
           </div>
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
@@ -627,10 +634,10 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
           <span>Total</span>
           <span className="flex flex-wrap gap-x-6 gap-y-1 tabular-nums">
             <span>
-              <span className="mr-1.5 text-[11.5px] font-normal text-muted-foreground">Gain</span>₹{fmt(data.totalRealisedGain)}
+              <span className="mr-1.5 text-[11.5px] font-normal text-muted-foreground">Gain</span>{inr(data.totalRealisedGain)}
             </span>
             <span>
-              <span className="mr-1.5 text-[11.5px] font-normal text-muted-foreground">Tax</span>₹{fmt(data.totalEstimatedTax)}
+              <span className="mr-1.5 text-[11.5px] font-normal text-muted-foreground">Tax</span>{inr(data.totalEstimatedTax)}
             </span>
           </span>
         </div>
@@ -653,7 +660,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
                   .filter((c) => !isZeroMoney(c.v))
                   .map((c) => (
                     <span key={c.label} className="rounded-full bg-muted px-2.5 py-0.5 tabular-nums text-foreground/80 ring-1 ring-border/70">
-                      {c.label} ₹{fmt(c.v)}
+                      {c.label} {inr(c.v)}
                     </span>
                   ))}
               </div>
@@ -668,11 +675,11 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
             <p className="text-[12px] text-muted-foreground">Dividends</p>
-            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.dividend)}</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">{inr(data.otherIncome.dividend)}</p>
           </div>
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
             <p className="text-[12px] text-muted-foreground">Interest</p>
-            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.interest)}</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">{inr(data.otherIncome.interest)}</p>
           </div>
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
             <p
@@ -681,12 +688,12 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
             >
               Deposit interest accrued
             </p>
-            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.accruedDepositInterest)}</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">{inr(data.otherIncome.accruedDepositInterest)}</p>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">FD, RD, NSC</p>
           </div>
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
             <p className="text-[12px] text-muted-foreground">Maturity proceeds</p>
-            <p className="mt-1 text-[15px] font-semibold tabular-nums">₹{fmt(data.otherIncome.maturity)}</p>
+            <p className="mt-1 text-[15px] font-semibold tabular-nums">{inr(data.otherIncome.maturity)}</p>
           </div>
         </div>
       </section>
@@ -882,11 +889,11 @@ function GainsView({
 
       <Panel title={kind} subtitle={`${data.count} rows`} flush>
         <div className="grid grid-cols-2 gap-2.5 px-4 pb-4 sm:px-5 lg:grid-cols-5">
-          <Tile label="Total gain" value={`₹${fmt(data.totalGain)}`} tone={signTone(data.totalGain)} />
-          {data.exemptionLimit && <Tile label="Exemption" value={`₹${fmt(data.exemptionLimit)}`} />}
-          {data.taxable && <Tile label="Taxable" value={`₹${fmt(data.taxable)}`} />}
+          <Tile label="Total gain" value={`${inr(data.totalGain)}`} tone={signTone(data.totalGain)} />
+          {data.exemptionLimit && <Tile label="Exemption" value={`${inr(data.exemptionLimit)}`} />}
+          {data.taxable && <Tile label="Taxable" value={`${inr(data.taxable)}`} />}
           {showRate && data.ratePct !== undefined && <Tile label="Rate" value={`${data.ratePct}%`} />}
-          {data.estimatedTax && <Tile label="Estimated tax" value={`₹${fmt(data.estimatedTax)}`} />}
+          {data.estimatedTax && <Tile label="Estimated tax" value={`${inr(data.estimatedTax)}`} />}
         </div>
 
         {isPhone ? (
@@ -902,7 +909,7 @@ function GainsView({
                     {r.isin && <p className="mt-0.5 text-[11.5px] text-muted-foreground">{r.isin}</p>}
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.gainLoss))}>₹{fmt(r.gainLoss)}</p>
+                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.gainLoss))}>{inr(r.gainLoss)}</p>
                     <p className="text-[11px] text-muted-foreground">gain / loss</p>
                   </div>
                 </div>
@@ -911,11 +918,11 @@ function GainsView({
                     ['Bought', formatDateOnly(r.buyDate)],
                     ['Sold', formatDateOnly(r.sellDate)],
                     ['Quantity', fmt(r.quantity, 4)],
-                    ['Taxable gain', `₹${fmt(r.taxableGain)}`],
-                    ['Cost', `₹${fmt(r.buyAmount)}`],
-                    ['Proceeds', `₹${fmt(r.sellAmount)}`],
+                    ['Taxable gain', `${inr(r.taxableGain)}`],
+                    ['Cost', `${inr(r.buyAmount)}`],
+                    ['Proceeds', `${inr(r.sellAmount)}`],
                     ...(showIndexed
-                      ? ([['Indexed cost', r.indexedCostOfAcquisition ? `₹${fmt(r.indexedCostOfAcquisition)}` : '—']] as Array<[string, React.ReactNode]>)
+                      ? ([['Indexed cost', r.indexedCostOfAcquisition ? `${inr(r.indexedCostOfAcquisition)}` : '—']] as Array<[string, React.ReactNode]>)
                       : []),
                   ]}
                 />
@@ -1008,10 +1015,10 @@ function Schedule43View({ data, loading }: { data: Schedule43Report | undefined;
     <div className="space-y-4">
       <Panel title="F&O Schedule 43 / ITR-3 Schedule BP" subtitle={`FY ${data.financialYear}`}>
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
-          <Tile label="Gross profit" value={`₹${fmt(ns.grossProfit)}`} tone="text-positive" />
-          <Tile label="Gross loss" value={`₹${fmt(ns.grossLoss)}`} tone="text-negative" />
-          <Tile label="Net P&L" value={`₹${fmt(ns.netPnl)}`} tone={signTone(ns.netPnl)} />
-          <Tile label="Turnover (ICAI)" value={`₹${fmt(ns.turnover)}`} />
+          <Tile label="Gross profit" value={`${inr(ns.grossProfit)}`} tone="text-positive" />
+          <Tile label="Gross loss" value={`${inr(ns.grossLoss)}`} tone="text-negative" />
+          <Tile label="Net P&L" value={`${inr(ns.netPnl)}`} tone={signTone(ns.netPnl)} />
+          <Tile label="Turnover (ICAI)" value={`${inr(ns.turnover)}`} />
           <Tile label="Trades" value={ns.tradeCount} />
         </div>
         <div
@@ -1040,7 +1047,7 @@ function Schedule43View({ data, loading }: { data: Schedule43Report | undefined;
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.realizedPnl))}>₹{fmt(r.realizedPnl)}</p>
+                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.realizedPnl))}>{inr(r.realizedPnl)}</p>
                     <p className="text-[11px] text-muted-foreground">P&L</p>
                   </div>
                 </div>
@@ -1048,7 +1055,7 @@ function Schedule43View({ data, loading }: { data: Schedule43Report | undefined;
                   items={[
                     ['Strike', r.strikePrice ?? '—'],
                     ['Expiry', formatDateOnly(r.expiryDate)],
-                    ['Turnover', `₹${fmt(r.turnover)}`],
+                    ['Turnover', `${inr(r.turnover)}`],
                     ['Trades', r.closedTradeCount],
                   ]}
                 />
@@ -1111,10 +1118,10 @@ function IncomeView({ data, loading }: { data: TaxIncomeReport | undefined; load
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <Tile label="Dividends" value={`₹${fmt(data.dividend)}`} />
-        <Tile label="Interest" value={`₹${fmt(data.interest)}`} />
-        <Tile label="Maturity" value={`₹${fmt(data.maturity)}`} />
-        <Tile label="Total" value={`₹${fmt(data.total)}`} />
+        <Tile label="Dividends" value={`${inr(data.dividend)}`} />
+        <Tile label="Interest" value={`${inr(data.interest)}`} />
+        <Tile label="Maturity" value={`${inr(data.maturity)}`} />
+        <Tile label="Total" value={`${inr(data.total)}`} />
       </div>
 
       <Panel title="Income this year" flush>
@@ -1130,7 +1137,7 @@ function IncomeView({ data, loading }: { data: TaxIncomeReport | undefined; load
                       <span className="text-[12px] text-muted-foreground">{formatDateOnly(r.date)}</span>
                     </div>
                   </div>
-                  <p className="shrink-0 text-[16px] font-semibold tabular-nums">₹{fmt(r.amount)}</p>
+                  <p className="shrink-0 text-[16px] font-semibold tabular-nums">{inr(r.amount)}</p>
                 </div>
                 <p className="mt-2 text-[12px] text-muted-foreground">
                   {r.portfolioName}
@@ -1221,18 +1228,18 @@ function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; lo
         <Tile
           className="col-span-2 md:col-span-1"
           label="Total unrealised loss"
-          value={`₹${fmt(data.totals.unrealisedLoss)}`}
+          value={`${inr(data.totals.unrealisedLoss)}`}
           tone="text-negative"
         />
         <Tile
           label="STCG loss available"
-          value={`₹${fmt(data.totals.stcgLossAvailable)}`}
-          sub={`Realised STCG this FY: ₹${fmt(data.totals.realisedStcgInFy)}`}
+          value={`${inr(data.totals.stcgLossAvailable)}`}
+          sub={`Realised STCG this FY: ${inr(data.totals.realisedStcgInFy)}`}
         />
         <Tile
           label="LTCG loss available"
-          value={`₹${fmt(data.totals.ltcgLossAvailable)}`}
-          sub={`Realised LTCG this FY: ₹${fmt(data.totals.realisedLtcgInFy)}`}
+          value={`${inr(data.totals.ltcgLossAvailable)}`}
+          sub={`Realised LTCG this FY: ${inr(data.totals.realisedLtcgInFy)}`}
         />
       </div>
 
@@ -1247,7 +1254,7 @@ function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; lo
                     <p className="mt-0.5 text-[11.5px] text-muted-foreground">{r.assetClass}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.unrealisedPnL))}>₹{fmt(r.unrealisedPnL)}</p>
+                    <p className={cn('text-[16px] font-semibold tabular-nums', signTone(r.unrealisedPnL))}>{inr(r.unrealisedPnL)}</p>
                     <p className="text-[11px] tabular-nums text-muted-foreground">{r.pctReturn}%</p>
                   </div>
                 </div>
@@ -1262,10 +1269,10 @@ function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; lo
                   items={[
                     ['Portfolio', r.portfolioName],
                     ['Quantity', fmt(r.quantity, 4)],
-                    ['Avg price', `₹${fmt(r.avgCostPrice)}`],
-                    ['Current price', `₹${fmt(r.currentPrice)}`],
-                    ['Invested', `₹${fmt(r.totalCost)}`],
-                    ['Value', `₹${fmt(r.currentValue)}`],
+                    ['Avg price', `${inr(r.avgCostPrice)}`],
+                    ['Current price', `${inr(r.currentPrice)}`],
+                    ['Invested', `${inr(r.totalCost)}`],
+                    ['Value', `${inr(r.currentValue)}`],
                   ]}
                 />
               </li>
@@ -1405,7 +1412,7 @@ function GrandfatheringView({
     const isPostRateChange = new Date(r.sellDate) >= new Date('2024-07-23T00:00:00Z');
     const ltcgRatePct = isPostRateChange ? 12.5 : 10;
     const taxSaved = diff.abs().times(ltcgRatePct).dividedBy(100);
-    return `₹${fmt(taxSaved.toFixed(2))}`;
+    return `${inr(taxSaved.toFixed(2))}`;
   };
 
   /** The FMV cell: edit inline, show with its source, or ask for it. Same in the table and the phone card. */
@@ -1442,7 +1449,7 @@ function GrandfatheringView({
       </div>
     ) : r.fmvPerUnit ? (
       <div className={cn('flex items-center gap-1.5 justify-end', !isPhone && 'group')}>
-        <span>₹{fmt(r.fmvPerUnit)}</span>
+        <span>{inr(r.fmvPerUnit)}</span>
         <span
           className={cn(
             'text-[10px] px-1 rounded font-medium',
@@ -1497,19 +1504,19 @@ function GrandfatheringView({
         />
         <Tile
           label="Gain without FMV"
-          value={`₹${fmt(data.summary.totalUncorrectedGain)}`}
+          value={`${inr(data.summary.totalUncorrectedGain)}`}
           tone={signTone(data.summary.totalUncorrectedGain)}
           sub="Using actual purchase cost"
         />
         <Tile
           label="Gain with FMV"
-          value={`₹${fmt(data.summary.totalCorrectedGain)}`}
+          value={`${inr(data.summary.totalCorrectedGain)}`}
           tone={signTone(data.summary.totalCorrectedGain)}
           sub="Using Sec. 55(2)(ac) basis"
         />
         <Tile
           label="Tax benefit from FMV"
-          value={`₹${fmt(data.summary.totalTaxSaving)}`}
+          value={`${inr(data.summary.totalTaxSaving)}`}
           tone="text-positive"
           sub="Est. at applicable LTCG rate"
         />
@@ -1540,7 +1547,7 @@ function GrandfatheringView({
                   </div>
                   <div className="shrink-0 text-right">
                     <p className={cn('text-[16px] font-semibold tabular-nums', r.correctedGain ? signTone(r.correctedGain) : '')}>
-                      {r.correctedGain ? `₹${fmt(r.correctedGain)}` : '—'}
+                      {r.correctedGain ? `${inr(r.correctedGain)}` : '—'}
                     </p>
                     <p className="text-[11px] text-muted-foreground">corrected gain</p>
                   </div>
@@ -1554,9 +1561,9 @@ function GrandfatheringView({
                     ['Bought', formatDateOnly(r.buyDate)],
                     ['Sold', formatDateOnly(r.sellDate)],
                     ['Quantity', fmt(r.quantity, 4)],
-                    ['Adjusted basis', r.adjustedCostBasis ? `₹${fmt(r.adjustedCostBasis)}` : '—'],
-                    ['Cost', `₹${fmt(r.buyAmount)}`],
-                    ['Proceeds', `₹${fmt(r.sellAmount)}`],
+                    ['Adjusted basis', r.adjustedCostBasis ? `${inr(r.adjustedCostBasis)}` : '—'],
+                    ['Cost', `${inr(r.buyAmount)}`],
+                    ['Proceeds', `${inr(r.sellAmount)}`],
                     ['Tax saving', <span key="ts" className="text-positive">{taxSaving(r)}</span>],
                   ]}
                 />
@@ -1594,13 +1601,13 @@ function GrandfatheringView({
                     <td data-label="Proceeds" className="p-2 text-right">{fmt(r.sellAmount)}</td>
                     <td data-label="FMV / unit" className="p-2 text-right">{fmvCell(r)}</td>
                     <td data-label="Adjusted basis" className="p-2 text-right">
-                      {r.adjustedCostBasis ? `₹${fmt(r.adjustedCostBasis)}` : '—'}
+                      {r.adjustedCostBasis ? `${inr(r.adjustedCostBasis)}` : '—'}
                     </td>
                     <td
                       data-label="Corrected gain"
                       className={cn('p-2 text-right', r.correctedGain ? signTone(r.correctedGain) : '')}
                     >
-                      {r.correctedGain ? `₹${fmt(r.correctedGain)}` : '—'}
+                      {r.correctedGain ? `${inr(r.correctedGain)}` : '—'}
                     </td>
                     <td data-label="Tax saving" className="p-2 text-right text-positive text-xs">
                       {taxSaving(r)}
