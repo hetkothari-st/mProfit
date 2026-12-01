@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Check, ChevronDown, Loader2, Pencil, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, Info, Loader2, Pencil, RotateCcw } from 'lucide-react';
 import { Decimal, type SafeToInvestMonthView, type SafeToInvestSummary } from '@everypaisa/shared';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -60,12 +60,13 @@ export function SafeToInvestPage() {
 
       <Hero data={data} saving={saveMut.isPending} onSave={() => saveMut.mutate()} />
 
+      {/* On a phone the working and top-up come first (they explain the number above); the income history follows. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start">
-        <section className="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sti-income">
+        <section className="order-2 rounded-2xl border bg-card p-5 sm:p-6 lg:order-none" aria-labelledby="sti-income">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h2 id="sti-income" className="font-display text-2xl">Your income, last 12 months</h2>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-[13px] leading-snug text-muted-foreground mt-1">
                 {data.dataSource === 'SPENDING'
                   ? 'From your sorted bank spending, the same figures Personal Inflation uses. Click a month to see its credits or type its total.'
                   : 'From your bank alerts. Click a month to see its credits or type its total.'}
@@ -86,7 +87,7 @@ export function SafeToInvestPage() {
           )}
         </section>
 
-        <div className="space-y-6">
+        <div className="order-1 space-y-6 lg:order-none">
           <Working data={data} saving={planMut.isPending} onBuffer={(v) => planMut.mutate({ bufferOverride: v })} />
           <ThisMonth data={data} saving={planMut.isPending} onShare={(v) => planMut.mutate({ topUpShare: v })} />
         </div>
@@ -113,21 +114,26 @@ function Hero({ data, saving, onSave }: { data: SafeToInvestSummary; saving: boo
           : `Based on the income you declared, trimmed for safety: ${data.monthsUsed} ${data.monthsUsed === 1 ? 'month' : 'months'} of bank data is not enough yet (6 needed).`;
 
   return (
-    <section className="rounded-xl border bg-card p-5 sm:p-7 reveal" aria-label="Your safe-to-invest amount">
+    <section className="rounded-2xl border bg-card p-5 sm:p-7 reveal" aria-label="Your safe-to-invest amount">
       <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">You can safely invest</h2>
       {data.safeAmount ? (
         <>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
-            <span className="font-display numeric text-[clamp(52px,13vw,84px)] leading-none tracking-[-0.02em] text-positive">
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
+            <span className="font-display numeric text-[clamp(44px,12vw,84px)] leading-none tracking-[-0.02em] text-positive">
               {rupees(data.safeAmount)}
             </span>
-            <span className="text-lg text-muted-foreground">a month</span>
+            <span className="text-base text-muted-foreground">a month</span>
           </p>
-          <p className="mt-3 text-sm text-muted-foreground max-w-2xl">{basisText}</p>
+          {basisText && (
+            <p className="mt-3.5 flex max-w-2xl items-start gap-1.5 text-[13px] leading-snug text-muted-foreground">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span>{basisText}</span>
+            </p>
+          )}
           {advice.tone !== 'none' && (
             <p
               className={cn(
-                'mt-4 max-w-2xl rounded-lg border px-4 py-3 text-sm leading-relaxed',
+                'mt-4 max-w-2xl rounded-xl border px-4 py-3 text-[13.5px] leading-relaxed',
                 advice.tone === 'over' ? 'border-warning/40 bg-warning/10' : 'border-positive/30 bg-positive/10',
               )}
             >
@@ -199,9 +205,15 @@ function NoBankData({ data, onPickMonth }: { data: SafeToInvestSummary; onPickMo
 
   return (
     <div className="mt-5 space-y-5">
-      <ol className="space-y-3">
+      <ol className="space-y-2.5">
         {steps.map((st, i) => (
-          <li key={st.title} className="flex gap-3">
+          <li
+            key={st.title}
+            className={cn(
+              'flex gap-3 rounded-xl border p-3.5',
+              st.done ? 'border-positive/25 bg-positive/5' : 'border-border/70',
+            )}
+          >
             <span
               className={cn(
                 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
@@ -211,10 +223,13 @@ function NoBankData({ data, onPickMonth }: { data: SafeToInvestSummary; onPickMo
               {st.done ? <Check className="h-3.5 w-3.5" /> : i + 1}
             </span>
             <div className="min-w-0 text-sm">
-              <div className="font-medium">{st.title}</div>
-              <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{st.body}</div>
+              <div className="font-semibold leading-snug">{st.title}</div>
+              <div className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{st.body}</div>
               {st.link && !st.done && (
-                <Link to={st.link.to} className="mt-1 inline-block text-xs font-medium text-accent-ink underline">
+                <Link
+                  to={st.link.to}
+                  className="mt-2.5 inline-flex h-8 items-center rounded-full border px-3.5 text-[12.5px] font-medium hover:bg-muted"
+                >
                   {st.link.label}
                 </Link>
               )}
@@ -223,10 +238,10 @@ function NoBankData({ data, onPickMonth }: { data: SafeToInvestSummary; onPickMo
         ))}
       </ol>
       <div className="border-t pt-4">
-        <p className="text-xs text-muted-foreground">Or type what you earned, month by month:</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <p className="text-[13px] text-muted-foreground">Or type what you earned, month by month:</p>
+        <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-6">
           {months.map((m) => (
-            <Button key={m.month} type="button" variant="outline" size="sm" className="h-8 px-2.5 text-xs" onClick={() => onPickMonth(m.month)}>
+            <Button key={m.month} type="button" variant="outline" size="sm" className="h-9 px-2 text-xs" onClick={() => onPickMonth(m.month)}>
               {monthLabel(m.month, true)}
             </Button>
           ))}
@@ -260,7 +275,11 @@ function DataNotice({ data }: { data: SafeToInvestSummary }) {
 
 function StabilityMeter({ data }: { data: SafeToInvestSummary }) {
   if (data.stabilityScore === null || !data.stabilityLabel) {
-    return <p className="text-xs text-muted-foreground sm:max-w-[180px] sm:text-right">Stability score shows after 6 months of data.</p>;
+    return (
+      <p className="rounded-full bg-muted px-3 py-1 text-[12px] text-muted-foreground">
+        Stability score shows after 6 months of data.
+      </p>
+    );
   }
   const tone = data.stabilityLabel === 'STABLE' ? 'bg-positive' : data.stabilityLabel === 'VARIABLE' ? 'bg-warning' : 'bg-primary';
   return (
@@ -318,34 +337,34 @@ function Working({ data, saving, onBuffer }: { data: SafeToInvestSummary; saving
         : 'Estimated at 30% of your lean month until there is spending data';
 
   return (
-    <section className="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sti-working">
+    <section className="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="sti-working">
       <h2 id="sti-working" className="font-display text-2xl">The working</h2>
       <dl className="mt-4 text-sm">
-        <div className="flex items-baseline justify-between gap-3 py-2">
-          <dt>
-            Lean-month income
-            <span className="block text-[11px] text-muted-foreground">{leanNote}</span>
+        <div className="flex items-baseline justify-between gap-3 py-2.5">
+          <dt className="min-w-0">
+            <span className="font-medium">Lean-month income</span>
+            <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">{leanNote}</span>
           </dt>
-          <dd className="numeric font-medium">{rupees(data.leanInflow)}</dd>
+          <dd className="numeric shrink-0 text-[15px] font-semibold">{rupees(data.leanInflow)}</dd>
         </div>
 
-        <div className="border-t py-2">
+        <div className="border-t py-2.5">
           <div className="flex items-baseline justify-between gap-3">
-            <dt>
+            <dt className="min-w-0">
               <button
                 type="button"
-                className="inline-flex items-center gap-1 hover:text-foreground"
+                className="inline-flex items-center gap-1 font-medium hover:text-foreground"
                 aria-expanded={showFixed}
                 onClick={() => setShowFixed(!showFixed)}
               >
                 − Fixed costs
                 <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showFixed && 'rotate-180')} />
               </button>
-              <span className="block text-[11px] text-muted-foreground">
+              <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">
                 {data.fixed.items.length} {data.fixed.items.length === 1 ? 'item' : 'items'}: EMIs, premiums, maintenance and fixed expenses
               </span>
             </dt>
-            <dd className="numeric font-medium">{rupees(data.fixed.total)}</dd>
+            <dd className="numeric shrink-0 text-[15px] font-semibold">{rupees(data.fixed.total)}</dd>
           </div>
           {showFixed && (
             <ul className="mt-2 space-y-1 rounded-md bg-muted/40 px-3 py-2 text-xs">
@@ -363,14 +382,14 @@ function Working({ data, saving, onBuffer }: { data: SafeToInvestSummary; saving
           )}
         </div>
 
-        <div className="border-t py-2">
+        <div className="border-t py-2.5">
           <div className="flex items-baseline justify-between gap-3">
-            <dt>
-              − Everyday spending buffer
-              <span className="block text-[11px] text-muted-foreground">{bufferNote}</span>
+            <dt className="min-w-0">
+              <span className="font-medium">− Everyday spending buffer</span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">{bufferNote}</span>
             </dt>
-            <dd className="flex items-center gap-1">
-              <span className="numeric font-medium">{rupees(data.buffer.monthly)}</span>
+            <dd className="flex shrink-0 items-center gap-1">
+              <span className="numeric text-[15px] font-semibold">{rupees(data.buffer.monthly)}</span>
               {!editing && (
                 <Button
                   type="button"
@@ -386,16 +405,18 @@ function Working({ data, saving, onBuffer }: { data: SafeToInvestSummary; saving
             </dd>
           </div>
           {data.buffer.source === 'ESTIMATE' && !editing && (
-            <div className="mt-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed">
+            <div className="mt-2.5 rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-3 text-[12.5px] leading-relaxed">
               This is a guess: 30% of your lean month, because there is no spending data yet. Your real monthly spend on
-              groceries, shopping and eating out makes the amount far more accurate.{' '}
-              <button
-                type="button"
-                className="font-medium underline"
-                onClick={() => { setDraft(''); setEditing(true); }}
-              >
-                Type your monthly spend
-              </button>
+              groceries, shopping and eating out makes the amount far more accurate.
+              <div className="mt-2">
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center rounded-full border border-warning/50 bg-background/60 px-3.5 text-[12.5px] font-medium hover:bg-background"
+                  onClick={() => { setDraft(''); setEditing(true); }}
+                >
+                  Type your monthly spend
+                </button>
+              </div>
             </div>
           )}
           {editing && (
@@ -420,9 +441,9 @@ function Working({ data, saving, onBuffer }: { data: SafeToInvestSummary; saving
           )}
         </div>
 
-        <div className="flex items-baseline justify-between gap-3 border-t-2 border-foreground/25 pt-3 mt-1">
+        <div className="mt-2 flex items-baseline justify-between gap-3 rounded-xl bg-positive/10 px-4 py-3">
           <dt className="font-semibold">= Safe to invest</dt>
-          <dd className="numeric text-lg font-semibold text-positive">{rupees(data.safeAmount)}</dd>
+          <dd className="numeric text-xl font-semibold text-positive">{rupees(data.safeAmount)}</dd>
         </div>
       </dl>
     </section>
@@ -434,17 +455,28 @@ function ThisMonth({ data, saving, onShare }: { data: SafeToInvestSummary; savin
   const surplus = new Decimal(data.thisMonth.surplus);
   const name = monthLabel(data.thisMonth.month, true);
   return (
-    <section className="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sti-month">
+    <section className="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="sti-month">
       <h2 id="sti-month" className="font-display text-2xl">Good-month top-up</h2>
-      <p className="mt-3 text-sm leading-relaxed">
-        {name} so far: <span className="numeric font-medium">{rupees(data.thisMonth.inflowSoFar)}</span> in.
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+          <p className="text-[12px] text-muted-foreground">{name} so far</p>
+          <p className="numeric mt-1 text-[18px] font-semibold leading-none">{rupees(data.thisMonth.inflowSoFar)}</p>
+        </div>
+        <div className="rounded-xl bg-muted/40 px-3.5 py-3">
+          <p className="text-[12px] text-muted-foreground">Top-up on your SIP</p>
+          <p className={cn('numeric mt-1 text-[18px] font-semibold leading-none', surplus.greaterThan(0) && 'text-positive')}>
+            {rupees(surplus.greaterThan(0) ? data.thisMonth.topUp : '0')}
+          </p>
+        </div>
+      </div>
+      <p className="mt-3.5 text-[13.5px] leading-relaxed">
         {surplus.greaterThan(0) ? (
           <>
-            {' '}That&apos;s <span className="numeric">{lakh(surplus)}</span> above your lean month, so top up{' '}
+            That&apos;s <span className="numeric">{lakh(surplus)}</span> above your lean month, so top up{' '}
             <span className="numeric font-semibold text-positive">{rupees(data.thisMonth.topUp)}</span> on top of your SIP.
           </>
         ) : (
-          <> Not above your lean month yet, so just the regular SIP this month.</>
+          <>Not above your lean month yet, so just the regular SIP this month.</>
         )}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
