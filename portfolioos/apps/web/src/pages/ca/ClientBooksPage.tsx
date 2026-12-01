@@ -32,6 +32,7 @@ import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/cn';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatINR, toDecimal, formatDateIST } from '@everypaisa/shared';
 import {
   caApi,
@@ -367,6 +368,7 @@ export function ClientBooksPage() {
               title: 'No chart of accounts yet',
               description: 'A default chart is created the first time these books are opened.',
             }}
+            compact={{ title: 1, meta: [0, 2] }}
             columns={['Code', 'Account', 'Type']}
             rows={(accounts.data ?? []).map((a) => [
               <span className="numeric tabular-nums text-muted-foreground">{a.code}</span>,
@@ -988,6 +990,7 @@ function LedgerTable({
   numericFrom,
   rowActions,
   footer,
+  compact,
 }: {
   loading: boolean;
   columns: string[];
@@ -1008,7 +1011,13 @@ function LedgerTable({
    * this is supplied, so read-only tables keep their full width.
    */
   rowActions?: (index: number) => ReactNode;
+  /**
+   * On a phone, show each row as two lines instead of a stacked card:
+   * `title` is the column shown on top, `meta` the columns under it.
+   */
+  compact?: { title: number; meta: number[] };
 }) {
+  const isPhone = useMediaQuery('(max-width: 767px)');
   const isNumeric = (i: number) => numericFrom !== undefined && i >= numericFrom;
 
   if (loading) {
@@ -1032,6 +1041,26 @@ function LedgerTable({
         description={empty.description}
         action={empty.action}
       />
+    );
+  }
+
+  if (compact && isPhone) {
+    return (
+      <ul className="divide-y divide-border/60 rounded-xl border border-border/70 bg-card px-3">
+        {rows.map((r, ri) => (
+          <li key={ri} className="flex items-center gap-2 py-2.5">
+            <div className="min-w-0 flex-1">
+              <div className="break-words text-[14px] font-medium leading-snug text-foreground">{r[compact.title]}</div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
+                {compact.meta.map((m) => (
+                  <span key={m}>{r[m]}</span>
+                ))}
+              </div>
+            </div>
+            {rowActions && <div className="flex shrink-0 items-center gap-0.5">{rowActions(ri)}</div>}
+          </li>
+        ))}
+      </ul>
     );
   }
 
