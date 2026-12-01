@@ -51,6 +51,7 @@ export function CashflowWaterfall({ rows }: { rows: CashflowMonth[] }) {
               <ReferenceLine y={0} stroke="hsl(var(--border))" />
               <Tooltip
                 contentStyle={TOOLTIP_STYLE}
+                separator=""
                 formatter={(_v: number, _n: string, p: { payload?: { inflow?: number; outflow?: number; net?: number } }) => [
                   `You invested ${formatINR((p.payload?.outflow ?? 0).toFixed(4))}  ·  came back to you ${formatINR((p.payload?.inflow ?? 0).toFixed(4))}`,
                   '',

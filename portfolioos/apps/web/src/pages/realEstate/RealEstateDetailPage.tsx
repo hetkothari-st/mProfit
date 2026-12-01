@@ -125,6 +125,7 @@ export function RealEstateDetailPage() {
   return (
     <div>
       <PageHeader
+        infoKey="detail.property"
         title={
           <span className="inline-flex items-center gap-3">
             <Button asChild variant="ghost" size="sm" className="-ml-2 h-9 w-9 p-0">

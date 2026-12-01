@@ -302,6 +302,7 @@ export function GroupPage() {
     <div className="space-y-5 pb-24">
       <Link to="/split" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Split Expenses</Link>
       <PageHeader
+        infoKey="detail.splitgroup"
         eyebrow="Split Expenses"
         title={g.name}
         description={g.type === 'DIRECT' ? 'Your 1:1 expenses' : `${g.members.filter((m) => !m.leftAt).length} people · ${g.baseCurrency}`}

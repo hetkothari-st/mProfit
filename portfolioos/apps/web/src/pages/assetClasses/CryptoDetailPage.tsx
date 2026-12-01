@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -141,7 +142,10 @@ export function CryptoDetailPage() {
                   </a>
                 )}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold">{displayName}</h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold">{displayName}</h1>
+                <FeatureInfo id="detail.crypto" />
+              </div>
             </div>
 
             {/* Current value card */}

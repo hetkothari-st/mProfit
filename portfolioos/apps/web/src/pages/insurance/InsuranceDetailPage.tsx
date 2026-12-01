@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -57,7 +58,10 @@ function PolicyHero({ policy }: { policy: InsurancePolicyDTO }) {
             <InsurerLogo insurer={policy.insurer} type={policy.type} size={38} maxWidth={170} className="shadow-md ring-1 ring-white/25" />
             <span className="text-sm text-white/80">{policy.insurer}</span>
           </div>
-          <h1 className="mt-4 font-display text-[34px] leading-tight">{policyTitle(policy)}</h1>
+          <div className="mt-4 flex items-start gap-2">
+            <h1 className="min-w-0 font-display text-[34px] leading-tight">{policyTitle(policy)}</h1>
+            <FeatureInfo id="detail.insurance" className="mt-3 text-white/70 hover:text-white" />
+          </div>
           <p className="mt-1 text-sm text-white/75">
             {policyTypeLabel(policy.type)} · {policy.policyHolder}
           </p>

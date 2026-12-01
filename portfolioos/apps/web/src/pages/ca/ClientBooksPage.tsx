@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScrollTabs } from '@/components/ui/scroll-tabs';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -756,9 +757,12 @@ function ClientBand({ client, readOnly }: { client: CaClient; readOnly: boolean 
           <Initials name={client.displayName} tone="active" size="lg" />
           <div className="min-w-0">
             <p className="text-[12px] text-muted-foreground">Client books</p>
-            <h1 className="truncate font-display text-[26px] leading-tight text-foreground">
-              {client.displayName}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate font-display text-[26px] leading-tight text-foreground">
+                {client.displayName}
+              </h1>
+              <FeatureInfo id="detail.clientbooks" />
+            </div>
             {email && <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{email}</p>}
           </div>
         </div>

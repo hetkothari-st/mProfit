@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -183,14 +184,17 @@ export function BankAccountDetailPage() {
   return (
     <div>
       {/* Back nav */}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => navigate('/bank-accounts')}
-        className="mb-4 -ml-2"
-      >
-        <ArrowLeft className="h-4 w-4" /> All accounts
-      </Button>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/bank-accounts')}
+          className="-ml-2"
+        >
+          <ArrowLeft className="h-4 w-4" /> All accounts
+        </Button>
+        <FeatureInfo id="detail.bank" />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-8 mb-8">
         {/* Hero: passbook visual + quick actions */}
