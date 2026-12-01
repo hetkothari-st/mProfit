@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/cn';
 import { apiErrorMessage } from '@/api/client';
 import { LEGACY_KEYS, legacyApi, type NomineeInput } from '@/api/legacy/legacy.api';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -114,7 +115,7 @@ function LegacyPageContent() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-      <PageHeader title="Succession" description="Make sure your loved ones are never left in the dark about your finances." />
+      <PageHeader eyebrow="Planning" title="Succession" description="Make sure your loved ones are never left in the dark about your finances." />
 
       {!ent.allowed && (
         <Card><CardContent className="p-4 text-sm">
@@ -124,19 +125,32 @@ function LegacyPageContent() {
         </CardContent></Card>
       )}
 
-      <Card><CardContent className="space-y-2 p-4">
-        <div className="flex items-center gap-2"><span className="font-medium">Status</span><Badge>{STATUS_TEXT[o.status]}</Badge>
-          {o.testMode && <Badge variant="destructive">Test mode · 1 minute</Badge>}</div>
-        {o.nextEvent && <p className="text-sm text-muted-foreground">{o.nextEvent}</p>}
+      <Card className="rounded-2xl"><CardContent className="space-y-3 p-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="font-display text-2xl">Status</span>
+          <span
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium',
+              COUNTING.has(o.status) || o.status === 'RELEASED'
+                ? 'bg-positive/15 text-positive'
+                : o.status === 'PAUSED' ? 'bg-warning/15 text-warning' : 'bg-muted text-muted-foreground',
+            )}
+          >
+            <i className="inline-block h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
+            {STATUS_TEXT[o.status]}
+          </span>
+          {o.testMode && <Badge variant="destructive">Test mode · 1 minute</Badge>}
+        </div>
+        {o.nextEvent && <p className="rounded-xl bg-muted/40 px-3.5 py-2.5 text-[13.5px] leading-snug">{o.nextEvent}</p>}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {o.status === 'DRAFT' && (
             <Button disabled={!ent.allowed || o.nominees.length === 0} onClick={() => guarded(legacyApi.activate, 'Succession is on')}>Turn on</Button>
           )}
           {COUNTING.has(o.status) && (
-            <>
-              <DateInput className="w-44" value={pauseUntil} onChange={(e) => setPauseUntil(e.target.value)} aria-label="Pause until" />
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <DateInput className="min-w-0 flex-1 sm:w-44 sm:flex-none" value={pauseUntil} onChange={(e) => setPauseUntil(e.target.value)} aria-label="Pause until" />
               <Button variant="outline" disabled={!pauseUntil} onClick={() => guarded(() => legacyApi.pause(pauseUntil), 'Paused')}>Pause</Button>
-            </>
+            </div>
           )}
           {o.status === 'PAUSED' && <Button variant="outline" onClick={() => guarded(legacyApi.resume, 'Resumed')}>Resume</Button>}
           {o.status === 'RELEASED' && (
@@ -147,8 +161,8 @@ function LegacyPageContent() {
         {o.status === 'DRAFT' && o.nominees.length === 0 && <p className="text-xs text-muted-foreground">Add a nominee to turn it on.</p>}
       </CardContent></Card>
 
-      <Card><CardContent className="space-y-3 p-4">
-        <h2 className="font-medium">When to share</h2>
+      <Card className="rounded-2xl"><CardContent className="space-y-3.5 p-5">
+        <h2 className="font-display text-2xl">When to share</h2>
         <div className="space-y-1">
           <Label htmlFor="lg-trigger">Trigger</Label>
           <Select id="lg-trigger" value={trigger} disabled={!canEdit} onChange={(e) => setTrigger(e.target.value as LegacyTriggerValue)}>
@@ -158,7 +172,7 @@ function LegacyPageContent() {
           </Select>
         </div>
         {isAdmin && (
-          <label className="flex items-start gap-2 rounded-md border border-dashed p-2 text-sm">
+          <label className="flex items-start gap-2.5 rounded-xl border border-dashed p-3 text-sm">
             <input type="checkbox" className="mt-1" checked={testMode} disabled={!canEdit}
               onChange={(e) => { setTestMode(e.target.checked); if (e.target.checked) setTrigger('INACTIVITY'); }} />
             <span>
@@ -175,7 +189,7 @@ function LegacyPageContent() {
             <Label htmlFor="lg-days">Inactive for (days, at least {LEGACY_MIN_INACTIVITY_DAYS})</Label>
             <Input id="lg-days" type="number" min={LEGACY_MIN_INACTIVITY_DAYS} value={days} disabled={!canEdit}
               onChange={(e) => setDays(Number.parseInt(e.target.value, 10) || 0)} />
-            <p className="text-xs text-muted-foreground">Then 3 email reminders a week apart, and a 7-day notice to nominees, before anything is shared.</p>
+            <p className="rounded-lg bg-muted/40 px-3 py-2 text-[12.5px] leading-snug text-muted-foreground">Then 3 email reminders a week apart, and a 7-day notice to nominees, before anything is shared.</p>
           </div>
         )}
         {trigger !== 'INACTIVITY' && (
@@ -195,29 +209,51 @@ function LegacyPageContent() {
         {!EDITABLE.has(o.status) && <p className="text-xs text-muted-foreground">Settings are locked while reminders are going out or after release. Pause or revoke first.</p>}
       </CardContent></Card>
 
-      <Card><CardContent className="space-y-3 p-4">
+      <Card className="rounded-2xl"><CardContent className="space-y-3 p-5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-medium">Nominees</h2>
+          <h2 className="font-display text-2xl">Nominees</h2>
           <Button size="sm" disabled={!ent.allowed} onClick={() => setNomDlg({ open: true, initial: null })}>Add nominee</Button>
         </div>
         {o.nominees.length === 0 && <p className="text-sm text-muted-foreground">No nominees yet.</p>}
         {o.nominees.map((n) => (
-          <div key={n.id} className="flex flex-col gap-2 border-t pt-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 font-medium">
-                <span className="truncate">{n.name}</span>
-                <span className="font-normal text-muted-foreground">· {n.relationship}</span>
-                {n.isVerifier && <Badge variant="secondary">Verifier</Badge>}
-              </div>
-              <div className="break-words text-xs text-muted-foreground sm:truncate">
-                {n.email}
-                {n.acknowledgedAt ? ' · confirmed' : o.status !== 'DRAFT' ? ' · ⚠ email not confirmed yet' : ''}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {n.categories.map((c) => LEGACY_CATEGORY_LABELS[c]).join(', ')} · {n.showAmounts ? 'with amounts' : 'no amounts'}
+          <div key={n.id} className="flex flex-col gap-3 rounded-2xl border border-border/70 p-4">
+            <div className="flex min-w-0 gap-3">
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-[15px] font-semibold"
+                aria-hidden
+              >
+                {n.name.trim().charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="break-words text-[15px] font-semibold leading-snug">{n.name}</span>
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12px] text-muted-foreground">{n.relationship}</span>
+                  {n.isVerifier && <Badge variant="secondary">Verifier</Badge>}
+                </div>
+                <div className="mt-1 break-all text-[12.5px] text-muted-foreground">{n.email}</div>
+                {(n.acknowledgedAt || o.status !== 'DRAFT') && (
+                  <p
+                    className={cn(
+                      'mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-[12px]',
+                      n.acknowledgedAt ? 'bg-positive/15 text-positive' : 'bg-warning/15 text-warning',
+                    )}
+                  >
+                    {n.acknowledgedAt ? 'Confirmed' : '⚠ Email not confirmed yet'}
+                  </p>
+                )}
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {n.categories.map((c) => (
+                <span key={c} className="rounded-full bg-muted/70 px-2.5 py-1 text-[12px] text-foreground/80">
+                  {LEGACY_CATEGORY_LABELS[c]}
+                </span>
+              ))}
+              <span className="rounded-full border px-2.5 py-1 text-[12px] text-muted-foreground">
+                {n.showAmounts ? 'With amounts' : 'No amounts'}
+              </span>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2 border-t border-border/60 pt-3">
               <Button size="sm" variant="outline" disabled={!ent.allowed} onClick={() => setNomDlg({ open: true, initial: n })}>Edit</Button>
               {o.status === 'RELEASED' && (
                 <Button size="sm" variant="outline" onClick={() => guarded(() => legacyApi.revoke(n.id), 'Access withdrawn')}>Revoke</Button>
@@ -228,7 +264,7 @@ function LegacyPageContent() {
         ))}
       </CardContent></Card>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="px-1 text-[12.5px] leading-relaxed text-muted-foreground">
         Succession shares information only. It is not a will and does not transfer any asset. Nominees never get edit access.
       </p>
 
