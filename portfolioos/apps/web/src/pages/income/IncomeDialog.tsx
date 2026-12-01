@@ -189,7 +189,9 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
                 className="mt-1"
               />
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                {prompted
+                {type === 'RENTAL'
+                  ? 'From next month we ask on this day whether it arrived. If you track this rent in the Rental section, you are asked there instead.'
+                  : prompted
                   ? 'From next month we ask you on this day whether it arrived.'
                   : 'Day of month this is usually credited'}
               </p>

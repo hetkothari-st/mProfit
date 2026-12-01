@@ -97,11 +97,24 @@ const receiptInclude = {
   income: { select: { sourceName: true, type: true, bankAccountId: true, payDay: true } },
 } as const;
 
+/**
+ * Types that get the prompt for this user. Rent is left out for anyone with an
+ * active tenancy in the Rental module: that module already records each rent
+ * payment as a cash flow, so a second prompt here would count it twice.
+ */
+async function promptedTypesFor(userId: string): Promise<IncomeType[]> {
+  const tenancy = await prisma.tenancy.findFirst({
+    where: { isActive: true, property: { userId, isActive: true } },
+    select: { id: true },
+  });
+  return tenancy ? ['SALARY'] : [...PROMPTED_INCOME_TYPES];
+}
+
 /** Create any prompts that have come due and return nothing; safe to call often. */
 export async function ensureDueReceipts(userId: string, now: Date = new Date()): Promise<number> {
   const today = istCalendarDate(now);
   const incomes = await prisma.income.findMany({
-    where: { userId, isActive: true, type: { in: [...PROMPTED_INCOME_TYPES] } },
+    where: { userId, isActive: true, type: { in: await promptedTypesFor(userId) } },
     select: { id: true, payDay: true, monthlyAmount: true, promptsFrom: true },
   });
   let created = 0;
@@ -126,8 +139,9 @@ export async function ensureDueReceipts(userId: string, now: Date = new Date()):
 /** What the popup shows: every unanswered prompt, oldest first. */
 export async function listPendingReceipts(userId: string) {
   await ensureDueReceipts(userId);
+  const types = await promptedTypesFor(userId);
   const rows = await prisma.incomeReceipt.findMany({
-    where: { userId, status: 'PENDING', income: { isActive: true } },
+    where: { userId, status: 'PENDING', income: { isActive: true, type: { in: types } } },
     include: receiptInclude,
     orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
   });
@@ -271,8 +285,9 @@ export async function undoReceipt(userId: string, id: string) {
  */
 export async function notifyPendingReceipts(userId: string): Promise<number> {
   await ensureDueReceipts(userId);
+  const types = await promptedTypesFor(userId);
   const rows = await prisma.incomeReceipt.findMany({
-    where: { userId, status: 'PENDING', notifiedAt: null, income: { isActive: true } },
+    where: { userId, status: 'PENDING', notifiedAt: null, income: { isActive: true, type: { in: types } } },
     include: receiptInclude,
   });
   let n = 0;

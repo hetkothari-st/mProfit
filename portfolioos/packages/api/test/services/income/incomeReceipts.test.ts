@@ -149,4 +149,24 @@ describe('income receipts (database)', () => {
       await expect(confirmReceipt(scope.userId, row.id, { amount: '0' })).rejects.toThrow(/more than zero/);
     });
   });
+
+  it('leaves rent out when the Rental module already tracks a tenancy', async () => {
+    await scope.runAs(async () => {
+      const rent = await createIncome(scope.userId, { type: 'RENTAL', sourceName: 'Flat rent', monthlyAmount: '20000', payDay: 1 });
+      await prisma.income.update({ where: { id: rent.id }, data: { promptsFrom: new Date('2000-01-01T00:00:00Z') } });
+      expect((await listPendingReceipts(scope.userId)).some((p) => p.sourceName === 'Flat rent')).toBe(true);
+
+      const prop = await prisma.rentalProperty.create({
+        data: { userId: scope.userId, name: 'Flat', propertyType: 'RESIDENTIAL' },
+      });
+      await prisma.tenancy.create({
+        data: { propertyId: prop.id, tenantName: 'T', startDate: new Date('2026-01-01T00:00:00Z'), monthlyRent: '20000' },
+      });
+      expect((await listPendingReceipts(scope.userId)).some((p) => p.sourceName === 'Flat rent')).toBe(false);
+
+      await prisma.tenancy.deleteMany({ where: { propertyId: prop.id } });
+      await prisma.rentalProperty.delete({ where: { id: prop.id } });
+      await prisma.income.delete({ where: { id: rent.id } });
+    });
+  });
 });
