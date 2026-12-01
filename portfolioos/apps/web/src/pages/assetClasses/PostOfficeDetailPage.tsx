@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { Decimal, formatINR, type HoldingRow, type TransactionDTO, formatDateOnly } from '@everypaisa/shared';
 import { Button } from '@/components/ui/button';
+import { AutoFitText } from '@/components/ui/AutoFitText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiErrorMessage } from '@/api/client';
 import { transactionsApi } from '@/api/transactions.api';
@@ -80,11 +81,13 @@ function Stat({
       <CardContent className="px-4 py-3">
         <div className="flex items-center gap-1.5">
           {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-          <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
+          <p className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground font-medium">
             {label}
           </p>
         </div>
-        <p className={`text-xl font-semibold tabular-nums mt-1 ${valCls}`}>{value}</p>
+        <AutoFitText className="mt-1">
+          <p className={`text-xl font-semibold tabular-nums ${valCls}`}>{value}</p>
+        </AutoFitText>
         {sub && <p className="text-[11px] text-muted-foreground mt-0.5">{sub}</p>}
       </CardContent>
     </Card>
@@ -866,13 +869,13 @@ export function PostOfficeDetailPage() {
               <CardHeader className="pb-2"><CardTitle className="text-lg">Returns</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium flex items-center gap-1"><Percent className="h-3 w-3" /> XIRR (money-weighted)</p>
+                  <p className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground font-medium flex items-center gap-1"><Percent className="h-3 w-3" /> XIRR (money-weighted)</p>
                   <p className={`text-2xl font-semibold tabular-nums mt-0.5 ${holding.xirr != null ? (holding.xirr >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') : ''}`}>
                     {holding.xirr != null ? `${holding.xirr >= 0 ? '+' : ''}${(holding.xirr * 100).toFixed(2)}%` : '—'}
                   </p>
                 </div>
                 <div className="border-t pt-3">
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium flex items-center gap-1"><TrendingUp className="h-3 w-3" /> CAGR (projected)</p>
+                  <p className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground font-medium flex items-center gap-1"><TrendingUp className="h-3 w-3" /> CAGR (projected)</p>
                   <p className="text-2xl font-semibold tabular-nums mt-0.5">{cagr != null ? `${cagr.toFixed(2)}%` : (rate != null ? `${rate.toString()}%` : '—')}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{cagr != null ? 'to maturity' : 'nominal rate'}</p>
                 </div>

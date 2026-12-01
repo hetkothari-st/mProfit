@@ -106,7 +106,7 @@ function Stat({
       <CardContent className="px-4 py-3">
         <div className="flex items-center gap-1.5">
           {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-          <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
+          <p className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground font-medium">
             {label}
           </p>
         </div>
