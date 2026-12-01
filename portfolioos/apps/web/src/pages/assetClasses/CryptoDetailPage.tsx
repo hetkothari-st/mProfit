@@ -25,7 +25,7 @@ function Stat({ label, value, sub, highlight }: { label: string; value: string; 
   return (
     <div className="rounded-xl border bg-card px-4 py-3">
       <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">{label}</p>
-      <p className={`text-lg sm:text-xl font-bold tabular-nums mt-0.5 break-words
+      <p className={`text-base sm:text-xl font-bold tabular-nums mt-0.5 whitespace-nowrap
         ${highlight === 'positive' ? 'text-emerald-600 dark:text-emerald-400' : highlight === 'negative' ? 'text-rose-600 dark:text-rose-400' : ''}`}>
         {value}
       </p>
