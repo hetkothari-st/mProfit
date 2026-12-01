@@ -928,7 +928,7 @@ export function AccountingPage() {
       <LockedFeature requiredTier="PRO_ADVISOR" featureName="Accounting Module">
         <Tabs defaultValue="chart">
           <HScroll className="overflow-x-auto">
-            <TabsList className="flex-nowrap w-max min-w-full">
+            <TabsList className="h-auto flex-wrap">
               <TabsTrigger value="chart" className="shrink-0 whitespace-nowrap"><Landmark className="h-3.5 w-3.5 mr-1.5" />Chart of Accounts</TabsTrigger>
               <TabsTrigger value="vouchers" className="shrink-0 whitespace-nowrap"><FileText className="h-3.5 w-3.5 mr-1.5" />Vouchers</TabsTrigger>
               <TabsTrigger value="ledger" className="shrink-0 whitespace-nowrap"><BookOpenCheck className="h-3.5 w-3.5 mr-1.5" />Ledger</TabsTrigger>
