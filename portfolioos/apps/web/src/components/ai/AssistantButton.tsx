@@ -226,7 +226,7 @@ function TeaserBubble({
             <div className="flex items-center gap-1.5 mb-0.5">
               <AssistantIcon className="h-3 w-3 text-accent" strokeWidth={2} />
 
-              <span className="text-[10px] uppercase tracking-kerned text-accent-ink">
+              <span className="text-[11px] uppercase tracking-kerned text-accent-ink">
                 New
               </span>
             </div>
@@ -237,7 +237,7 @@ function TeaserBubble({
           </button>
         ) : (
           <button type="button" onClick={onOpen} className="text-left block group">
-            <div className="text-[10px] uppercase tracking-kerned text-muted-foreground mb-0.5">
+            <div className="text-[11px] uppercase tracking-kerned text-muted-foreground mb-0.5">
               Try asking
             </div>
             <div className="font-medium group-hover:text-accent-ink transition-colors">

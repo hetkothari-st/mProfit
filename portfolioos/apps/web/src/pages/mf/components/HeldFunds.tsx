@@ -66,7 +66,7 @@ export function HeldFunds({ funds }: { funds: MfHeldFundDto[] }) {
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[1040px] text-[13px]">
             <thead>
-              <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">Scheme</th>
                 <th className="px-4 py-2.5 font-medium">Score</th>
                 <th className="px-4 py-2.5 text-right font-medium">Units</th>
@@ -291,7 +291,7 @@ function ChipShell({
     <span
       data-rating-status={status}
       title={title}
-      className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-px text-[10.5px] text-muted-foreground"
+      className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-px text-[11.5px] text-muted-foreground"
     >
       {children}
     </span>

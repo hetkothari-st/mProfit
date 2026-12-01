@@ -206,7 +206,7 @@ export function FamilyPage() {
                   >
                     <Users className="inline h-3.5 w-3.5 mr-1.5" strokeWidth={1.7} />
                     {f.name}
-                    <span className="ml-1.5 text-[10px] uppercase tracking-kerned text-muted-foreground">
+                    <span className="ml-1.5 text-[11px] uppercase tracking-kerned text-muted-foreground">
                       {f.role.toLowerCase()}
                     </span>
                   </button>
@@ -316,7 +316,7 @@ function FamilyWorkspace({
         <CardContent className="py-4">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <p className="text-[10px] uppercase tracking-kerned text-accent-ink mb-1">
+              <p className="text-[11px] uppercase tracking-kerned text-accent-ink mb-1">
                 {activeMembers.length} active member{activeMembers.length === 1 ? '' : 's'}
                 {' · '}your role: {family.role.toLowerCase()}
               </p>

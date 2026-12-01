@@ -7,7 +7,7 @@ import type { CalcMode, CalcOutcome } from './emiState';
 
 const TOOLTIP_PROPS = {
   contentStyle: { background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: 12, padding: '10px 12px' },
-  labelStyle: { color: 'hsl(var(--muted-foreground))', marginBottom: 4, fontSize: 10, textTransform: 'uppercase' as const, letterSpacing: '0.1em' },
+  labelStyle: { color: 'hsl(var(--muted-foreground))', marginBottom: 4, fontSize: 11, textTransform: 'uppercase' as const, letterSpacing: '0.1em' },
   itemStyle: { color: 'hsl(var(--foreground))' },
 };
 
@@ -94,8 +94,8 @@ export function EmiResults({ outcome, mode, baseline }: { outcome: Ok; mode: Cal
           <div className="h-48 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={balance} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
-                <XAxis dataKey="date" tick={{ fontSize: 10 }} minTickGap={40} />
-                <YAxis tick={{ fontSize: 10 }} width={56} tickFormatter={compactInr} />
+                <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={40} />
+                <YAxis tick={{ fontSize: 11 }} width={56} tickFormatter={compactInr} />
                 <Tooltip {...TOOLTIP_PROPS} formatter={(v: number) => formatINR(String(v))} />
                 <Area dataKey="balance" name="Balance" type="monotone" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.15)" />
               </AreaChart>

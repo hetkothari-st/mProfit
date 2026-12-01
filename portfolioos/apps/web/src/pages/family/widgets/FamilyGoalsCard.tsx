@@ -86,7 +86,7 @@ export function FamilyGoalsCard({ data, isLoading, isError }: FamilyGoalsCardPro
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Shared goals
             </p>
             <CardTitle className="mt-1">What the household is saving for</CardTitle>

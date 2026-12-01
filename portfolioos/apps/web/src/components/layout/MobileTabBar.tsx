@@ -23,7 +23,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
               end={t.end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 h-14 text-[10px] font-medium transition-colors',
+                  'flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] font-medium transition-colors',
                   isActive ? 'text-accent' : 'text-muted-foreground',
                 )
               }
@@ -38,7 +38,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
             type="button"
             onClick={onOpenMenu}
             aria-label="More navigation"
-            className="w-full flex flex-col items-center justify-center gap-0.5 h-14 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="w-full flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <Menu className="h-5 w-5" strokeWidth={1.7} />
             <span>More</span>

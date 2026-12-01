@@ -99,14 +99,14 @@ export function AllocationDriftCard({ data, isLoading, isError }: AllocationDrif
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Allocation
             </p>
             <CardTitle className="mt-1">Where you sit vs. your target</CardTitle>
           </div>
           {data && (
             <div className="text-right">
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                 Total value
               </p>
               <Money className="text-[15px] font-medium">{formatINR(data.totalValueInr)}</Money>
@@ -176,7 +176,7 @@ export function AllocationDriftCard({ data, isLoading, isError }: AllocationDrif
                 <XAxis
                   type="number"
                   unit="%"
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -202,7 +202,7 @@ export function AllocationDriftCard({ data, isLoading, isError }: AllocationDrif
                   labelStyle={{
                     color: 'hsl(var(--muted-foreground))',
                     marginBottom: 4,
-                    fontSize: 10,
+                    fontSize: 11,
                     textTransform: 'uppercase',
                     letterSpacing: '0.1em',
                   }}
@@ -245,20 +245,20 @@ export function AllocationDriftCard({ data, isLoading, isError }: AllocationDrif
               <table className="w-full border-collapse text-[12px] sm:min-w-[460px] sm:text-[13px]">
                 <thead>
                   <tr className="border-b border-border/70">
-                    <th className="px-1 py-2 text-left text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="px-1 py-2 text-left text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       Bucket
                     </th>
-                    <th className="px-1 py-2 text-right text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="px-1 py-2 text-right text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       Current
                     </th>
-                    <th className="px-1 py-2 text-right text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="px-1 py-2 text-right text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       Target
                     </th>
-                    <th className="px-1 py-2 text-right text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="px-1 py-2 text-right text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       Drift
                     </th>
                     {/* Narrow phones fold the rupees under the drift figure. */}
-                    <th className="hidden px-1 py-2 text-right text-[10px] font-medium uppercase tracking-kerned text-muted-foreground min-[400px]:table-cell">
+                    <th className="hidden px-1 py-2 text-right text-[11px] font-medium uppercase tracking-kerned text-muted-foreground min-[400px]:table-cell">
                       In rupees
                     </th>
                   </tr>

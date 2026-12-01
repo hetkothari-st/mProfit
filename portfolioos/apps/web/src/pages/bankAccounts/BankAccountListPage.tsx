@@ -159,7 +159,7 @@ function AccountTile({
             <span className="text-muted-foreground">
               {formatDateIST(account.balanceAsOf)}
               {account.balanceSource === 'auto_event' && (
-                <span className="ml-1.5 text-[10px] text-positive">· live</span>
+                <span className="ml-1.5 text-[11px] text-positive">· live</span>
               )}
             </span>
           </div>

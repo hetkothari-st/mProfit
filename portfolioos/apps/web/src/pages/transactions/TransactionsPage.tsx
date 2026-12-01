@@ -276,7 +276,7 @@ export function TransactionsPage() {
                     </div>
                     <div className="mt-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span className={`shrink-0 rounded px-1.5 py-px text-[10.5px] font-medium ${txTypeTone(r.transactionType)}`}>
+                        <span className={`shrink-0 rounded px-1.5 py-px text-[11.5px] font-medium ${txTypeTone(r.transactionType)}`}>
                           {transactionTypeLabel(r.transactionType)}
                         </span>
                         <span className="shrink-0 tabular-nums">{formatDateOnly(r.tradeDate)}</span>

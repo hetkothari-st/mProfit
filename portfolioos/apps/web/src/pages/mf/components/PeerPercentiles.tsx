@@ -57,7 +57,7 @@ export function PeerPercentiles({ peer }: { peer: MfPeerPercentiles | undefined 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[420px] text-[13px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <th className="pb-2 pr-4 font-medium">Metric</th>
                     <th className="pb-2 pr-4 font-medium">Percentile</th>
                     <th className="pb-2 font-medium">Category median</th>

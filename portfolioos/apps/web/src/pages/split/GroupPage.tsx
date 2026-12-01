@@ -112,7 +112,7 @@ function ExpensesTab({ group, expenses, settlements, settlementsStatus, onRetryS
             ) : (
               <div key={it.s.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0 flex items-center gap-2">
-                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">Payment</span>
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium uppercase text-muted-foreground">Payment</span>
                   <p className="text-sm truncate">{`${memberName(group.members, it.s.fromMemberId)} paid ${memberName(group.members, it.s.toMemberId).replace(/^You$/, 'you')} ${formatSplitMoney(it.s.baseAmount, group.baseCurrency)}`}</p>
                 </div>
                 <Button variant="ghost" size="sm" aria-label="Delete payment" onClick={() => onDeletePayment(it.s)}><Trash2 className="h-4 w-4" /></Button>
@@ -182,7 +182,7 @@ function SettingsTab({ group, nets }: { group: SplitGroupDto; nets: Array<{ net:
           <div key={m.id} className="flex items-center justify-between px-4 py-3">
             <span className="text-sm">
               {m.isMe ? `${m.displayName} (you)` : m.displayName}
-              {m.userId && !m.isMe && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">On EveryPaisa</span>}
+              {m.userId && !m.isMe && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">On EveryPaisa</span>}
             </span>
             <span className="flex items-center gap-1">
               {canInvite(m) && <Button variant="outline" size="sm" aria-label={`Invite ${m.displayName}`} disabled={inviteContact.isPending} onClick={() => inviteContact.mutate(m.contactId!)}>Invite</Button>}

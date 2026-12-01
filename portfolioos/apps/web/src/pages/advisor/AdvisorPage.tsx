@@ -217,14 +217,14 @@ function RiskProfileSummary({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Risk profile
             </p>
             <CardTitle className="mt-1 flex flex-wrap items-center gap-2.5">
               {categoryLabel}
               <Badge
                 variant="outline"
-                className={cn('text-[10px] uppercase tracking-kerned', CATEGORY_TONE[category])}
+                className={cn('text-[11px] uppercase tracking-kerned', CATEGORY_TONE[category])}
               >
                 Score {profile.score}
               </Badge>
@@ -254,7 +254,7 @@ function RiskProfileSummary({
 
         {overrides.length > 0 && (
           <div className="rounded-lg border border-accent/25 bg-accent/[0.06] p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               <ShieldAlert className="h-3 w-3" /> Adjustments we made
             </p>
             <ul className="mt-2 space-y-2">
@@ -282,7 +282,7 @@ function RiskProfileSummary({
 function Stat({ label, value, numeric }: { label: string; value: string; numeric?: boolean }) {
   return (
     <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-      <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+      <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
         {label}
       </p>
       <p className={cn('mt-1 text-[15px] font-medium text-foreground', numeric && 'numeric-display')}>

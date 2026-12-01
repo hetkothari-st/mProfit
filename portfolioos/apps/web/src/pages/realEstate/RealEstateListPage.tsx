@@ -611,11 +611,11 @@ function PropertyBanner({ property, isSold, cover }: PropertyBannerProps) {
 
       {/* Top: type label + serial */}
       <div className="pointer-events-none absolute top-2.5 left-5 right-5 flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] font-semibold text-foreground">
+        <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.22em] font-semibold text-foreground">
           <TypeIcon className="h-3 w-3" strokeWidth={2} />
           {typeLabel}
         </span>
-        <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
           № {serial}
         </span>
       </div>
@@ -623,7 +623,7 @@ function PropertyBanner({ property, isSold, cover }: PropertyBannerProps) {
       {/* Bottom: city stamp */}
       {locationLabel && (
         <div className="pointer-events-none absolute bottom-2.5 left-5 right-5 flex items-center">
-          <span className="flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-foreground">
+          <span className="flex items-center gap-1 text-[11px] uppercase tracking-[0.18em] font-semibold text-foreground">
             <MapPin className="h-3 w-3 text-accent" />
             <span className="truncate max-w-[14rem]">{locationLabel}</span>
           </span>
@@ -631,7 +631,7 @@ function PropertyBanner({ property, isSold, cover }: PropertyBannerProps) {
       )}
 
       {cover && cover.count > 1 && (
-        <span className="pointer-events-none absolute bottom-2.5 right-5 flex items-center gap-1 rounded-full bg-card/85 px-2 py-0.5 text-[10px] font-semibold text-foreground backdrop-blur">
+        <span className="pointer-events-none absolute bottom-2.5 right-5 flex items-center gap-1 rounded-full bg-card/85 px-2 py-0.5 text-[11px] font-semibold text-foreground backdrop-blur">
           <Camera className="h-3 w-3" /> {cover.count}
         </span>
       )}
@@ -733,7 +733,7 @@ function PropertyCard({
           {/* Monumental value */}
           {property.currentValue ? (
             <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
                 Current value
               </p>
               <p className="numeric-display-lg money-digits text-2xl sm:text-3xl mt-1 break-words">

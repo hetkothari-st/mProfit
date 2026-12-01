@@ -51,7 +51,7 @@ export function CashflowForecastSection() {
     <Card className="mb-6">
       <CardHeader className="flex-row items-center justify-between pb-2">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-accent-ink/80 mb-1">
+          <p className="text-[11px] uppercase tracking-wider text-accent-ink/80 mb-1">
             Forecast · next {data.summary.horizonMonths} months
           </p>
           <CardTitle className="text-base">Scheduled cashflow</CardTitle>
@@ -87,10 +87,10 @@ export function CashflowForecastSection() {
         <div className="h-48 mb-4">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} stackOffset="sign" margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-              <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis
                 tickFormatter={(v: number) => compactInr(v)}
-                tick={{ fontSize: 10 }}
+                tick={{ fontSize: 11 }}
                 width={56}
               />
               <Tooltip
@@ -114,7 +114,7 @@ export function CashflowForecastSection() {
 
         {next.length > 0 && (
           <>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
               Upcoming events
             </div>
             <div className="divide-y border rounded-md">
@@ -171,7 +171,7 @@ function Tile({
     tone === 'positive' ? 'text-positive' : tone === 'negative' ? 'text-negative' : 'text-foreground';
   return (
     <div className="border rounded-md px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1">
+      <div className="text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1">
         {icon}
         {label}
       </div>

@@ -117,7 +117,7 @@ function PairTable({
         <CardContent className="p-0">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">Pair</th>
                 <th className="px-4 py-2.5 text-right font-medium">Overlap</th>
                 <th className="px-4 py-2.5 font-medium">Snapshots</th>
@@ -155,7 +155,7 @@ function PairRow({ pair }: { pair: MfOverlapPair }) {
               <span className="text-muted-foreground"> &amp; </span>
               <span className="font-medium text-foreground">{pair.schemeNameB}</span>
               {pair.sameSubCategory && (
-                <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
+                <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[11px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
                   Same sub-category
                 </span>
               )}
@@ -185,7 +185,7 @@ function PairRow({ pair }: { pair: MfOverlapPair }) {
             ) : (
               <table className="w-full text-[12px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <th className="py-1 font-medium">Shared holding</th>
                     <th className="py-1 text-right font-medium">Weight in {pair.schemeNameA}</th>
                     <th className="py-1 text-right font-medium">Weight in {pair.schemeNameB}</th>

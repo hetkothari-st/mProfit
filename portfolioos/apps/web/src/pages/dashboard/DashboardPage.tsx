@@ -535,7 +535,7 @@ export function DashboardPage() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-2">
                   <p
-                    className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85"
+                    className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85"
                     title="Gross: investments + real estate + vehicles, before loans & credit-card liabilities."
                   >
                     Total Net Worth · Consolidated
@@ -570,32 +570,32 @@ export function DashboardPage() {
                   <span className="w-px self-stretch bg-border/80" />
                   <span className="inline-flex items-baseline gap-1.5">
                     <span className="numeric text-[12px] font-medium text-foreground/90 tabular-nums">{totals.holdingCount}</span>
-                    <span className="uppercase tracking-kerned text-[10px]">
+                    <span className="uppercase tracking-kerned text-[11px]">
                       {totals.holdingCount === 1 ? 'Holding' : 'Holdings'}
                     </span>
                   </span>
                   <span className="w-px self-stretch bg-border/80" />
                   <span className="inline-flex items-baseline gap-1.5">
                     <span className="numeric text-[12px] font-medium text-foreground/90 tabular-nums">{portfolios.length}</span>
-                    <span className="uppercase tracking-kerned text-[10px]">
+                    <span className="uppercase tracking-kerned text-[11px]">
                       {portfolios.length === 1 ? 'Portfolio' : 'Portfolios'}
                     </span>
                   </span>
                   <span className="w-px self-stretch bg-border/80" />
                   <span className="inline-flex items-center gap-1.5">
                     <Layers className="h-3.5 w-3.5 text-accent-ink/70" strokeWidth={1.7} />
-                    <span className="uppercase tracking-kerned text-[10px]">
+                    <span className="uppercase tracking-kerned text-[11px]">
                       {selectedId === 'ALL' ? 'All accounts' : 'Filtered'}
                     </span>
                   </span>
                 </div>
               </div>
               <div className="hidden md:flex flex-col items-end gap-2 text-right max-w-[280px]">
-                <span className="text-[10px] uppercase tracking-kerned text-muted-foreground">Composition</span>
+                <span className="text-[11px] uppercase tracking-kerned text-muted-foreground">Composition</span>
                 <p className="font-display-italic text-[18px] leading-[1.25] text-foreground/85">
                   &ldquo;Diversification is the only free lunch.&rdquo;
                 </p>
-                <span className="text-[10px] uppercase tracking-kerned text-muted-foreground/80">— Harry Markowitz</span>
+                <span className="text-[11px] uppercase tracking-kerned text-muted-foreground/80">— Harry Markowitz</span>
               </div>
             </div>
 
@@ -620,7 +620,7 @@ export function DashboardPage() {
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="inline-block h-2 w-2 rounded-[1px] rotate-45 flex-shrink-0" style={{ background: item.color }} />
                       <span
-                        className={`text-[10px] uppercase tracking-kerned text-muted-foreground ${'hint' in item && item.hint ? 'cursor-help' : ''}`}
+                        className={`text-[11px] uppercase tracking-kerned text-muted-foreground ${'hint' in item && item.hint ? 'cursor-help' : ''}`}
                         title={'hint' in item ? item.hint : undefined}
                       >
                         {item.label}
@@ -730,7 +730,7 @@ export function DashboardPage() {
                   <div className="h-7 w-7 rounded-md grid place-items-center bg-accent/15 text-accent-ink">
                     <Scale className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </div>
-                  <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+                  <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                     Net after debts
                   </div>
                 </div>
@@ -750,7 +750,7 @@ export function DashboardPage() {
                   <div className="h-7 w-7 rounded-md grid place-items-center bg-negative/10 text-negative">
                     <Receipt className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </div>
-                  <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+                  <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                     Total outstanding
                   </div>
                 </div>
@@ -770,7 +770,7 @@ export function DashboardPage() {
                   <div className="h-7 w-7 rounded-md grid place-items-center bg-muted/70 text-foreground/80">
                     <HandCoins className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </div>
-                  <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+                  <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                     Monthly EMI
                   </div>
                 </div>
@@ -790,7 +790,7 @@ export function DashboardPage() {
                   <div className="h-7 w-7 rounded-md grid place-items-center bg-muted/70 text-foreground/80">
                     <CreditCard className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </div>
-                  <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+                  <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                     Card balance
                   </div>
                 </div>
@@ -810,7 +810,7 @@ export function DashboardPage() {
                   <div className="h-7 w-7 rounded-md grid place-items-center bg-negative/10 text-negative">
                     <Percent className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </div>
-                  <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+                  <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                     Interest paid YTD
                   </div>
                 </div>
@@ -927,7 +927,7 @@ export function DashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
             <div>
-              <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trajectory</p>
+              <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trajectory</p>
               <CardTitle className="text-[16px]">Portfolio value over time</CardTitle>
             </div>
             <div className="flex gap-0.5 rounded-md border border-border/70 bg-background/40 p-0.5">
@@ -970,7 +970,7 @@ export function DashboardPage() {
                   <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                     axisLine={false}
                     tickLine={false}
                     interval="preserveStartEnd"
@@ -979,7 +979,7 @@ export function DashboardPage() {
                     padding={{ left: 8, right: 8 }}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                     axisLine={false} tickLine={false} width={isPhone ? 52 : 72}
                     tickFormatter={(v: number) =>
                       hideSensitive ? '•••'
@@ -996,7 +996,7 @@ export function DashboardPage() {
                       const iso = (payload?.[0]?.payload as { date?: string } | undefined)?.date;
                       return iso ? formatDateOnly(iso) : String(label);
                     }}
-                    labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 4, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em' }}
+                    labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 4, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em' }}
                   />
                   {/* Portfolio market value over time. The gross-cumulative
                       `invested` series is intentionally not plotted: it dwarfs
@@ -1031,7 +1031,7 @@ export function DashboardPage() {
                     <Tooltip
                       contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: 12, padding: '10px 12px', boxShadow: '0 12px 28px -16px hsl(var(--shadow-color) / 0.35)' }}
                       itemStyle={{ color: 'hsl(var(--popover-foreground))' }}
-                      labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 4, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em' }}
+                      labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 4, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em' }}
                       formatter={(v: number, _n: string, p: { payload?: { percent?: number; label?: string } }) => [
                         hideSensitive ? '•••' : `${formatINR(v.toFixed(4))} (${(p.payload?.percent ?? 0).toFixed(1)}%)`,
                         p.payload?.label ?? _n,
@@ -1118,11 +1118,11 @@ export function DashboardPage() {
                                 ? `${pos ? '+' : ''}${h.unrealisedPnLPct.toFixed(2)}%`
                                 : (h.unrealisedPnL ? formatINR(h.unrealisedPnL, { showSign: true }) : '—')}
                               {method !== 'MARKET' && (
-                                <span className="text-[10px] uppercase tracking-wide text-muted-foreground/65">{method === 'ACCRUAL' ? 'accrued' : 'cost'}</span>
+                                <span className="text-[11px] uppercase tracking-wide text-muted-foreground/65">{method === 'ACCRUAL' ? 'accrued' : 'cost'}</span>
                               )}
                             </span>
                           ) : (
-                            <span className="shrink-0 text-[10px] text-muted-foreground/70">no price</span>
+                            <span className="shrink-0 text-[11px] text-muted-foreground/70">no price</span>
                           )}
                         </div>
                       </div>
@@ -1135,7 +1135,7 @@ export function DashboardPage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground/70 bg-muted/20">
+                  <tr className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground/70 bg-muted/20">
                     <th className="w-10 py-2 pl-6 font-normal text-left" aria-hidden></th>
                     <th className="py-2 pr-4 font-normal text-left">Asset</th>
                     <th className="py-2 pr-4 font-normal text-left hidden sm:table-cell">Class</th>
@@ -1180,7 +1180,7 @@ export function DashboardPage() {
                         <td data-label="Asset" className="py-2 pr-4 align-middle">
                           <div className="text-sm font-medium leading-tight text-foreground truncate max-w-[220px]">{h.assetName}</div>
                           {h.symbol && (
-                            <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mt-0.5">{h.symbol}</div>
+                            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mt-0.5">{h.symbol}</div>
                           )}
                         </td>
 
@@ -1214,7 +1214,7 @@ export function DashboardPage() {
                             <Money className="text-sm font-medium tabular-nums text-foreground">{h.currentValue ? formatINR(h.currentValue) : formatINR(h.totalCost)}</Money>
                           </AutoFitText>
                           {!h.currentValue && (
-                            <div className="text-[10px] text-muted-foreground/70 mt-0.5">cost basis</div>
+                            <div className="text-[11px] text-muted-foreground/70 mt-0.5">cost basis</div>
                           )}
                         </td>
 
@@ -1224,24 +1224,24 @@ export function DashboardPage() {
                             <>
                               <AutoFitText>
                                 <div className={`inline-flex items-center justify-end gap-1.5 ${pos ? 'text-positive' : neg ? 'text-negative' : 'text-muted-foreground'}`}>
-                                  {pos && <span aria-hidden className="text-[10px] leading-none translate-y-px">▲</span>}
-                                  {neg && <span aria-hidden className="text-[10px] leading-none translate-y-px">▼</span>}
+                                  {pos && <span aria-hidden className="text-[11px] leading-none translate-y-px">▲</span>}
+                                  {neg && <span aria-hidden className="text-[11px] leading-none translate-y-px">▼</span>}
                                   <Money className="text-sm font-medium tabular-nums">{h.unrealisedPnL ? formatINR(h.unrealisedPnL, { showSign: true }) : '—'}</Money>
                                 </div>
                               </AutoFitText>
                               {h.unrealisedPnLPct != null && (
-                                <div className={`text-[10px] tabular-nums mt-0.5 ${pos ? 'text-positive/75' : neg ? 'text-negative/75' : 'text-muted-foreground'}`}>
+                                <div className={`text-[11px] tabular-nums mt-0.5 ${pos ? 'text-positive/75' : neg ? 'text-negative/75' : 'text-muted-foreground'}`}>
                                   {pos ? '+' : ''}{h.unrealisedPnLPct.toFixed(2)}%
                                 </div>
                               )}
                               {valuationMethodFor(h.assetClass) !== 'MARKET' && (
-                                <div className="text-[10px] uppercase tracking-wide text-muted-foreground/70 mt-0.5">
+                                <div className="text-[11px] uppercase tracking-wide text-muted-foreground/70 mt-0.5">
                                   {valuationMethodFor(h.assetClass) === 'ACCRUAL' ? 'accrued' : 'at cost'}
                                 </div>
                               )}
                             </>
                           ) : (
-                            <span className="text-[10px] text-muted-foreground/70">no price</span>
+                            <span className="text-[11px] text-muted-foreground/70">no price</span>
                           )}
                         </td>
                       </tr>

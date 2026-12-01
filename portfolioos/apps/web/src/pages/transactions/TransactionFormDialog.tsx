@@ -570,7 +570,7 @@ export function TransactionFormDialog({ open, onOpenChange, initial, defaultPort
                     className="mt-1 tabular-nums"
                     {...register('fxRateAtTrade')}
                   />
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-[11px] text-muted-foreground">
                     Frozen for tax basis per Rule 115. INR equivalent = gross × rate.
                   </p>
                 </div>

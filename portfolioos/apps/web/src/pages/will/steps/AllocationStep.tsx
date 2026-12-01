@@ -13,7 +13,7 @@ import type { WillStepProps } from './types';
 
 const TOOLTIP_PROPS = {
   contentStyle: { background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: 12, padding: '10px 12px' },
-  labelStyle: { color: 'hsl(var(--muted-foreground))', fontSize: 10 },
+  labelStyle: { color: 'hsl(var(--muted-foreground))', fontSize: 11 },
   itemStyle: { color: 'hsl(var(--foreground))' },
 };
 

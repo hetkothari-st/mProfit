@@ -422,7 +422,7 @@ function StockRow({
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold tracking-wide text-foreground">{h.symbol ?? '—'}</span>
                 {h.assetClass === 'ETF' && (
-                  <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground ring-1 ring-border">
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
                     ETF
                   </span>
                 )}
@@ -494,13 +494,13 @@ function PortfolioBreakdown({
 }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
+      <div className="text-[11px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
         Per-portfolio breakdown
       </div>
       <div className="overflow-x-auto rounded border border-border bg-card">
         <table className="w-full text-xs rtable">
           <thead className="bg-muted/40 dark:bg-muted/20">
-            <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="text-left pl-3 pr-2 py-1.5 font-semibold">Portfolio</th>
               <th className="text-right px-2 py-1.5 font-semibold">Qty</th>
               <th className="text-right px-2 py-1.5 font-semibold">Avg cost</th>
@@ -539,20 +539,20 @@ function TxnTypePill({ type }: { type: string }) {
   const isSell = type === 'SELL';
   if (isBuy) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ring-1 bg-emerald-100 text-emerald-700 ring-emerald-200/60 dark:bg-emerald-900/40 dark:text-emerald-300 dark:ring-emerald-700/40">
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ring-1 bg-emerald-100 text-emerald-700 ring-emerald-200/60 dark:bg-emerald-900/40 dark:text-emerald-300 dark:ring-emerald-700/40">
         <ArrowUpRight className="h-2.5 w-2.5" /> {TXN_TYPE_LABELS[type] ?? type}
       </span>
     );
   }
   if (isSell) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ring-1 bg-rose-100 text-rose-700 ring-rose-200/60 dark:bg-rose-900/40 dark:text-rose-300 dark:ring-rose-700/40">
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ring-1 bg-rose-100 text-rose-700 ring-rose-200/60 dark:bg-rose-900/40 dark:text-rose-300 dark:ring-rose-700/40">
         <ArrowDownRight className="h-2.5 w-2.5" /> {TXN_TYPE_LABELS[type] ?? type}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded ring-1 bg-muted text-foreground/80 ring-border">
+    <span className="inline-flex items-center text-[11px] font-medium px-1.5 py-0.5 rounded ring-1 bg-muted text-foreground/80 ring-border">
       {TXN_TYPE_LABELS[type] ?? type}
     </span>
   );
@@ -574,7 +574,7 @@ function StockTransactions({
   if (txns.length === 0) {
     return (
       <div>
-        <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
+        <div className="text-[11px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
           Transactions
         </div>
         <div className="text-xs text-muted-foreground italic">
@@ -585,13 +585,13 @@ function StockTransactions({
   }
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
+      <div className="text-[11px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
         Transactions ({txns.length})
       </div>
       <div className="overflow-x-auto rounded border border-border bg-card">
         <table className="w-full text-xs rtable">
           <thead className="bg-muted/40 dark:bg-muted/20">
-            <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="text-left pl-3 pr-2 py-1.5 font-semibold">Date</th>
               <th className="text-left px-2 py-1.5 font-semibold">Type</th>
               <th className="text-right px-2 py-1.5 font-semibold">Qty</th>
@@ -627,14 +627,14 @@ function StockTransactions({
                   <td data-fullrow className="px-2 py-1.5" onClick={(e) => e.stopPropagation()}>
                     {isConfirmDelete ? (
                       <div className="flex items-center gap-1 justify-end">
-                        <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
                           Sure?
                         </span>
                         <Button
                           type="button"
                           variant="destructive"
                           size="sm"
-                          className="h-6 px-2 text-[10px]"
+                          className="h-6 px-2 text-[11px]"
                           disabled={isDeleting}
                           onClick={() => deleteMutation.mutate(txn.id)}
                         >
@@ -644,7 +644,7 @@ function StockTransactions({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-2 text-[10px]"
+                          className="h-6 px-2 text-[11px]"
                           onClick={() => setConfirmDeleteId(null)}
                         >
                           No

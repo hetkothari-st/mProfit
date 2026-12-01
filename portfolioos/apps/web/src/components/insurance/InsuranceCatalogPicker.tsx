@@ -119,7 +119,7 @@ export function InsuranceCatalogPicker({ selectedId, onSelect }: PickerProps) {
               }}
             >
               <span
-                className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 ${
+                className={`text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded shrink-0 ${
                   TYPE_PILL_COLORS[p.type] ?? 'bg-muted text-muted-foreground'
                 }`}
               >
@@ -160,7 +160,7 @@ export function CatalogBrief({ product, compact = false }: BriefProps) {
       <div className="px-4 py-3 border-b bg-card flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${pill}`}>
+            <span className={`text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${pill}`}>
               {TYPE_LABEL[product.type] ?? product.type}
             </span>
             <span className="text-xs text-muted-foreground">·</span>
@@ -201,19 +201,19 @@ export function CatalogBrief({ product, compact = false }: BriefProps) {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                 {product.sumAssuredRange && (
                   <div className="rounded-md bg-muted/40 px-2 py-1.5">
-                    <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Sum assured</p>
+                    <p className="text-muted-foreground text-[11px] uppercase tracking-wider">Sum assured</p>
                     <p className="font-medium tabular-nums truncate">{product.sumAssuredRange}</p>
                   </div>
                 )}
                 {product.ageBand && (
                   <div className="rounded-md bg-muted/40 px-2 py-1.5">
-                    <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Eligible age</p>
+                    <p className="text-muted-foreground text-[11px] uppercase tracking-wider">Eligible age</p>
                     <p className="font-medium truncate">{product.ageBand}</p>
                   </div>
                 )}
                 {product.policyTermYears && (
                   <div className="rounded-md bg-muted/40 px-2 py-1.5">
-                    <p className="text-muted-foreground text-[10px] uppercase tracking-wider">Term (yrs)</p>
+                    <p className="text-muted-foreground text-[11px] uppercase tracking-wider">Term (yrs)</p>
                     <p className="font-medium truncate">{product.policyTermYears}</p>
                   </div>
                 )}
@@ -252,7 +252,7 @@ export function CatalogBrief({ product, compact = false }: BriefProps) {
               </div>
             )}
 
-            <p className="text-[10px] text-muted-foreground italic pt-1 border-t">
+            <p className="text-[11px] text-muted-foreground italic pt-1 border-t">
               Summary based on insurer's published brochure. Refer to the policy document for binding terms.
             </p>
           </>

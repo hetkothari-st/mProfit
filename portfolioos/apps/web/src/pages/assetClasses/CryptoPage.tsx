@@ -41,7 +41,7 @@ const SYMBOL_GRADIENTS: Record<string, string> = {
 function CoinAvatar({ symbol, size = 'md' }: { symbol: string; size?: 'sm' | 'md' | 'lg' }) {
   const sym = (symbol || '??').toUpperCase().slice(0, 4);
   const gradient = SYMBOL_GRADIENTS[sym] ?? 'from-slate-400 to-slate-600';
-  const dim = size === 'sm' ? 'h-8 w-8 text-[10px]' : size === 'lg' ? 'h-14 w-14 text-sm' : 'h-11 w-11 text-xs';
+  const dim = size === 'sm' ? 'h-8 w-8 text-[11px]' : size === 'lg' ? 'h-14 w-14 text-sm' : 'h-11 w-11 text-xs';
   return (
     <div className={`${dim} rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center font-bold text-white shadow-sm shrink-0 tabular-nums`}>
       {sym}
@@ -69,7 +69,7 @@ function LiveTicker({ coins }: { coins: LiveCryptoCoin[] }) {
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-xs font-medium">{c.symbol.toUpperCase()}</span>
                   {c.change24h != null && (
-                    <span className={`text-[10px] tabular-nums ${up ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    <span className={`text-[11px] tabular-nums ${up ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {up ? '+' : ''}{c.change24h.toFixed(2)}%
                     </span>
                   )}
@@ -131,7 +131,7 @@ function CoinHoldingCard({
 
       {/* Current value */}
       <div>
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Current Value</p>
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">Current Value</p>
         <p className="text-xl sm:text-2xl font-bold tabular-nums leading-tight break-words">
           {currentInr ? formatINR(currentInr.toString()) : '—'}
         </p>
@@ -151,11 +151,11 @@ function CoinHoldingCard({
       {/* Footer row: qty + P&L + 24h */}
       <div className="grid grid-cols-3 gap-2 pt-2 border-t">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Qty</p>
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Qty</p>
           <p className="text-xs font-medium tabular-nums">{qty.toFixed(qty.lt(1) ? 6 : 4)}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">P&L</p>
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">P&L</p>
           {pnl ? (
             <p className={`text-xs font-semibold tabular-nums ${isGain ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {isGain ? '+' : ''}{pnlPct != null ? `${pnlPct.toFixed(1)}%` : formatINR(pnl.toString())}
@@ -163,7 +163,7 @@ function CoinHoldingCard({
           ) : <p className="text-xs text-muted-foreground">—</p>}
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">24h</p>
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">24h</p>
           {change24h != null ? (
             <p className={`text-xs font-semibold tabular-nums flex items-center gap-0.5 ${change24h >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {change24h >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -306,7 +306,7 @@ export function CryptoPage() {
             <CardContent className="px-4 py-3">
               <div className="flex items-center gap-1.5">
                 <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Current value</p>
-                <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                   {liveFetching
                     ? <Loader2 className="h-2.5 w-2.5 animate-spin" />
                     : <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
@@ -417,7 +417,7 @@ export function CryptoPage() {
                           <CoinAvatar symbol={sym} size="sm" />
                           <div className="min-w-0">
                             <p className="font-medium truncate sm:max-w-[160px]">{txn.assetName ?? '—'}</p>
-                            {txn.isin && <p className="text-[10px] text-muted-foreground font-mono">{txn.isin}</p>}
+                            {txn.isin && <p className="text-[11px] text-muted-foreground font-mono">{txn.isin}</p>}
                           </div>
                         </div>
                       </td>

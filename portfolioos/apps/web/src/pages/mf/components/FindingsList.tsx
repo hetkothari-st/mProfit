@@ -126,7 +126,7 @@ function EvidenceTable({ evidence }: { evidence: MfEvidence[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[32rem] border-collapse text-left text-[12px]">
         <thead>
-          <tr className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
             <th className="py-1.5 pr-3 font-medium">Metric</th>
             <th className="py-1.5 pr-3 font-medium">This fund</th>
             <th className="py-1.5 pr-3 font-medium">Category median</th>
@@ -206,7 +206,7 @@ export function FindingCard({ finding }: { finding: MfFinding }) {
         data-testid="mf-finding-counterfactual"
         className="mt-3 rounded-md border border-dashed border-border/70 bg-muted/30 px-3 py-2"
       >
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
           What would change this
         </p>
         <p className="mt-1 text-[12px] leading-relaxed text-foreground">
@@ -231,7 +231,7 @@ export function FindingCard({ finding }: { finding: MfFinding }) {
           reader to compare two findings' confidence, which is not what the
           number means (it scales with evidence quality, not with how wrong the
           fund is). */}
-      <p className="mt-2 text-[10px] text-muted-foreground/80">
+      <p className="mt-2 text-[11px] text-muted-foreground/80">
         {finding.ruleId} v{finding.ruleVersion} · confidence {finding.confidence}
       </p>
     </li>

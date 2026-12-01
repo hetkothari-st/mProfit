@@ -128,7 +128,7 @@ export function FamilyScopeSwitcher() {
               <Users className="h-3.5 w-3.5" strokeWidth={1.7} />
               <div className="flex-1 min-w-0">
                 <div className="truncate">{f.name}</div>
-                <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+                <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">
                   {f.role.toLowerCase()}
                 </div>
               </div>

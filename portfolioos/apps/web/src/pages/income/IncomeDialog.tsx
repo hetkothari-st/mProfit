@@ -100,7 +100,7 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
 
           {canSuggest && (
             <div className="rounded-lg border border-accent/25 bg-accent/[0.06] p-3">
-              <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
                 <Sparkles className="h-3 w-3" /> Fetch from your data
               </p>
               {suggestionsLoading && (
@@ -124,7 +124,7 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium text-foreground">{s.sourceName}</span>
-                        <span className="block text-[10.5px] text-muted-foreground">{s.note}</span>
+                        <span className="block text-[11.5px] text-muted-foreground">{s.note}</span>
                       </span>
                       <span className="numeric-display shrink-0 whitespace-nowrap font-semibold text-accent-ink">
                         {formatINR(s.monthlyAmount)}
@@ -159,7 +159,7 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
                 onChange={(e) => setMonthlyAmount(e.target.value)}
                 className="mt-1"
               />
-              <p className="text-[10px] text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 For irregular income (trading, freelance), use your recent average.
               </p>
             </div>
@@ -174,7 +174,7 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
                 onChange={(e) => setPayDay(Number(e.target.value))}
                 className="mt-1"
               />
-              <p className="text-[10px] text-muted-foreground mt-0.5">Day of month this is usually credited</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Day of month this is usually credited</p>
             </div>
           </div>
 

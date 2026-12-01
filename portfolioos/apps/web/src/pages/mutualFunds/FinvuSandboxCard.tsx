@@ -151,7 +151,7 @@ export function FinvuSandboxCard() {
 
   const statusPill = statusQ.data ? (
     <span
-      className={`text-[10px] uppercase tracking-kerned px-2 py-1 rounded-full font-medium ${
+      className={`text-[11px] uppercase tracking-kerned px-2 py-1 rounded-full font-medium ${
         demoMode
           ? 'bg-accent/15 text-accent-ink ring-1 ring-accent/30'
           : configured
@@ -267,7 +267,7 @@ export function FinvuSandboxCard() {
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[220px]">
-              <Label className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+              <Label className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                 Destination portfolio
               </Label>
               <Select
@@ -307,7 +307,7 @@ export function FinvuSandboxCard() {
           <div className="border-t border-border/60 pt-4 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h4 className="text-base font-semibold">{activeLabel}</h4>
-              <span className="text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+              <span className="text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                 Endpoint response
               </span>
             </div>

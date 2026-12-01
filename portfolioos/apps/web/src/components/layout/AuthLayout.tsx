@@ -57,7 +57,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
 
             {/* Editorial headline */}
             <div className="max-w-[440px]">
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink mb-4">
+              <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink mb-4">
                 Private Wealth · India · est. 2026
               </p>
               <h2 className="font-display text-[52px] xl:text-[64px] leading-[0.98] tracking-[-0.012em] text-foreground text-balance">
@@ -110,7 +110,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
                   </div>
                 </div>
               ))}
-              <p className="pt-4 text-[10px] uppercase tracking-kerned text-muted-foreground/70">
+              <p className="pt-4 text-[11px] uppercase tracking-kerned text-muted-foreground/70">
                 © {new Date().getFullYear()} EveryPaisa · A multi-asset ledger for India
               </p>
             </div>
@@ -144,7 +144,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
           <div className="flex flex-1 items-center justify-center px-6 sm:px-12 py-10">
             <div className="w-full max-w-[420px] reveal">
               <div className="mb-8">
-                <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink mb-3">
+                <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink mb-3">
                   Welcome
                 </p>
                 <h1 className="font-display text-[44px] sm:text-[48px] leading-[1] tracking-[-0.012em] text-foreground">

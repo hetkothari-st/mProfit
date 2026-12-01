@@ -53,7 +53,7 @@ export function PlanningNavGroup({ collapsed }: { collapsed: boolean }) {
         aria-controls={open ? 'nav-planning-items' : undefined}
         className="group/plan mb-2 flex w-full items-center gap-2 rounded-md px-2 py-0.5 text-left focus-ring"
       >
-        <span className="text-[10.5px] font-medium uppercase tracking-kerned text-sidebar-foreground/50 group-hover/plan:text-sidebar-foreground/80">
+        <span className="text-[11.5px] font-medium uppercase tracking-kerned text-sidebar-foreground/50 group-hover/plan:text-sidebar-foreground/80">
           Planning
         </span>
         {!open && activeInside && (

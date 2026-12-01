@@ -80,7 +80,7 @@ function Stat({
       <CardContent className="px-4 py-3">
         <div className="flex items-center gap-1.5">
           {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-          <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
+          <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
             {label}
           </p>
         </div>
@@ -95,7 +95,7 @@ function MaturityBadge({ date }: { date: string }) {
   const d = daysUntil(date);
   if (d < 0) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide bg-muted text-muted-foreground">
+      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide bg-muted text-muted-foreground">
         Matured {Math.abs(d)}d ago
       </span>
     );
@@ -105,7 +105,7 @@ function MaturityBadge({ date }: { date: string }) {
     : d <= 90 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
     : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>
       {d}d to maturity
     </span>
   );
@@ -168,7 +168,7 @@ function TransactionLog({
                       <span className="inline-flex items-center gap-1.5">
                         {TXN_LABEL[r.type] ?? r.type}
                         {isSynthetic && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold"
+                          <span className="px-1.5 py-0.5 rounded text-[11px] uppercase tracking-wider font-semibold"
                             style={{ background: `${CHART_INTEREST}22`, color: CHART_INTEREST }}>
                             accrued
                           </span>
@@ -184,7 +184,7 @@ function TransactionLog({
                     </td>
                     <td data-fullrow className="py-2 px-3 text-right">
                       {isSynthetic ? (
-                        <span className="text-[10px] text-muted-foreground/60">—</span>
+                        <span className="text-[11px] text-muted-foreground/60">—</span>
                       ) : confirmId === t!.id ? (
                         <div className="flex gap-1 justify-end">
                           <Button size="sm" variant="destructive" className="h-6 px-2 text-xs"
@@ -682,9 +682,9 @@ export function PostOfficeDetailPage() {
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent leading-none">{cfg.label}</span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent leading-none">{cfg.label}</span>
                     <span className="text-accent/30">·</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground leading-none">№ {certNo}</span>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground leading-none">№ {certNo}</span>
                   </div>
                   <h1 className="font-display text-3xl sm:text-4xl mt-1 leading-tight truncate">{holding.assetName}</h1>
                   <p className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -699,7 +699,7 @@ export function PostOfficeDetailPage() {
                   <p className="font-display text-4xl sm:text-5xl text-accent leading-none tabular-nums">
                     {rate.toString()}<span className="text-xl sm:text-2xl align-top">%</span>
                   </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">per annum</p>
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.28em] text-muted-foreground">per annum</p>
                 </div>
               )}
             </div>
@@ -707,14 +707,14 @@ export function PostOfficeDetailPage() {
             {!isSavings && elapsedPct !== null && openDate && maturity && (
               <div className="mt-5">
                 <div className="flex items-center gap-3 mb-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Term progress</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Term progress</p>
                   <MaturityBadge date={maturity} />
                 </div>
                 <div className="relative h-2 rounded-sm bg-muted/70 overflow-visible">
                   <div className="absolute inset-y-0 left-0 rounded-sm bg-gradient-to-r from-accent/70 via-accent to-accent/80" style={{ width: `${elapsedPct}%` }} />
                   <span className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 bg-accent ring-2 ring-card" style={{ left: `calc(${elapsedPct}% - 6px)` }} />
                 </div>
-                <div className="mt-2 flex items-center justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+                <div className="mt-2 flex items-center justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
                   <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDateOnly(openDate)}</span>
                   <span className="text-foreground/70 font-medium">{Math.round(elapsedPct)}% elapsed</span>
                   <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDateOnly(maturity)}</span>
@@ -769,7 +769,7 @@ export function PostOfficeDetailPage() {
             <Card className="lg:col-span-2">
               <CardHeader className="pb-2 flex flex-row items-baseline justify-between gap-3">
                 <CardTitle className="text-lg">{isSavings ? 'Running balance' : 'Projected growth'}</CardTitle>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
                   <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: CHART_GROWTH }} /> Value</span>
                   <span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-muted-foreground/50" /> Principal</span>
                 </div>
@@ -791,7 +791,7 @@ export function PostOfficeDetailPage() {
                       formatter={(v: number, name: string) => [formatINR(String(v)), name === 'value' ? 'Total value' : 'Principal']} />
                     {todayChartLabel && (
                       <ReferenceLine x={todayChartLabel} stroke={CHART_GROWTH_DIM} strokeDasharray="2 4"
-                        label={{ value: 'Today', fontSize: 10, fill: CHART_GROWTH, position: 'top' }} />
+                        label={{ value: 'Today', fontSize: 11, fill: CHART_GROWTH, position: 'top' }} />
                     )}
                     <Area type="monotone" dataKey="principal" stroke="hsl(var(--muted-foreground))" strokeWidth={1} strokeDasharray="3 3" fill="transparent" />
                     <Area type="monotone" dataKey="value" stroke={CHART_GROWTH} strokeWidth={2} fill="url(#poGradValue)" dot={false}
@@ -834,7 +834,7 @@ export function PostOfficeDetailPage() {
                         </PieChart>
                       </ResponsiveContainer>
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Total</p>
+                        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Total</p>
                         <p className="text-sm font-semibold tabular-nums leading-tight mt-0.5">
                           {formatINR((maturityValue ?? totalPrincipal).toString())}
                         </p>
@@ -866,13 +866,13 @@ export function PostOfficeDetailPage() {
               <CardHeader className="pb-2"><CardTitle className="text-lg">Returns</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium flex items-center gap-1"><Percent className="h-3 w-3" /> XIRR (money-weighted)</p>
+                  <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium flex items-center gap-1"><Percent className="h-3 w-3" /> XIRR (money-weighted)</p>
                   <p className={`text-2xl font-semibold tabular-nums mt-0.5 ${holding.xirr != null ? (holding.xirr >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') : ''}`}>
                     {holding.xirr != null ? `${holding.xirr >= 0 ? '+' : ''}${(holding.xirr * 100).toFixed(2)}%` : '—'}
                   </p>
                 </div>
                 <div className="border-t pt-3">
-                  <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium flex items-center gap-1"><TrendingUp className="h-3 w-3" /> CAGR (projected)</p>
+                  <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium flex items-center gap-1"><TrendingUp className="h-3 w-3" /> CAGR (projected)</p>
                   <p className="text-2xl font-semibold tabular-nums mt-0.5">{cagr != null ? `${cagr.toFixed(2)}%` : (rate != null ? `${rate.toString()}%` : '—')}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{cagr != null ? 'to maturity' : 'nominal rate'}</p>
                 </div>

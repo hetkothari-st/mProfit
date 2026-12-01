@@ -23,7 +23,7 @@ export function AllocationByClassPie({ slices }: ClassPieProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Composition</p>
+        <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Composition</p>
         <CardTitle className="flex items-center gap-1.5">Allocation by class<AnalyticsInfo k="allocationByClass" /></CardTitle>
       </CardHeader>
       <CardContent>
@@ -88,7 +88,7 @@ export function SectorPie({ slices }: SectorPieProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Equity exposure</p>
+        <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Equity exposure</p>
         <CardTitle className="flex items-center gap-1.5">Sector allocation<AnalyticsInfo k="sectorAllocation" /></CardTitle>
       </CardHeader>
       <CardContent>

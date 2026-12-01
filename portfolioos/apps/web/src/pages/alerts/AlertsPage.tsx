@@ -150,14 +150,14 @@ function AlertRow({ alert, onMarkRead, onDelete }: {
         )}>
           {relativeDay(days, informational)}
         </p>
-        <p className="numeric tabular-nums mt-0.5 text-[10.5px] leading-tight text-muted-foreground/70">
+        <p className="numeric tabular-nums mt-0.5 text-[11.5px] leading-tight text-muted-foreground/70">
           {exactDate(alert.triggerDate)}
         </p>
       </div>
 
       {/* What */}
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-kerned text-muted-foreground/80">
+        <p className="text-[11px] uppercase tracking-kerned text-muted-foreground/80">
           {typeLabel}
         </p>
         <p className={cn(
@@ -216,12 +216,12 @@ function BandHeader({ label, caption, count, tone }: {
       'items-baseline gap-3 border-b border-border/60 bg-muted/40 py-2 pl-3 pr-3 sm:gap-5 sm:pl-5',
     )}>
       <p className={cn(
-        'text-[10px] font-medium uppercase tracking-kerned',
+        'text-[11px] font-medium uppercase tracking-kerned',
         tone === 'negative' ? 'text-negative' : 'text-foreground/70',
       )}>
         {label}
       </p>
-      <p className="text-[10.5px] text-muted-foreground/70">{caption}</p>
+      <p className="text-[11.5px] text-muted-foreground/70">{caption}</p>
       <p className="numeric tabular-nums text-[11px] text-muted-foreground">{count}</p>
     </div>
   );

@@ -133,7 +133,7 @@ export function NavSection({ section, collapsed }: { section: { heading?: string
     <div>
       {!collapsed && section.heading && (
         <div className="px-2 mb-2 flex items-center gap-2">
-          <span className="text-[10.5px] uppercase tracking-kerned text-sidebar-foreground/50 font-medium">
+          <span className="text-[11.5px] uppercase tracking-kerned text-sidebar-foreground/50 font-medium">
             {section.heading}
           </span>
           <span className="flex-1 h-px bg-sidebar-border/60" />

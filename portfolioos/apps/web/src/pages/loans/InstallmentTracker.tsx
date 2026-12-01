@@ -64,7 +64,7 @@ export function InstallmentTracker({ done, total, accent, className }: TrackerPr
         })}
       </div>
       {byYear && (
-        <div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground/80">
+        <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground/80">
           Each block = 1 year
         </div>
       )}

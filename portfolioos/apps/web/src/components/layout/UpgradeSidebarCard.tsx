@@ -41,7 +41,7 @@ export function UpgradeSidebarCard({ collapsed }: { collapsed: boolean }) {
       <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-accent-ink">
         <Sparkles className="h-3.5 w-3.5" /> {copy.label}
       </div>
-      <p className="mt-0.5 text-[10.5px] text-sidebar-foreground/70">{copy.blurb}</p>
+      <p className="mt-0.5 text-[11.5px] text-sidebar-foreground/70">{copy.blurb}</p>
     </Link>
   );
 }

@@ -20,7 +20,7 @@ export function AnalyticsDisclaimer() {
       aria-label="Disclaimer"
       className="rounded-md border border-border/60 bg-muted/30 px-4 py-3.5"
     >
-      <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         Disclaimer
       </p>
       <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">

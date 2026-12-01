@@ -108,7 +108,7 @@ function ExpiryBadge({ iso }: { iso: string }) {
           ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
           : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
   return (
-    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${cls}`}>
+    <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${cls}`}>
       {d < 0 ? 'expired' : d === 0 ? 'today' : `${d}d`}
     </span>
   );
@@ -129,7 +129,7 @@ function KpiCard({
     <Card>
       <CardContent className="p-4 flex items-center justify-between">
         <div>
-          <div className="text-[10px] text-muted-foreground uppercase tracking-[0.14em] font-semibold">
+          <div className="text-[11px] text-muted-foreground uppercase tracking-[0.14em] font-semibold">
             {label}
           </div>
           <div className={`text-lg sm:text-xl font-semibold mt-1 tabular-nums break-words ${accent ?? ''}`}>{value}</div>
@@ -680,7 +680,7 @@ function StatusPill({ status, expiryDate }: { status: FoPosition['status']; expi
   const label = pastExpiry ? 'OPEN · EXPIRED' : status === 'PENDING_EXPIRY_APPROVAL' ? 'EXPIRY ?' : status;
   return (
     <span
-      className={`text-[10px] font-medium px-1.5 py-0.5 rounded ring-1 ${cls}`}
+      className={`text-[11px] font-medium px-1.5 py-0.5 rounded ring-1 ${cls}`}
       title={pastExpiry ? 'Past expiry and still open — add the closing trade' : undefined}
     >
       {label}
@@ -694,7 +694,7 @@ function SideTagBadge({ side }: { side: 'BUY' | 'SELL' }) {
       ? 'bg-emerald-100 text-emerald-700 ring-emerald-200/60 dark:bg-emerald-900/40 dark:text-emerald-300 dark:ring-emerald-700/40'
       : 'bg-rose-100 text-rose-700 ring-rose-200/60 dark:bg-rose-900/40 dark:text-rose-300 dark:ring-rose-700/40';
   return (
-    <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ring-1 ${cls}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ring-1 ${cls}`}>
       {side === 'BUY' ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
       {side}
     </span>
@@ -778,7 +778,7 @@ function ContractTrades({ trades }: { trades: FoTrade[] }) {
     <div className="overflow-x-auto -mx-2 sm:mx-0 rounded border border-border bg-background/60">
       <table className="w-full min-w-[420px] text-xs">
         <thead className="bg-muted/40">
-          <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
             <th className="text-left px-2.5 py-1.5 font-semibold">Date</th>
             <th className="text-left px-2.5 py-1.5 font-semibold">Side</th>
             <th className="text-right px-2.5 py-1.5 font-semibold">Qty</th>
@@ -793,7 +793,7 @@ function ContractTrades({ trades }: { trades: FoTrade[] }) {
               <td data-label="Date" className="px-2.5 py-1.5 whitespace-nowrap text-muted-foreground tabular-nums">{formatDateOnly(t.tradeDate)}</td>
               <td data-label="Side" className="px-2.5 py-1.5">
                 <span
-                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                  className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${
                     t.transactionType === 'BUY'
                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                       : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
@@ -888,7 +888,7 @@ function FuturesLedger({
               <div className="text-[11px] uppercase tracking-[0.2em] text-accent font-semibold">
                 Futures Ledger
               </div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
                 Standardized linear contracts · {sorted.length}{' '}
                 {sorted.length === 1 ? 'position' : 'positions'}
               </div>
@@ -905,7 +905,7 @@ function FuturesLedger({
       <div className="overflow-x-auto -mx-2 sm:mx-0">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-muted/40 dark:bg-muted/20 border-b border-border">
-            <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="w-7 pl-3 pr-2 py-2"></th>
               <th className="text-left pl-4 pr-2 py-2 font-semibold">Contract</th>
               <th className="text-left px-3 py-2 font-semibold">Side</th>
@@ -947,7 +947,7 @@ function FuturesLedger({
                       }`}
                     />
                     <span className="font-semibold tracking-wide text-foreground">{p.underlying}</span>
-                    <span className="ml-1.5 text-[10px] text-foreground/80 bg-muted ring-1 ring-border rounded px-1 py-0.5 font-sans uppercase tracking-wider">
+                    <span className="ml-1.5 text-[11px] text-foreground/80 bg-muted ring-1 ring-border rounded px-1 py-0.5 font-sans uppercase tracking-wider">
                       FUT
                     </span>
                   </td>
@@ -1003,7 +1003,7 @@ function FuturesLedger({
                 {isOpen && (
                   <tr className="bg-muted/15 dark:bg-muted/10">
                     <td colSpan={12} data-fullrow className="px-4 py-3 font-sans">
-                      <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
+                      <div className="text-[11px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
                         Transactions ({tradesForThis.length})
                       </div>
                       <ContractTrades trades={tradesForThis} />
@@ -1090,7 +1090,7 @@ function OptionsChain({
               <div className="text-[11px] uppercase tracking-[0.2em] text-accent font-semibold">
                 Options Chain
               </div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <span>Strike-indexed asymmetric payoffs</span>
                 <span className="text-muted-foreground/40">·</span>
                 <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
@@ -1113,7 +1113,7 @@ function OptionsChain({
       <div className="overflow-x-auto -mx-2 sm:mx-0">
         <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-muted/40 dark:bg-muted/20 border-b border-border">
-            <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="w-7 pl-3 pr-2 py-2"></th>
               <th className="text-left pl-4 pr-2 py-2 font-semibold">Underlying</th>
               <th className="text-left px-2 py-2 font-semibold">Type</th>
@@ -1215,7 +1215,7 @@ function OptionsChain({
                 {isOpen && (
                   <tr className="bg-muted/15 dark:bg-muted/10">
                     <td colSpan={14} data-fullrow className="px-4 py-3 font-sans">
-                      <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
+                      <div className="text-[11px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-2">
                         Transactions ({tradesForThis.length})
                       </div>
                       <ContractTrades trades={tradesForThis} />
@@ -1250,18 +1250,18 @@ function TapeSection({ trades, limit }: { trades: FoTrade[]; limit?: number }) {
           <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-accent">
             Trade Tape
           </span>
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
             {trades.length} total{limit && trades.length > limit ? ` · last ${sorted.length}` : ''}
           </span>
         </div>
-        <div className="hidden md:block text-[10px] uppercase tracking-[0.3em] text-muted-foreground/50 font-mono">
+        <div className="hidden md:block text-[11px] uppercase tracking-[0.3em] text-muted-foreground/50 font-mono">
           ── time-series ledger ──
         </div>
       </div>
       <div className="max-h-[60vh] sm:h-[420px] overflow-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/40 dark:bg-muted/20 sticky top-0 z-10">
-            <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="text-left pl-4 pr-2 py-2 font-semibold">Date</th>
               <th className="text-left px-3 py-2 font-semibold">Side</th>
               <th className="text-left px-3 py-2 font-semibold">Instrument</th>
@@ -1339,7 +1339,7 @@ function PnlStatement({
             className="overflow-hidden border-t-2 border-t-accent/70 dark:border-t-accent/60"
           >
             <CardContent className="p-3">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
+              <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
                 FY {fy}
               </div>
               <div className="text-base sm:text-lg font-semibold mt-1 tabular-nums break-words">
@@ -1348,7 +1348,7 @@ function PnlStatement({
               <div className="text-xs text-muted-foreground mt-1 tabular-nums">
                 Turnover: {fmtINR(s.turnover)} · Trades: {s.tradeCount}
               </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5 italic">
+              <div className="text-[11px] text-muted-foreground mt-0.5 italic">
                 Non-speculative §43(5) · ITR-3
               </div>
             </CardContent>
@@ -1358,7 +1358,7 @@ function PnlStatement({
       <div className="overflow-x-auto rounded border border-border">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/50 dark:bg-muted/30 border-b border-border">
-            <tr className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <th className="text-left px-3 py-2 font-semibold">Underlying</th>
               <th className="text-left px-3 py-2 font-semibold">Type</th>
               <th className="text-right px-3 py-2 font-semibold">Strike</th>
@@ -1418,7 +1418,7 @@ function Stat({
 }) {
   return (
     <div className="flex flex-col items-end leading-tight">
-      <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
+      <span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
         {label}
       </span>
       <span
@@ -1481,20 +1481,20 @@ function LiveStatusChip({
 function ContractTypeBadge({ instrumentType }: { instrumentType: 'FUTURES' | 'CALL' | 'PUT' }) {
   if (instrumentType === 'FUTURES') {
     return (
-      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-muted text-foreground/80 ring-1 ring-border">
+      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold bg-muted text-foreground/80 ring-1 ring-border">
         <Layers className="h-2.5 w-2.5" /> FUT
       </span>
     );
   }
   if (instrumentType === 'CALL') {
     return (
-      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/60 dark:bg-emerald-900/40 dark:text-emerald-300 dark:ring-emerald-700/40">
+      <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/60 dark:bg-emerald-900/40 dark:text-emerald-300 dark:ring-emerald-700/40">
         <ArrowUpRight className="h-2.5 w-2.5" /> CE
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold bg-rose-100 text-rose-700 ring-1 ring-rose-200/60 dark:bg-rose-900/40 dark:text-rose-300 dark:ring-rose-700/40">
+    <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold bg-rose-100 text-rose-700 ring-1 ring-rose-200/60 dark:bg-rose-900/40 dark:text-rose-300 dark:ring-rose-700/40">
       <ArrowDownRight className="h-2.5 w-2.5" /> PE
     </span>
   );

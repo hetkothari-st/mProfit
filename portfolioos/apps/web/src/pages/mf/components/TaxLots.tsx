@@ -94,7 +94,7 @@ function LotTable({ lots, testId }: { lots: MfLotDto[]; testId: string }) {
       <CardContent className="overflow-x-auto p-0" data-testid={testId}>
         <table className="w-full min-w-[1000px] text-[13px]">
           <thead>
-            <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="px-4 py-2.5 font-medium">Scheme</th>
               <th className="px-4 py-2.5 font-medium">Bought</th>
               <th className="px-4 py-2.5 text-right font-medium">Units</th>
@@ -126,7 +126,7 @@ function LotRow({ lot }: { lot: MfLotDto }) {
           <span
             data-grandfathered
             title="Cost basis substituted with the fair market value on 31 January 2018 under §112A, because that is higher than what you paid."
-            className="ml-2 rounded-full border border-border bg-muted px-1.5 py-px text-[10px] uppercase tracking-kerned text-muted-foreground"
+            className="ml-2 rounded-full border border-border bg-muted px-1.5 py-px text-[11px] uppercase tracking-kerned text-muted-foreground"
           >
             Grandfathered
           </span>
@@ -192,7 +192,7 @@ function GainType({ lot }: { lot: MfLotDto }) {
     return (
       <span
         data-gain-type="LTCG"
-        className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-px text-[10.5px] text-muted-foreground"
+        className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-px text-[11.5px] text-muted-foreground"
       >
         Long term
       </span>
@@ -200,7 +200,7 @@ function GainType({ lot }: { lot: MfLotDto }) {
   }
   return (
     <span data-gain-type="STCG" className="inline-block">
-      <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-px text-[10.5px] text-muted-foreground">
+      <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-px text-[11.5px] text-muted-foreground">
         Short term
       </span>
       {lot.daysToLtcg !== null && (

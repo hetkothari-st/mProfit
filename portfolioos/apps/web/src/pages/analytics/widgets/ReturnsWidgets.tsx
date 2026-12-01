@@ -172,7 +172,7 @@ export function AssetClassXirrBar({ rows }: { rows: AssetClassXirrRow[] }) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Returns</p>
+        <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Returns</p>
         <CardTitle className="flex items-center gap-1.5">XIRR by asset class<AnalyticsInfo k="xirrByClass" /></CardTitle>
       </CardHeader>
       <CardContent>
@@ -184,7 +184,7 @@ export function AssetClassXirrBar({ rows }: { rows: AssetClassXirrRow[] }) {
           <ResponsiveContainer width="100%" height={Math.max(220, data.length * 30)}>
             <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `${v.toFixed(0)}%`} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `${v.toFixed(0)}%`} />
               <YAxis dataKey="label" type="category" tick={{ fontSize: 11, fill: 'hsl(var(--foreground))' }} axisLine={false} tickLine={false} width={92}
                 tickFormatter={(v: string) => (v.length > 13 ? `${v.slice(0, 12)}…` : v)} />
               <Tooltip

@@ -312,7 +312,7 @@ function BalanceDialog({ open, onOpenChange, editing, onSubmit, submitting }: Di
               autoComplete="off"
               {...register('accountNumber')}
             />
-            <p className="mt-1 text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Encrypted at rest; only last 4 digits shown in the table.
             </p>
           </div>

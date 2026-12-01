@@ -105,7 +105,7 @@ const TOOLTIP_STYLE = {
 const TOOLTIP_LABEL_STYLE = {
   color: 'hsl(var(--muted-foreground))',
   marginBottom: 4,
-  fontSize: 10,
+  fontSize: 11,
   textTransform: 'uppercase',
   letterSpacing: '0.1em',
 } as const;
@@ -261,7 +261,7 @@ export function FamilyMemberPage() {
         <div className="relative px-4 py-5 sm:px-7 sm:py-7">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="min-w-0">
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
                 Net worth · after liabilities
                 {acRestricted && (
                   <span className="ml-2 align-middle text-[11px] font-normal normal-case tracking-kerned text-amber-600 dark:text-amber-400">
@@ -282,7 +282,7 @@ export function FamilyMemberPage() {
             </div>
 
             <div className="hidden max-w-[260px] flex-col items-end gap-2 text-right md:flex">
-              <span className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+              <span className="text-[11px] uppercase tracking-kerned text-muted-foreground">
                 {isSelf ? 'Your position' : 'One member'}
               </span>
               <p className="font-display-italic text-[17px] leading-[1.25] text-foreground/85">
@@ -334,7 +334,7 @@ export function FamilyMemberPage() {
       {/* ── Allocation ───────────────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Allocation
           </p>
           <CardTitle className="mt-1">
@@ -430,7 +430,7 @@ export function FamilyMemberPage() {
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+              <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
                 Holdings
               </p>
               <CardTitle className="mt-1">Position by position</CardTitle>
@@ -507,7 +507,7 @@ export function FamilyMemberPage() {
                         <span className="block truncate text-foreground">{h.assetName}</span>
                       </td>
                       <td className="px-1 py-2">
-                        <Badge variant="outline" className="text-[10px] uppercase tracking-kerned">
+                        <Badge variant="outline" className="text-[11px] uppercase tracking-kerned">
                           {assetClassLabel(h.assetClass)}
                         </Badge>
                       </td>
@@ -545,7 +545,7 @@ export function FamilyMemberPage() {
       {/* ── Goals ────────────────────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Goals
           </p>
           <CardTitle className="mt-1">
@@ -584,7 +584,7 @@ export function FamilyMemberPage() {
       {/* ── Protection ───────────────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Protection
           </p>
           <CardTitle className="mt-1">Cover against what is at stake</CardTitle>
@@ -611,7 +611,7 @@ export function FamilyMemberPage() {
       {/* ── Attention ────────────────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Needs attention
           </p>
           <CardTitle className="mt-1">What is open right now</CardTitle>
@@ -695,7 +695,7 @@ function Stat({
           className="inline-block h-2 w-2 flex-shrink-0 rotate-45 rounded-[1px]"
           style={{ background: color }}
         />
-        <span className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+        <span className="text-[11px] uppercase tracking-kerned text-muted-foreground">
           {label}
         </span>
       </div>
@@ -718,7 +718,7 @@ function Th({ children, align }: { children: ReactNode; align: 'left' | 'right' 
   return (
     <th
       className={cn(
-        'px-1 py-2 text-[10px] font-medium uppercase tracking-kerned text-muted-foreground',
+        'px-1 py-2 text-[11px] font-medium uppercase tracking-kerned text-muted-foreground',
         align === 'left' ? 'text-left' : 'text-right',
       )}
     >
@@ -736,13 +736,13 @@ function GoalRow({ goal }: { goal: FamilyGoal }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[14px] font-medium text-foreground">{goal.name}</span>
-            <Badge variant="outline" className="text-[10px] uppercase tracking-kerned">
+            <Badge variant="outline" className="text-[11px] uppercase tracking-kerned">
               {FAMILY_GOAL_CATEGORY_LABEL[goal.category]}
             </Badge>
             {goal.isOnTrack === false && (
               <Badge
                 variant="outline"
-                className="border-negative/45 text-[10px] uppercase tracking-kerned text-negative"
+                className="border-negative/45 text-[11px] uppercase tracking-kerned text-negative"
               >
                 Off track
               </Badge>
@@ -903,7 +903,7 @@ function ProtectionBlock({
 
       {/* Liabilities */}
       <div>
-        <p className="mb-2 text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+        <p className="mb-2 text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
           Liabilities
         </p>
         {loansHidden && cardsHidden ? (
@@ -942,7 +942,7 @@ function ProtectionBlock({
       {/* Renewals */}
       {protection.upcomingRenewals.length > 0 && (
         <div>
-          <p className="mb-2 text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
             Renewals due
           </p>
           <ul className="divide-y divide-border/50">
@@ -991,7 +991,7 @@ function Figure({
 }) {
   return (
     <div className="rounded-md border border-border/60 bg-muted/25 px-3 py-2.5">
-      <p className="text-[10px] uppercase tracking-kerned text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase tracking-kerned text-muted-foreground">{label}</p>
       {notShared ? (
         <p className="mt-1 text-[13px] text-amber-700 dark:text-amber-300">Not shared</p>
       ) : value === null ? (
@@ -1038,7 +1038,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
             >
               {when}
             </span>
-            <span className="numeric block text-[10.5px] leading-tight text-muted-foreground/70">
+            <span className="numeric block text-[11.5px] leading-tight text-muted-foreground/70">
               {formatDate(item.dueDate)}
             </span>
           </>

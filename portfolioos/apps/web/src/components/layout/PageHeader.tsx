@@ -12,7 +12,7 @@ export function PageHeader({ title, description, actions, eyebrow }: PageHeaderP
     <div className="mb-7 reveal">
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1 sm:basis-80">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             {eyebrow ?? 'Portfolio'}
           </p>
           <h1 className="font-display mt-1.5 text-[clamp(28px,9vw,44px)] sm:text-[52px] leading-[1] tracking-[-0.012em] text-foreground text-balance break-words hyphens-auto">

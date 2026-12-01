@@ -81,7 +81,7 @@ function MaturityBadge({ date }: { date: string }) {
     : d <= 90 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
     : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${cls}`}>
       <Clock className="h-3 w-3" /> {d}d to maturity
     </span>
   );
@@ -106,7 +106,7 @@ function Stat({
       <CardContent className="px-4 py-3">
         <div className="flex items-center gap-1.5">
           {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-          <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
+          <p className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground font-medium">
             {label}
           </p>
         </div>
@@ -300,7 +300,7 @@ function PaymentHistory({
                       <span className="inline-flex items-center gap-1.5">
                         {TXN_LABEL[r.type] ?? r.type}
                         {isSynthetic && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold"
+                          <span className="px-1.5 py-0.5 rounded text-[11px] uppercase tracking-wider font-semibold"
                             style={{ background: `${CHART_INTEREST}22`, color: CHART_INTEREST }}>
                             accrued
                           </span>
@@ -316,7 +316,7 @@ function PaymentHistory({
                     </td>
                     <td data-fullrow className="py-2 px-3 text-right">
                       {isSynthetic ? (
-                        <span className="text-[10px] text-muted-foreground/60">—</span>
+                        <span className="text-[11px] text-muted-foreground/60">—</span>
                       ) : confirmId === t!.id ? (
                         <div className="flex gap-1 justify-end">
                           <Button size="sm" variant="destructive" className="h-6 px-2 text-xs"
@@ -718,11 +718,11 @@ export function FdDetailPage() {
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent leading-none">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent leading-none">
                       {titleNoun}
                     </span>
                     <span className="text-accent/30">·</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground leading-none">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground leading-none">
                       № {certNo}
                     </span>
                   </div>
@@ -742,7 +742,7 @@ export function FdDetailPage() {
                     {rate.toString()}
                     <span className="text-xl sm:text-2xl align-top">%</span>
                   </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.28em] text-muted-foreground">
                     per annum
                   </p>
                 </div>
@@ -752,7 +752,7 @@ export function FdDetailPage() {
             {elapsedPct !== null && openDate && maturity && (
               <div className="mt-5">
                 <div className="flex items-center gap-3 mb-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
                     Term progress
                   </p>
                   <MaturityBadge date={maturity} />
@@ -763,7 +763,7 @@ export function FdDetailPage() {
                   <span className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rotate-45 bg-accent ring-2 ring-card"
                     style={{ left: `calc(${elapsedPct}% - 6px)` }} />
                 </div>
-                <div className="mt-2 flex items-center justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+                <div className="mt-2 flex items-center justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
                   <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDateOnly(openDate)}</span>
                   <span className="text-foreground/70 font-medium">{Math.round(elapsedPct)}% elapsed</span>
                   <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{formatDateOnly(maturity)}</span>
@@ -819,7 +819,7 @@ export function FdDetailPage() {
             <Card className="lg:col-span-2">
               <CardHeader className="pb-2 flex flex-row items-baseline justify-between gap-3">
                 <CardTitle className="text-lg">Projected growth</CardTitle>
-                <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
                   <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: CHART_GROWTH }} /> Value</span>
                   <span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-muted-foreground/50" /> Principal</span>
                 </div>
@@ -843,7 +843,7 @@ export function FdDetailPage() {
                       formatter={(v: number, name: string) => [formatINR(String(v)), name === 'value' ? 'Total value' : 'Principal']} />
                     {todayChartLabel && (
                       <ReferenceLine x={todayChartLabel} stroke={CHART_GROWTH_DIM} strokeDasharray="2 4"
-                        label={{ value: 'Today', fontSize: 10, fill: CHART_GROWTH, position: 'top' }} />
+                        label={{ value: 'Today', fontSize: 11, fill: CHART_GROWTH, position: 'top' }} />
                     )}
                     <Area type="monotone" dataKey="principal" stroke="hsl(var(--muted-foreground))"
                       strokeWidth={1} strokeDasharray="3 3" fill="transparent" />
@@ -907,7 +907,7 @@ export function FdDetailPage() {
                       </ResponsiveContainer>
                       {/* Center label inside the donut */}
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Total</p>
+                        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Total</p>
                         <p className="text-sm font-semibold tabular-nums leading-tight mt-0.5">
                           {formatINR((maturityValue ?? totalPrincipalAtMaturity).toString())}
                         </p>

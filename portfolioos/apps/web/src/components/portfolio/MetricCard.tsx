@@ -30,7 +30,7 @@ export function MetricCard({ label, value, icon: Icon, trend, hint, info }: Metr
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+          <div className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
             <span>{label}</span>
             {info}
           </div>

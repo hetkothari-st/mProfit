@@ -83,7 +83,7 @@ export function NetWorthTrendChart() {
     <Card className="reveal">
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div>
-          <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trend</p>
+          <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trend</p>
           <CardTitle className="text-[16px]">Net worth over time</CardTitle>
         </div>
         <div className="flex gap-0.5 rounded-md border border-border/70 bg-background/40 p-0.5">
@@ -186,7 +186,7 @@ export function NetWorthTrendChart() {
               <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
@@ -194,7 +194,7 @@ export function NetWorthTrendChart() {
                 dy={6}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                 axisLine={false}
                 tickLine={false}
                 width={isPhone ? 52 : 72}
@@ -221,7 +221,7 @@ export function NetWorthTrendChart() {
                 labelStyle={{
                   color: 'hsl(var(--muted-foreground))',
                   marginBottom: 4,
-                  fontSize: 10,
+                  fontSize: 11,
                   textTransform: 'uppercase',
                   letterSpacing: '0.1em',
                 }}

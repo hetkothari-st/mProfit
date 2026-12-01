@@ -59,7 +59,7 @@ export function InflowChart({ data, onPickMonth }: Props) {
           width={52}
           tickLine={false}
           axisLine={false}
-          tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+          tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
           tickFormatter={(v: number) => lakh(String(v))}
         />
         <Tooltip cursor={{ fill: 'hsl(var(--muted))', opacity: 0.4 }} content={<ChartTip />} />

@@ -200,15 +200,15 @@ export function PostOfficePage() {
                   </div>
                   <div className="hidden sm:flex items-center gap-6 text-right shrink-0">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Invested</p>
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Invested</p>
                       <p className="text-sm font-medium tabular-nums">{formatINR(sec.invested.toString())}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Current</p>
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Current</p>
                       <p className="text-sm font-medium tabular-nums">{formatINR(sec.current.toString())}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">P&L</p>
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">P&L</p>
                       <p className={`text-sm font-medium tabular-nums ${signTone(sec.pnl.toString())}`}>
                         {sec.pnl.gte(0) ? '+' : ''}{formatINR(sec.pnl.toString())}
                       </p>

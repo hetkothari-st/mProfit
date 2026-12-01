@@ -45,7 +45,7 @@ export function HealthScore() {
       <Card className="flex flex-col items-center gap-4 p-5 transition-shadow hover:shadow-sm sm:flex-row sm:gap-5">
         <HealthScoreGauge score={data.overallScore} grade={data.grade} size={84} />
         <div className="min-w-0 flex-1 text-center sm:text-left">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Financial Health Score
           </p>
           <p className="mt-1 text-sm text-muted-foreground">

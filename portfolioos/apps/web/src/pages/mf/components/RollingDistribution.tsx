@@ -105,7 +105,7 @@ function RollingRow({ label, stats }: { label: string; stats: MfRollingStats }) 
 function Percentile({ label, value }: { label: string; value: Ratio | null }) {
   return (
     <div>
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
       {value === null ? (
         <p
           data-metric-value

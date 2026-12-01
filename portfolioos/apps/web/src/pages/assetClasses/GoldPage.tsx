@@ -28,7 +28,7 @@ export function GoldPage() {
   }
 
   const liveIndicator = (
-    <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+    <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
       {isFetching
         ? <Loader2 className="h-2.5 w-2.5 animate-spin" />
         : <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />

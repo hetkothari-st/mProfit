@@ -31,7 +31,7 @@ export function WillStepper({ current, wide, onSelect }: { current: number; wide
           >
             <span
               className={cn(
-                'grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px]',
+                'grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px]',
                 s.n === current ? 'bg-primary text-primary-foreground' : s.n < current ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
               )}
             >

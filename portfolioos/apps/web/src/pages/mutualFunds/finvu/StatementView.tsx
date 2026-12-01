@@ -121,7 +121,7 @@ export function StatementView({ data }: { data: unknown }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/30 text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+              <tr className="border-b bg-muted/30 text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                 <th className="px-3 py-2 text-left font-medium">Date</th>
                 <th className="px-3 py-2 text-left font-medium">Type</th>
                 <th className="px-3 py-2 text-left font-medium">Scheme</th>
@@ -153,7 +153,7 @@ function TxnRow({ row }: { row: Record<string, unknown> }) {
     <tr className="border-b last:border-0 hover:bg-muted/20">
       <td className="px-3 py-2.5 align-top">
         <div className="text-sm">{fmtDateTime(row['transactionDateTime'])}</div>
-        <div className="text-[10.5px] text-muted-foreground font-mono">
+        <div className="text-[11.5px] text-muted-foreground font-mono">
           {asString(row['txnId']) ?? ''}
         </div>
       </td>
@@ -163,7 +163,7 @@ function TxnRow({ row }: { row: Record<string, unknown> }) {
             {type}
           </Pill>
           {subType && (
-            <span className="text-[10px] text-muted-foreground uppercase">{subType}</span>
+            <span className="text-[11px] text-muted-foreground uppercase">{subType}</span>
           )}
           {isSip && (
             <Pill tone="accent" size="xs">
@@ -176,12 +176,12 @@ function TxnRow({ row }: { row: Record<string, unknown> }) {
         <div className="text-sm font-medium">
           {asString(row['isinDescription']) ?? asString(row['amc']) ?? '—'}
         </div>
-        <div className="text-[10.5px] font-mono text-muted-foreground">
+        <div className="text-[11.5px] font-mono text-muted-foreground">
           {asString(row['isin']) ?? ''}
           {asString(row['folioNo']) ? ` · ${asString(row['folioNo'])}` : ''}
         </div>
         {asString(row['narration']) && (
-          <div className="text-[10.5px] text-muted-foreground italic mt-1 max-w-md truncate">
+          <div className="text-[11.5px] text-muted-foreground italic mt-1 max-w-md truncate">
             {asString(row['narration'])}
           </div>
         )}
@@ -199,7 +199,7 @@ function TxnRow({ row }: { row: Record<string, unknown> }) {
           {fmtMoney(row['amount'])}
         </div>
         {(asNumber(row['totalTax']) ?? 0) > 0 && (
-          <div className="text-[10px] text-muted-foreground">tax {fmtMoney(row['totalTax'])}</div>
+          <div className="text-[11px] text-muted-foreground">tax {fmtMoney(row['totalTax'])}</div>
         )}
       </td>
       <td className="px-3 py-2.5 align-top">
@@ -210,12 +210,12 @@ function TxnRow({ row }: { row: Record<string, unknown> }) {
             </Pill>
           )}
           {asString(row['dataSource']) && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               {asString(row['dataSource'])}
             </span>
           )}
           {asString(row['brokerCode']) && (
-            <span className="text-[10px] font-mono text-muted-foreground">
+            <span className="text-[11px] font-mono text-muted-foreground">
               {asString(row['brokerCode'])}
             </span>
           )}

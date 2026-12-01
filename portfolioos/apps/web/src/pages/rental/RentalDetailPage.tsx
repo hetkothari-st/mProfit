@@ -279,12 +279,12 @@ function ReceiptRow({ receipt }: { receipt: RentReceiptDTO }) {
                 {formatINR(receivedAmt.toString())}
               </div>
               {receivedAmt.lt(expectedAmt) && (
-                <div className="text-[10.5px] text-amber-600">
+                <div className="text-[11.5px] text-amber-600">
                   short by {formatINR(expectedAmt.minus(receivedAmt).toString())}
                 </div>
               )}
               {receipt.autoMatchedFromEventId && (
-                <div className="text-[10.5px] text-accent-ink italic">auto-matched</div>
+                <div className="text-[11.5px] text-accent-ink italic">auto-matched</div>
               )}
             </div>
           ) : (
@@ -295,7 +295,7 @@ function ReceiptRow({ receipt }: { receipt: RentReceiptDTO }) {
           <div className="text-foreground">
             {formatDateIST(receipt.dueDate)}
           </div>
-          <div className="text-[10.5px] text-muted-foreground">
+          <div className="text-[11.5px] text-muted-foreground">
             {new Date(receipt.dueDate).toLocaleDateString('en-IN', { weekday: 'short' })}
           </div>
         </td>
@@ -438,16 +438,16 @@ function TenancyCard({ tenancy }: { tenancy: TenancyDTO }) {
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-[15px] truncate">{tenancy.tenantName}</span>
               {tenancy.isActive ? (
-                <span className="text-[10px] uppercase tracking-kerned bg-positive/10 text-positive px-1.5 py-0.5 rounded-full font-medium ring-1 ring-positive/20">
+                <span className="text-[11px] uppercase tracking-kerned bg-positive/10 text-positive px-1.5 py-0.5 rounded-full font-medium ring-1 ring-positive/20">
                   Active
                 </span>
               ) : (
-                <span className="text-[10px] uppercase tracking-kerned bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full ring-1 ring-border">
+                <span className="text-[11px] uppercase tracking-kerned bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full ring-1 ring-border">
                   Ended
                 </span>
               )}
               {overdueCount > 0 && (
-                <span className="text-[10px] uppercase tracking-kerned bg-negative/10 text-negative px-1.5 py-0.5 rounded-full font-medium ring-1 ring-negative/20">
+                <span className="text-[11px] uppercase tracking-kerned bg-negative/10 text-negative px-1.5 py-0.5 rounded-full font-medium ring-1 ring-negative/20">
                   {overdueCount} overdue
                 </span>
               )}
@@ -485,7 +485,7 @@ function TenancyCard({ tenancy }: { tenancy: TenancyDTO }) {
           aria-expanded={expanded}
         >
           <div className="hidden sm:block">
-            <p className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+            <p className="text-[11px] uppercase tracking-kerned text-muted-foreground">
               Total received
             </p>
             <p className="text-sm font-semibold text-positive tabular-nums">
@@ -540,7 +540,7 @@ function TenancyCard({ tenancy }: { tenancy: TenancyDTO }) {
             <div className="border-t border-border/60 overflow-x-auto md:max-h-[420px] md:overflow-y-auto">
               <table className="w-full text-sm rtable">
                 <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur">
-                  <tr className="border-b border-border/60 text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+                  <tr className="border-b border-border/60 text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                     <th className="text-left px-4 py-2 font-medium">Month</th>
                     <th className="text-right px-4 py-2 font-medium">Expected</th>
                     <th className="text-right px-4 py-2 font-medium">Received</th>
@@ -598,7 +598,7 @@ function SummaryTile({
       : 'bg-accent';
   return (
     <div className="rounded-lg bg-card/60 border border-border/60 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-kerned text-muted-foreground font-medium">
+      <div className="text-[11px] uppercase tracking-kerned text-muted-foreground font-medium">
         {label}
       </div>
       <div className={`mt-0.5 text-[18px] font-semibold tabular-nums leading-tight ${toneCls}`}>
@@ -612,7 +612,7 @@ function SummaryTile({
           />
         </div>
       )}
-      {hint && <div className="mt-1 text-[10.5px] text-muted-foreground sm:truncate">{hint}</div>}
+      {hint && <div className="mt-1 text-[11.5px] text-muted-foreground sm:truncate">{hint}</div>}
     </div>
   );
 }
@@ -696,7 +696,7 @@ function AddTenancyDialog({
                 onChange={(e) => setForm((f) => ({ ...f, tenantEmail: e.target.value }))}
                 placeholder="tenant@example.com"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1">
                 Used for rent reminders
               </p>
             </div>
@@ -708,7 +708,7 @@ function AddTenancyDialog({
                 onChange={(e) => setForm((f) => ({ ...f, tenantPhone: e.target.value }))}
                 placeholder="9876543210"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1">
                 10-digit, used for SMS reminders
               </p>
             </div>

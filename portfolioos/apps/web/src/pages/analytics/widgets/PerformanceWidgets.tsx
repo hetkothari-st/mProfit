@@ -29,7 +29,7 @@ export function PortfolioValueLine({ points }: ValueLineProps) {
   return (
     <Card className="lg:col-span-2">
       <CardHeader className="pb-2">
-        <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trajectory</p>
+        <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trajectory</p>
         <CardTitle className="flex items-center gap-1.5">Portfolio value over time<AnalyticsInfo k="valueOverTime" /></CardTitle>
       </CardHeader>
       <CardContent>
@@ -48,8 +48,8 @@ export function PortfolioValueLine({ points }: ValueLineProps) {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} minTickGap={48} />
-              <YAxis tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} width={72} tickFormatter={shortInr} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} minTickGap={48} />
+              <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} width={72} tickFormatter={shortInr} />
               <Tooltip
                 contentStyle={TOOLTIP_STYLE}
                 formatter={(v: number, name: string) => [formatINR(v.toFixed(4)), name === 'value' ? 'Market value' : 'Invested']}

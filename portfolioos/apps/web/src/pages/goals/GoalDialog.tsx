@@ -281,7 +281,7 @@ export function GoalDialog({ open, existing, portfolios, onClose, onSaved }: Pro
                 onChange={(e) => setInflationRate(e.target.value)}
                 className="mt-1"
               />
-              <p className="text-[10px] text-muted-foreground mt-0.5">e.g. 0.06 = 6%</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">e.g. 0.06 = 6%</p>
               <InflationRateHint category={category} current={inflationRate} onApply={setInflationRate} />
             </div>
             <div>
@@ -295,7 +295,7 @@ export function GoalDialog({ open, existing, portfolios, onClose, onSaved }: Pro
                 onChange={(e) => setExpectedReturn(e.target.value)}
                 className="mt-1"
               />
-              <p className="text-[10px] text-muted-foreground mt-0.5">e.g. 0.12 = 12%</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">e.g. 0.12 = 12%</p>
             </div>
           </div>
 

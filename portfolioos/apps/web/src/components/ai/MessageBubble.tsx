@@ -352,11 +352,11 @@ function UserBubble({ content, time }: { content: string; time: string }) {
               </p>
             ))}
           </div>
-          <div className="text-[10px] text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="text-[11px] text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
             {time}
           </div>
         </div>
-        <div className="h-7 w-7 rounded-full bg-muted text-[10px] font-semibold text-muted-foreground flex items-center justify-center shrink-0">
+        <div className="h-7 w-7 rounded-full bg-muted text-[11px] font-semibold text-muted-foreground flex items-center justify-center shrink-0">
           {initialsLabel}
         </div>
       </div>
@@ -404,7 +404,7 @@ function AssistantBubble({
             )}
           </div>
           {!locked && card && <PortfolioDataCard card={card} />}
-          <div className="text-[10px] text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="text-[11px] text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
             {time}
           </div>
         </div>

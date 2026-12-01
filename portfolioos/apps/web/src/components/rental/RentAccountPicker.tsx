@@ -42,7 +42,7 @@ export function RentAccountPicker({
           </option>
         ))}
       </Select>
-      <p className="text-[10px] text-muted-foreground mt-1">
+      <p className="text-[11px] text-muted-foreground mt-1">
         {hint ??
           (open.length === 0
             ? 'Add a bank account first to track where this rent lands.'

@@ -53,7 +53,7 @@ const TOOLTIP_STYLE = {
 const TOOLTIP_LABEL_STYLE = {
   color: 'hsl(var(--muted-foreground))',
   marginBottom: 4,
-  fontSize: 10,
+  fontSize: 11,
   textTransform: 'uppercase',
   letterSpacing: '0.1em',
 } as const;
@@ -121,14 +121,14 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Protection
             </p>
             <CardTitle className="mt-1">Cover, gaps and what falls due</CardTitle>
           </div>
           {data && (
             <div className="text-right">
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                 Household cover gap
               </p>
               <Money
@@ -191,7 +191,7 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
             {/* ── Uncovered members, called out ahead of everything else ── */}
             {uncovered.length > 0 && (
               <div className="rounded-lg border border-negative/45 bg-negative/[0.07] p-3.5">
-                <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-kerned text-negative">
+                <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-kerned text-negative">
                   <ShieldX className="h-3.5 w-3.5" strokeWidth={2} />
                   {uncovered.length === 1
                     ? '1 member has no life cover at all'
@@ -256,7 +256,7 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
                 <XAxis
                   type="number"
                   tick={{
-                    fontSize: 10,
+                    fontSize: 11,
                     fill: 'hsl(var(--muted-foreground))',
                     fontFamily: 'JetBrains Mono',
                   }}
@@ -339,7 +339,7 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
                           <span className="inline-flex items-center gap-2">
                             <span className="text-foreground">{m.label}</span>
                             {m.hasNoCover === true && (
-                              <span className="inline-flex items-center whitespace-nowrap gap-1 rounded-full border border-negative/45 bg-negative/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-negative">
+                              <span className="inline-flex items-center whitespace-nowrap gap-1 rounded-full border border-negative/45 bg-negative/10 px-1.5 py-px text-[11px] font-medium uppercase tracking-kerned text-negative">
                                 <AlertTriangle className="h-2.5 w-2.5" strokeWidth={2.2} />
                                 No cover
                               </span>
@@ -388,14 +388,14 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
                         </td>
                         <td className="px-1 py-2 text-right text-muted-foreground">
                           <Money>{formatINR(l.totalLiabilities)}</Money>
-                          <span className="ml-1.5 text-[10px] uppercase tracking-kerned text-muted-foreground/70">
+                          <span className="ml-1.5 text-[11px] uppercase tracking-kerned text-muted-foreground/70">
                             {l.loanCount} loan{l.loanCount === 1 ? '' : 's'}
                           </span>
                         </td>
                         <td className="px-1 py-2 text-right text-muted-foreground">
                           <Money>{formatINR(l.monthlyEmi)}</Money>
                           {isPositiveMoney(l.creditCardOutstanding) && (
-                            <div className="text-[10.5px] text-negative/85">
+                            <div className="text-[11.5px] text-negative/85">
                               + <Money>{formatINR(l.creditCardOutstanding)}</Money> on cards
                             </div>
                           )}
@@ -409,7 +409,7 @@ export function FamilyProtectionCard({ data, isLoading, isError }: FamilyProtect
 
             {/* ── Renewals ─────────────────────────────────────────────── */}
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                 Upcoming renewals
               </p>
               {renewals.length === 0 ? (
@@ -471,7 +471,7 @@ function Th({ children, align }: { children: ReactNode; align: 'left' | 'right' 
   return (
     <th
       className={cn(
-        'px-1 py-2 text-[10px] font-medium uppercase tracking-kerned text-muted-foreground',
+        'px-1 py-2 text-[11px] font-medium uppercase tracking-kerned text-muted-foreground',
         align === 'left' ? 'text-left' : 'text-right',
       )}
     >

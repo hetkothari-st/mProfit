@@ -53,7 +53,7 @@ export function LinkedAccountsView({ data }: { data: unknown }) {
                 <div className="text-sm font-semibold text-foreground">
                   {asString(fip['fipName']) ?? '—'}
                 </div>
-                <div className="text-[10.5px] font-mono text-muted-foreground mt-0.5">
+                <div className="text-[11.5px] font-mono text-muted-foreground mt-0.5">
                   {asString(fip['fipId']) ?? ''}
                 </div>
               </div>
@@ -97,14 +97,14 @@ function LinkedAccountRow({ account }: { account: Record<string, unknown> }) {
               {fetched ? 'Fetched' : 'Pending'}
             </Pill>
           </div>
-          <div className="text-[10.5px] font-mono text-muted-foreground mt-1">
+          <div className="text-[11.5px] font-mono text-muted-foreground mt-1">
             Folio {asString(account['maskedFolioNo']) ?? '—'}
           </div>
         </div>
         <div className="text-right">
           <div className="text-sm font-semibold tabular-nums">{fmtMoney(cur)}</div>
           <div
-            className={`text-[10.5px] tabular-nums ${
+            className={`text-[11.5px] tabular-nums ${
               toneFor(typeof cur === 'number' && typeof cost === 'number' ? cur - cost : 0) === 'positive'
                 ? 'text-positive'
                 : 'text-negative'
@@ -146,7 +146,7 @@ function LinkedAccountRow({ account }: { account: Record<string, unknown> }) {
       </div>
 
       {asString(account['latestConsentPurposeText']) && (
-        <div className="mt-2 text-[10.5px] text-muted-foreground italic">
+        <div className="mt-2 text-[11.5px] text-muted-foreground italic">
           “{asString(account['latestConsentPurposeText'])}”
         </div>
       )}
@@ -167,7 +167,7 @@ function Detail({
     <div className="flex items-start gap-2 min-w-0">
       <Icon className="h-3.5 w-3.5 mt-0.5 text-muted-foreground/70 flex-shrink-0" strokeWidth={1.7} />
       <div className="min-w-0">
-        <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">{label}</div>
+        <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">{label}</div>
         <div className="text-foreground truncate">{children}</div>
       </div>
     </div>

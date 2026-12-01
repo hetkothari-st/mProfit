@@ -334,7 +334,7 @@ export function MutualFundsPage() {
               })}
             </div>
             {recentImports.some((j) => j.status === 'PROCESSING' || j.status === 'PENDING') && (
-              <p className="text-[10px] text-muted-foreground mt-3">
+              <p className="text-[11px] text-muted-foreground mt-3">
                 Parsing in progress — this can take 10-30 seconds for large CAS files.
               </p>
             )}

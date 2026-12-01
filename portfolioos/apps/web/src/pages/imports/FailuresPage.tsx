@@ -489,12 +489,12 @@ function FeedFailures() {
                             feed and is fixed somewhere else, so it says so
                             rather than blending into the list. */}
                         {row.kind === 'SCORING' && (
-                          <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
+                          <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[11px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
                             Scoring
                           </span>
                         )}
                       </div>
-                      <div className="font-mono text-[10.5px] text-muted-foreground">
+                      <div className="font-mono text-[11.5px] text-muted-foreground">
                         {row.feed}
                         {row.check ? ` · ${row.check}` : ''}
                       </div>
