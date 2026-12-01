@@ -63,6 +63,7 @@ export function PortfolioGroupDetailPage() {
       </Button>
 
       <PageHeader
+        infoKey="detail.group"
         eyebrow="Group"
         title={group?.name ?? 'Portfolio group'}
         description={group?.description ?? undefined}

@@ -118,6 +118,7 @@ export function PortfolioDetailPage() {
       </Button>
 
       <PageHeader
+        infoKey="detail.portfolio"
         title={portfolio?.name ?? 'Portfolio'}
         description={portfolio?.description ?? undefined}
         actions={

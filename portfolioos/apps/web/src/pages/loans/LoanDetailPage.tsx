@@ -1126,6 +1126,7 @@ export function LoanDetailPage() {
     <div>
       <BackToLoans />
       <PageHeader
+        infoKey="detail.loan"
         title={loan.lenderName}
         description={`${LOAN_TYPE_LABELS[loan.loanType] ?? loan.loanType} loan · ${loan.borrowerName}${loan.accountNumber ? ` · ●●●● ${loan.accountNumber.slice(-4)}` : ''}`}
         actions={

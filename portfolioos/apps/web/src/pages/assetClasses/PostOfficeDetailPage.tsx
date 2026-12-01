@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -693,7 +694,10 @@ export function PostOfficeDetailPage() {
                     <span className="text-accent/30">·</span>
                     <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground leading-none">№ {certNo}</span>
                   </div>
-                  <h1 className="font-display text-3xl sm:text-4xl mt-1 leading-tight truncate">{holding.assetName}</h1>
+                  <div className="mt-1 flex min-w-0 items-center gap-2">
+                    <h1 className="font-display text-3xl sm:text-4xl leading-tight truncate">{holding.assetName}</h1>
+                    <FeatureInfo id="detail.po" />
+                  </div>
                   <p className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span>{cfg.fullName}</span>
                     {tenureMonths && <><span className="text-muted-foreground/40">·</span><span>{tenureMonths}-month term</span></>}

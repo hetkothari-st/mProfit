@@ -272,6 +272,7 @@ export function VehicleDetailPage() {
       </div>
 
       <PageHeader
+        infoKey="detail.vehicle"
         title={
           <span className="flex items-center gap-2">
             <span className="font-mono">{vehicle.registrationNo}</span>

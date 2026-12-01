@@ -61,7 +61,7 @@ function WizardBody() {
 
   return (
     <div ref={ref} className="min-w-0 space-y-4">
-      <PageHeader eyebrow="Will Maker" title={meta.label} />
+      <PageHeader eyebrow="Will Maker" title={meta.label} infoKey="detail.willstep" />
       <WillStepper current={meta.n} wide={width >= 900} onSelect={(n) => void go(n, n < meta.n)} />
       {draft.conflict && (
         <Card role="alert" className="flex flex-wrap items-center justify-between gap-2 border-warning/40 bg-warning/10 p-3 text-sm text-foreground">

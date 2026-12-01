@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { AutoFitText } from '@/components/ui/AutoFitText';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -355,6 +356,7 @@ export function LoanGivenDetailPage() {
                 <h1 className="truncate font-display text-[26px] leading-tight">
                   {loan.borrowerName}
                 </h1>
+                <FeatureInfo id="detail.loangiven" />
                 <LoanGivenStatusBadge status={loan.status} />
               </div>
               <p className="mt-0.5 text-sm text-muted-foreground">

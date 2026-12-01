@@ -234,6 +234,7 @@ export function FamilyMemberPage() {
       <BackLink />
 
       <PageHeader
+        infoKey="detail.member"
         eyebrow={familyName ? `${familyName} · Member` : 'Family member'}
         title={
           <span className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1">

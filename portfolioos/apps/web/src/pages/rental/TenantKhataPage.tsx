@@ -421,6 +421,7 @@ export function TenantKhataPage() {
   return (
     <div>
       <PageHeader
+        infoKey="detail.tenant"
         title={
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm" className="-ml-2">

@@ -20,6 +20,7 @@ export function WillExecutePage() {
   return (
     <div className="space-y-4 pb-24">
       <PageHeader
+        infoKey="detail.willsign"
         eyebrow="Will Maker"
         title="Sign and store your will"
         description="Step 9: sign your will the right way, then keep a copy of the signed will here."

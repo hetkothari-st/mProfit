@@ -1019,6 +1019,7 @@ export function RentalDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        infoKey="detail.rental"
         title={
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm" className="-ml-2">

@@ -447,6 +447,7 @@ export function CreditCardDetailPage() {
   return (
     <div>
       <PageHeader
+        infoKey="detail.card"
         title={`${card.issuerBank} — ${card.cardName}`}
         description={`${card.network ? `${card.network} · ` : ''}${card.status.toLowerCase()}`}
         actions={

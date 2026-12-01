@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -533,9 +534,12 @@ export function GoldAssetDetailPage() {
                 </div>
               )}
               <div className="min-w-0">
-                <h1 className="text-[1.8rem] sm:text-[2.4rem] sm:text-[3.2rem] font-bold leading-[1.05] tracking-tight break-words">
-                  {displayName || assetName}
-                </h1>
+                <div className="flex items-start gap-2">
+                  <h1 className="min-w-0 text-[1.8rem] sm:text-[2.4rem] sm:text-[3.2rem] font-bold leading-[1.05] tracking-tight break-words">
+                    {displayName || assetName}
+                  </h1>
+                  <FeatureInfo id="detail.gold" className="mt-2 sm:mt-3" />
+                </div>
                 {holding.isin && (
                   <p className="mt-2 text-[11px] tracking-[0.22em] uppercase text-muted-foreground/70 font-mono flex items-center gap-1.5">
                     <Hash className="h-3 w-3" />{holding.isin}

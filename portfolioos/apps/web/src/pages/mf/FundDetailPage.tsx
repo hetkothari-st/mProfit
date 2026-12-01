@@ -141,6 +141,7 @@ export function FundDetailPage() {
   return (
     <div>
       <PageHeader
+        infoKey="detail.fund"
         eyebrow="Mutual fund"
         title={
           data ? (
