@@ -105,7 +105,7 @@ export function PeopleStep({ payload, update, findings, today }: WillStepProps) 
         <PersonForm key={editing.id} initial={editing} others={people.filter((x) => x.id !== editing.id)} today={today} onSave={upsert} onCancel={() => setEditing(null)} />
       )}
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="beneficiaries">Beneficiaries</TabsTrigger>
           <TabsTrigger value="executor">Executor</TabsTrigger>
           <TabsTrigger value="guardian">Guardian</TabsTrigger>
