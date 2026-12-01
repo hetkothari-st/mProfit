@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, FileDown, Loader2, Receipt } from 'lucide-react';
@@ -100,7 +101,7 @@ export function DashboardTaxStrip() {
             <Receipt className="h-[18px] w-[18px]" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-[14px] font-semibold leading-tight">Tax this year</p>
+            <p className="text-[14px] font-semibold leading-tight">Tax this year <FeatureInfo id="dash.tax" className="ml-1 -my-1" /></p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">Financial year {fy}</p>
           </div>
         </div>
