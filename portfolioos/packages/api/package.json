@@ -73,6 +73,7 @@
     "twilio": "^6.1.2",
     "undici": "^6.28.1",
     "uuid": "^11.1.1",
+    "web-push": "^4.0.0",
     "yahoo-finance2": "^4.0.3",
     "zod": "^4.6.6"
   },
@@ -88,6 +89,7 @@
     "@types/pdf-parse": "^1.1.4",
     "@types/pdfkit": "^0.17.6",
     "@types/uuid": "^11.0.0",
+    "@types/web-push": "^3.6.4",
     "fast-xml-parser": "^5.11.2",
     "prisma": "^5.22.0",
     "tsx": "^4.23.15",

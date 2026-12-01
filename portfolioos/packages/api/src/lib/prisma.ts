@@ -172,6 +172,10 @@ export const USER_SCOPED_MODELS: ReadonlySet<string> = new Set([
   'LoanGiven',
   'CreditCard',
   'Income',
+  // Monthly "did it arrive?" answers + web-push subscriptions
+  // (20261201100000_income_receipts_push) — owner policy on both.
+  'IncomeReceipt',
+  'PushSubscription',
   'HealthScoreSnapshot',
   'AiChatSession',
   // MF analytics — the USER-SCOPED half only (docs/mf-analytics/05 §1).

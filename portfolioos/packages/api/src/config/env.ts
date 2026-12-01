@@ -257,6 +257,12 @@ const EnvSchema = z.object({
       'APP_ENCRYPTION_KEY_PREVIOUS must be base64 of exactly 32 bytes',
     ),
   SECRETS_KEY_PREVIOUS: z.string().min(32, 'SECRETS_KEY_PREVIOUS must be at least 32 characters').optional(),
+  // Web push (salary "received?" prompts). Generate once with
+  // `npx web-push generate-vapid-keys`. Unset = push is switched off and the
+  // in-app popup + alert still work.
+  VAPID_PUBLIC_KEY: z.string().min(20).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(20).optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin.everypaisa@gmail.com'),
 });
 
 /**

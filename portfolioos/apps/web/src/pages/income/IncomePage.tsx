@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Loader2, Plus, IndianRupee, Trash2, Pencil, CalendarClock } from 'lucide-react';
+import { Bell, Loader2, Plus, IndianRupee, Trash2, Pencil, CalendarClock, Undo2 } from 'lucide-react';
+import { disablePush, enablePush, pushSupported, thisDeviceSubscribed } from '@/lib/webPush';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -89,6 +90,8 @@ export function IncomePage() {
         </Card>
       )}
 
+      {(incomes ?? []).some((i) => i.type === 'SALARY' || i.type === 'RENTAL') && <PushCard />}
+
       {active.length > 0 && (
         <Section title="Active">
           <Grid incomes={active} onEdit={openEdit} onDelete={(id) => removeMut.mutate(id)} />
@@ -100,6 +103,8 @@ export function IncomePage() {
           <Grid incomes={inactive} onEdit={openEdit} onDelete={(id) => removeMut.mutate(id)} />
         </Section>
       )}
+
+      <ReceiptHistory />
 
       {dialogOpen && (
         <IncomeDialog
@@ -118,6 +123,96 @@ export function IncomePage() {
         />
       )}
     </div>
+  );
+}
+
+/** Opt this browser in to a push notification when a salary or rent day passes. */
+function PushCard() {
+  const qc = useQueryClient();
+  const supported = pushSupported();
+  const { data: cfg } = useQuery({ queryKey: ['income', 'push-config'], queryFn: () => incomeApi.pushConfig(), staleTime: 60_000 });
+  const { data: here, refetch } = useQuery({ queryKey: ['income', 'push-here'], queryFn: thisDeviceSubscribed, staleTime: 0 });
+
+  const toggle = useMutation({
+    mutationFn: async () => (here ? (await disablePush(), 'off' as const) : enablePush()),
+    onSuccess: (r) => {
+      if (r === 'denied') toast.error('Notifications are blocked for this site. Allow them in your browser settings, then try again.');
+      else if (r === 'unsupported') toast.error('This browser cannot receive push notifications.');
+      else if (r === 'unavailable') toast.error('Push is not switched on for this app yet.');
+      else toast.success(r === 'off' ? 'Notifications turned off on this device' : 'Notifications turned on for this device');
+      void refetch();
+      void qc.invalidateQueries({ queryKey: ['income', 'push-config'] });
+    },
+    onError: (e) => toast.error(apiErrorMessage(e)),
+  });
+
+  if (!cfg) return null;
+  const off = !cfg.publicKey || !supported;
+  return (
+    <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 ring-1 ring-accent/30">
+        <Bell className="h-4 w-4 text-accent-ink" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-medium">Ask me when my salary or rent is due</p>
+        <p className="text-[12px] text-muted-foreground">
+          {off
+            ? !supported
+              ? 'This browser cannot show push notifications. You will still get the pop-up and an alert here.'
+              : 'Push notifications are not switched on yet. You will still get the pop-up and an alert here.'
+            : 'A notification on this device on pay day, with a pop-up here asking if it arrived.'}
+        </p>
+      </div>
+      {!off && (
+        <Button variant={here ? 'outline' : 'default'} size="sm" onClick={() => toggle.mutate()} disabled={toggle.isPending}>
+          {toggle.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+          {here ? 'Turn off' : 'Turn on'}
+        </Button>
+      )}
+    </Card>
+  );
+}
+
+/** Months you answered, newest first, with an undo for a "yes" tapped by mistake. */
+function ReceiptHistory() {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ['income', 'receipts', 'history'], queryFn: () => incomeApi.receiptHistory() });
+  const undo = useMutation({
+    mutationFn: (id: string) => incomeApi.undoReceipt(id),
+    onSuccess: () => {
+      toast.success('Undone. It will ask again.');
+      void qc.invalidateQueries({ queryKey: ['income'] });
+      void qc.invalidateQueries({ queryKey: ['bank-accounts'] });
+    },
+    onError: (e) => toast.error(apiErrorMessage(e)),
+  });
+  if (!data || data.length === 0) return null;
+  return (
+    <Section title="Received each month">
+      <Card className="divide-y divide-border">
+        {data.map((r) => (
+          <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-medium">{r.sourceName}</p>
+              <p className="text-[12px] text-muted-foreground">
+                {new Date(`${r.forMonth}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+                {r.status === 'RECEIVED' && r.receivedOn ? ` · received ${r.receivedOn.split('-').reverse().join('/')}` : ''}
+              </p>
+            </div>
+            {r.status === 'RECEIVED' ? (
+              <>
+                <span className="numeric-display text-[14px] font-semibold text-positive">{formatINR(r.receivedAmount ?? r.expectedAmount)}</span>
+                <Button variant="ghost" size="sm" onClick={() => undo.mutate(r.id)} disabled={undo.isPending} title="Undo">
+                  <Undo2 className="h-4 w-4" /> Undo
+                </Button>
+              </>
+            ) : (
+              <Badge variant="outline" className="text-[11px]">Skipped</Badge>
+            )}
+          </div>
+        ))}
+      </Card>
+    </Section>
   );
 }
 

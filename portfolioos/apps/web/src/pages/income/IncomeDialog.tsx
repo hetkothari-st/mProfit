@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { incomeApi, type IncomeDTO, type IncomeInput, type IncomeType, type IncomeSuggestion } from '@/api/income.api';
 import { INCOME_TYPE_LABEL, INCOME_TYPE_SOURCE_LABEL, INCOME_TYPE_SOURCE_PLACEHOLDER } from './incomeTypeMeta';
+import { bankAccountsApi } from '@/api/bankAccounts.api';
 import { apiErrorMessage } from '@/api/client';
 import { formatINR, toDecimal } from '@everypaisa/shared';
 
@@ -36,6 +37,16 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
   const [payDay, setPayDay] = useState(existing?.payDay ?? 1);
   const [isActive, setIsActive] = useState(existing?.isActive ?? true);
   const [notes, setNotes] = useState(existing?.notes ?? '');
+  const [bankAccountId, setBankAccountId] = useState(existing?.bankAccountId ?? '');
+
+  const prompted = type === 'SALARY' || type === 'RENTAL';
+  const { data: banks } = useQuery({
+    queryKey: ['bank-accounts'],
+    queryFn: () => bankAccountsApi.list(),
+    enabled: prompted,
+    staleTime: 60_000,
+  });
+  const activeBanks = (banks ?? []).filter((b) => b.status !== 'CLOSED');
 
   const canSuggest = SUGGESTABLE_TYPES.includes(type);
   const { data: suggestions, isLoading: suggestionsLoading } = useQuery({
@@ -73,6 +84,7 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
       payDay,
       isActive,
       notes: notes.trim() || null,
+      bankAccountId: prompted ? bankAccountId || null : null,
     });
   };
 
@@ -164,7 +176,9 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
               </p>
             </div>
             <div>
-              <Label htmlFor="payDay">Typical credit day</Label>
+              <Label htmlFor="payDay">
+                {type === 'SALARY' ? 'Salary date (day of month)' : type === 'RENTAL' ? 'Rent date (day of month)' : 'Typical credit day'}
+              </Label>
               <Input
                 id="payDay"
                 type="number"
@@ -174,9 +188,28 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
                 onChange={(e) => setPayDay(Number(e.target.value))}
                 className="mt-1"
               />
-              <p className="text-[11px] text-muted-foreground mt-0.5">Day of month this is usually credited</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                {type === 'RENTAL'
+                  ? 'From next month we ask on this day whether it arrived. If you track this rent in the Rental section, you are asked there instead.'
+                  : prompted
+                  ? 'From next month we ask you on this day whether it arrived.'
+                  : 'Day of month this is usually credited'}
+              </p>
             </div>
           </div>
+
+          {prompted && (
+            <div>
+              <Label htmlFor="incomeBank">Credited to</Label>
+              <Select id="incomeBank" className="mt-1" value={bankAccountId} onChange={(e) => setBankAccountId(e.target.value)}>
+                <option value="">Not sure yet</option>
+                {activeBanks.map((b) => (
+                  <option key={b.id} value={b.id}>{b.bankName} ····{b.last4}</option>
+                ))}
+              </Select>
+              <p className="text-[11px] text-muted-foreground mt-0.5">The account your bank balance and books are updated for when you say yes.</p>
+            </div>
+          )}
 
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
