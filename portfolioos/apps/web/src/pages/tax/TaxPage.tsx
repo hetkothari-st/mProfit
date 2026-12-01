@@ -1,3 +1,5 @@
+import type { FeatureInfoKey } from '@/lib/featureInfo';
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { AutoFitText } from '@/components/ui/AutoFitText';
 import { useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -574,18 +576,18 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
       )}
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className="text-[12.5px] text-muted-foreground">Total realised gain · FY {data.financialYear}</p>
+        <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">Total realised gain · FY {data.financialYear} <FeatureInfo id="tax.realised" /></p>
         <p className={cn('mt-1 break-words text-[32px] font-semibold leading-tight tabular-nums tracking-tight sm:text-[40px]', signTone(data.totalRealisedGain))}>
           {inr(data.totalRealisedGain)}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
-            <p className="text-[12px] text-muted-foreground">Estimated tax</p>
+            <p className="flex items-center gap-1 text-[12px] text-muted-foreground">Estimated tax <FeatureInfo id="tax.esttax" /></p>
             <AutoFitText className="mt-1"><p className="text-[19px] font-semibold tabular-nums">{inr(data.totalEstimatedTax)}</p></AutoFitText>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">Excludes surcharge & cess</p>
           </div>
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
-            <p className="text-[12px] text-muted-foreground">Effective rate</p>
+            <p className="flex items-center gap-1 text-[12px] text-muted-foreground">Effective rate <FeatureInfo id="tax.effrate" /></p>
             <p className="mt-1 text-[19px] font-semibold tabular-nums">{effective}</p>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">Tax / realised gain</p>
           </div>
@@ -594,7 +596,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
 
       <section className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="px-4 pb-3 pt-4 sm:px-5">
-          <h2 className="text-[15px] font-semibold">Capital gains breakdown</h2>
+          <div className="flex items-center gap-2"><h2 className="text-[15px] font-semibold">Capital gains breakdown</h2><FeatureInfo id="tax.breakdown" /></div>
           <p className="mt-0.5 text-[12px] text-muted-foreground">By section of the Income-tax Act</p>
         </div>
 
@@ -656,7 +658,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
             )}
             {hasCarry && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1">Losses to carry forward</span>
+                <span className="mr-1">Losses to carry forward</span><FeatureInfo id="tax.carry" className="mr-1" />
                 {carry
                   .filter((c) => !isZeroMoney(c.v))
                   .map((c) => (
@@ -671,7 +673,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-        <h2 className="text-[15px] font-semibold">Other income</h2>
+        <div className="flex items-center gap-2"><h2 className="text-[15px] font-semibold">Other income</h2><FeatureInfo id="tax.otherincome" /></div>
         <p className="mt-0.5 text-[12px] text-muted-foreground">Taxed at your slab, outside the estimate above</p>
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
@@ -747,21 +749,34 @@ function Tile({
   );
 }
 
+const GAIN_INFO: Record<string, FeatureInfoKey> = {
+  'Short-Term Capital Gains': 'tax.stcg',
+  'Long-Term Capital Gains': 'tax.ltcg',
+  'Intraday (Sec. 43(5) Speculative)': 'tax.intraday',
+  'Schedule 112A · LTCG on listed equity / equity MF': 'tax.s112a',
+  'Schedule 112 · LTCG on other assets (with indexation)': 'tax.s112',
+};
+
 function Panel({
   title,
   subtitle,
   children,
   flush,
+  info,
 }: {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   children: React.ReactNode;
   flush?: boolean;
+  info?: FeatureInfoKey;
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="px-4 pb-3 pt-4 sm:px-5">
-        <h2 className="text-[15px] font-semibold leading-snug">{title}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-[15px] font-semibold leading-snug">{title}</h2>
+          {info && <FeatureInfo id={info} />}
+        </div>
         {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
       </div>
       <div className={flush ? '' : 'px-4 pb-4 sm:px-5'}>{children}</div>
@@ -888,7 +903,7 @@ function GainsView({
         </Alert>
       )}
 
-      <Panel title={kind} subtitle={`${data.count} rows`} flush>
+      <Panel title={kind} subtitle={`${data.count} rows`} flush info={GAIN_INFO[kind]}>
         <div className="grid grid-cols-2 gap-2.5 px-4 pb-4 sm:px-5 lg:grid-cols-5">
           <Tile label="Total gain" value={`${inr(data.totalGain)}`} tone={signTone(data.totalGain)} />
           {data.exemptionLimit && <Tile label="Exemption" value={`${inr(data.exemptionLimit)}`} />}
@@ -1014,7 +1029,7 @@ function Schedule43View({ data, loading }: { data: Schedule43Report | undefined;
   const ns = data.nonSpeculative;
   return (
     <div className="space-y-4">
-      <Panel title="F&O Schedule 43 / ITR-3 Schedule BP" subtitle={`FY ${data.financialYear}`}>
+      <Panel title="F&O Schedule 43 / ITR-3 Schedule BP" subtitle={`FY ${data.financialYear}`} info="tax.fo">
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
           <Tile label="Gross profit" value={`${inr(ns.grossProfit)}`} tone="text-positive" />
           <Tile label="Gross loss" value={`${inr(ns.grossLoss)}`} tone="text-negative" />
@@ -1034,7 +1049,7 @@ function Schedule43View({ data, loading }: { data: Schedule43Report | undefined;
         </div>
       </Panel>
 
-      <Panel title="Per-instrument breakdown" flush>
+      <Panel title="Per-instrument breakdown" flush info="tax.foinst">
         {isPhone ? (
           <ul className="space-y-2.5 border-t border-border/60 p-3.5">
             {data.perInstrumentRows.map((r, i) => (
@@ -1125,7 +1140,7 @@ function IncomeView({ data, loading }: { data: TaxIncomeReport | undefined; load
         <Tile label="Total" value={`${inr(data.total)}`} />
       </div>
 
-      <Panel title="Income this year" flush>
+      <Panel title="Income this year" flush info="tax.income">
         {isPhone ? (
           <ul className="divide-y divide-border/60 border-t border-border/60">
             {data.rows.map((r) => (
@@ -1244,7 +1259,7 @@ function HarvestView({ data, loading }: { data: TaxHarvestReport | undefined; lo
         />
       </div>
 
-      <Panel title="Harvest candidates" subtitle="Holdings sorted by unrealised loss" flush>
+      <Panel title="Harvest candidates" subtitle="Holdings sorted by unrealised loss" flush info="tax.harvest">
         {isPhone ? (
           <ul className="space-y-2.5 border-t border-border/60 p-3.5">
             {data.rows.map((r, i) => (
@@ -1533,7 +1548,7 @@ function GrandfatheringView({
       )}
 
       {/* Main list */}
-      <Panel title="Pre-31-Jan-2018 lots" subtitle={`${data.count} lots · FY ${fy} · Sec. 55(2)(ac) grandfathering`} flush>
+      <Panel title="Pre-31-Jan-2018 lots" subtitle={`${data.count} lots · FY ${fy} · Sec. 55(2)(ac) grandfathering`} flush info="tax.grandfather">
         {isPhone ? (
           <ul className="space-y-2.5 border-t border-border/60 p-3.5">
             {data.rows.map((r, i) => (

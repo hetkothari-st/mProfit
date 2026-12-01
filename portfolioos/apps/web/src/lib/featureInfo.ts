@@ -122,6 +122,25 @@ export const FEATURE_INFO = {
   'sub.splitsettings': e('Split settings', 'Preferences for shared expenses.', 'Sets defaults like currency and categories.', 'Saves setup time on every new expense.'),
   'sub.pfextension': e('Browser extension', 'Fetches PF data from your browser.', 'Reads your EPFO passbook with your permission.', 'Brings balances in without typing.'),
   'sub.mfscore': e('Fund score method', 'How funds are scored.', 'Explains each factor and its weight.', 'Shows why a fund got its grade.'),
+
+  // ── Tax and Analytics cards ───────────────────────────────────────────
+  'tax.realised': e('Total realised gain', 'Profit from assets you sold this year.', 'Adds up gains and losses on every sale in the financial year.', 'Shows the figure your tax is worked out on.'),
+  'tax.esttax': e('Estimated tax', 'Tax on your gains, before surcharge and cess.', 'Applies the capital gains rates to your realised gains.', 'Tells you roughly what to set aside.'),
+  'tax.effrate': e('Effective rate', 'The share of your gain that goes to tax.', 'Divides estimated tax by your realised gain.', 'Shows how heavily your gains are taxed overall.'),
+  'tax.carry': e('Losses to carry forward', 'Losses you can use against future gains.', 'Keeps short-term, long-term and speculative losses for later years.', 'Lets a loss today cut your tax in a future year.'),
+  'tax.breakdown': e('Capital gains breakdown', 'Your gains split by tax section.', 'Groups gains under the 111A, 112A, 112 and speculative rules.', 'Shows which rate applies to which part of your gain.'),
+  'tax.otherincome': e('Other income', 'Income taxed at your slab rate.', 'Totals dividends and interest outside the gains estimate.', 'Reminds you of income that is taxed separately.'),
+  'tax.stcg': e('Short-term capital gains', 'Profit on assets held for a short time.', 'Lists each sale with buy and sell dates, cost and gain.', 'Shows the gains taxed at the short-term rate.'),
+  'tax.ltcg': e('Long-term capital gains', 'Profit on assets held long enough to qualify.', 'Lists each sale with indexed cost where it applies.', 'Shows the gains eligible for lower long-term rates.'),
+  'tax.intraday': e('Intraday gains', 'Same-day buy and sell trades.', 'Lists speculative gains and losses taxed as business income.', 'Keeps day-trading results apart from investments.'),
+  'tax.s112a': e('Schedule 112A', 'The ITR schedule for listed equity gains.', 'Lays out each sale in the columns the filing form expects.', 'Lets you copy figures straight into your return.'),
+  'tax.s112': e('Schedule 112', 'The ITR schedule for other long-term gains.', 'Lists sales with indexation in the filing layout.', 'Gets non-equity gains ready for your return.'),
+  'tax.fo': e('F&O schedule', 'Your futures and options results for filing.', 'Totals turnover and profit in the ITR-3 business format.', 'Gives your accountant the numbers for Schedule BP.'),
+  'tax.foinst': e('Per-instrument breakdown', 'F&O results by contract.', 'Shows profit and loss for each instrument you traded.', 'Shows which trades made or lost the money.'),
+  'tax.income': e('Income this year', 'Dividends and interest you earned.', 'Lists each receipt with its date and amount.', 'Helps you report income and check TDS.'),
+  'tax.harvest': e('Harvest candidates', 'Holdings sitting on a loss.', 'Ranks them by unrealised loss that could offset your gains.', 'Shows where selling could lower this year’s tax.'),
+  'tax.grandfather': e('Pre-2018 lots', 'Shares bought before 31 January 2018.', 'Uses their value on that date as the cost, where it is higher.', 'Stops you paying tax on gains made before the rule began.'),
+  'analytics.tax': e('Tax', 'Your tax position for the year.', 'Shows advance tax due and loss-harvesting options.', 'Helps you plan tax before the year ends.'),
 } as const satisfies Record<string, FeatureInfoEntry>;
 
 export type FeatureInfoKey = keyof typeof FEATURE_INFO;

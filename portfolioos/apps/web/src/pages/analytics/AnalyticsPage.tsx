@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -191,7 +192,7 @@ export function AnalyticsPage() {
 
           {/* What the tax year costs, and what can still be done about it */}
           <div className="flex items-center justify-between gap-3 flex-wrap pt-2">
-            <h2 className="font-display text-[20px] leading-none tracking-tight">Tax</h2>
+            <div className="flex items-center gap-2"><h2 className="font-display text-[20px] leading-none tracking-tight">Tax</h2><FeatureInfo id="analytics.tax" /></div>
             <FinancialYearSelect fy={fy} onChange={setFy} className="w-36" />
           </div>
           <AdvanceTaxCard fy={fy} />
