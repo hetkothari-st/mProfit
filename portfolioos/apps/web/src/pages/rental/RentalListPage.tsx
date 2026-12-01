@@ -365,7 +365,7 @@ function PropertyCard({
 
         {/* TICKET STUB — type label band */}
         <div
-          className="relative px-5 py-2.5 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] font-medium"
+          className="relative px-5 py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.22em] font-medium"
           style={stripeStyle}
         >
           <span className="flex items-center gap-2">
