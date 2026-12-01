@@ -105,7 +105,7 @@ export function KpiTile({
 }) {
   return (
     <div className="rounded-xl border border-border/70 bg-card/40 p-4">
-      <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+      <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
         {label}
       </div>
       <div className={`mt-1 text-[22px] font-semibold tabular-nums leading-tight ${TONE_CLASS[tone]}`}>
@@ -197,7 +197,7 @@ export function Pill({
         return 'bg-muted text-muted-foreground ring-1 ring-border';
     }
   })();
-  const sizeCls = size === 'xs' ? 'text-[10px] px-1.5 py-0.5' : 'text-[11px] px-2 py-0.5';
+  const sizeCls = size === 'xs' ? 'text-[11px] px-1.5 py-0.5' : 'text-[11px] px-2 py-0.5';
   return (
     <span
       className={`inline-flex items-center rounded-full font-medium uppercase tracking-wide ${sizeCls} ${cls}`}

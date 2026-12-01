@@ -59,7 +59,7 @@ export function GeneralInsuranceView({ data }: { data: unknown }) {
                 <div className="text-sm font-semibold text-foreground">
                   {asString(fip['fipName']) ?? '—'}
                 </div>
-                <div className="text-[10.5px] font-mono text-muted-foreground mt-0.5">
+                <div className="text-[11.5px] font-mono text-muted-foreground mt-0.5">
                   {asString(fip['fipId']) ?? ''}
                 </div>
               </div>
@@ -108,7 +108,7 @@ function GeneralPolicyRow({ account }: { account: Record<string, unknown> }) {
               {fetched ? 'Fetched' : 'Pending'}
             </Pill>
           </div>
-          <div className="text-[10.5px] font-mono text-muted-foreground mt-1">
+          <div className="text-[11.5px] font-mono text-muted-foreground mt-1">
             {asString(policy['policyNumber']) ?? asString(account['maskedPolicyNumber']) ?? '—'}
             {asString(policy['uinNumber']) ? ` · UIN ${asString(policy['uinNumber'])}` : ''}
           </div>
@@ -122,7 +122,7 @@ function GeneralPolicyRow({ account }: { account: Record<string, unknown> }) {
           <div className="text-sm font-semibold tabular-nums">
             {fmtMoney(policy['sumInsured'])}
           </div>
-          <div className="text-[10.5px] text-muted-foreground">Sum insured</div>
+          <div className="text-[11.5px] text-muted-foreground">Sum insured</div>
         </div>
       </div>
 
@@ -152,7 +152,7 @@ function GeneralPolicyRow({ account }: { account: Record<string, unknown> }) {
 
       {covers.length > 0 && (
         <div className="mt-3">
-          <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-1.5">
+          <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-1.5">
             Covers ({covers.length})
           </div>
           <div className="space-y-1.5">
@@ -165,7 +165,7 @@ function GeneralPolicyRow({ account }: { account: Record<string, unknown> }) {
 
       {vehicles.length > 0 && (
         <div className="mt-3">
-          <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-1.5">
+          <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-1.5">
             Insured vehicles
           </div>
           <div className="space-y-1.5">
@@ -194,11 +194,11 @@ function CoverRow({ cover }: { cover: Record<string, unknown> }) {
         </span>
       </div>
       {asString(cover['coverDescription']) && (
-        <div className="text-[10.5px] text-muted-foreground mt-0.5 ml-5">
+        <div className="text-[11.5px] text-muted-foreground mt-0.5 ml-5">
           {asString(cover['coverDescription'])}
         </div>
       )}
-      <div className="mt-1 ml-5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10.5px] text-muted-foreground">
+      <div className="mt-1 ml-5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-muted-foreground">
         <span>Premium {fmtMoney(cover['premiumAmount'])}</span>
         <span>·</span>
         <span>
@@ -225,11 +225,11 @@ function VehicleRow({ vehicle }: { vehicle: Record<string, unknown> }) {
             {asString(vehicle['make'])} {asString(vehicle['model'])}
           </span>
           <span className="text-muted-foreground">·</span>
-          <span className="font-mono text-[10.5px] text-muted-foreground">
+          <span className="font-mono text-[11.5px] text-muted-foreground">
             {asString(vehicle['registrationNumber']) ?? '—'}
           </span>
         </div>
-        <div className="text-[10.5px] text-muted-foreground flex flex-wrap gap-x-3">
+        <div className="text-[11.5px] text-muted-foreground flex flex-wrap gap-x-3">
           {asString(vehicle['manufacturingYear']) && (
             <span>Yr {asString(vehicle['manufacturingYear'])}</span>
           )}
@@ -259,7 +259,7 @@ function Field({
     <div className="flex items-start gap-2 min-w-0">
       <Icon className="h-3.5 w-3.5 mt-0.5 text-muted-foreground/70 flex-shrink-0" strokeWidth={1.7} />
       <div className="min-w-0">
-        <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">{label}</div>
+        <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">{label}</div>
         <div className="text-foreground truncate">{children}</div>
       </div>
     </div>

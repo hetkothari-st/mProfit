@@ -284,7 +284,7 @@ export function FamilyTreeBoard({
                   backgroundColor: `hsl(${branchHsl(stub.branch)} / 0.13)`,
                   borderColor: `hsl(${branchHsl(stub.branch)} / 0.3)`,
                 }}
-                className="absolute grid h-[22px] place-items-center rounded-full border text-[10.5px] font-semibold lowercase tracking-[0.01em]"
+                className="absolute grid h-[22px] place-items-center rounded-full border text-[11.5px] font-semibold lowercase tracking-[0.01em]"
               >
                 {stub.label}
               </span>
@@ -360,7 +360,7 @@ function Row({
               top: row.y + ROW_H / 2 - 11,
               width: chipWidth(row.spouseLabel!),
             }}
-            className="absolute grid h-[22px] place-items-center rounded-full border border-[hsl(var(--tree-spouse)/0.3)] bg-[hsl(var(--tree-spouse)/0.13)] text-[10.5px] font-semibold lowercase tracking-[0.01em] text-[hsl(var(--tree-spouse))]"
+            className="absolute grid h-[22px] place-items-center rounded-full border border-[hsl(var(--tree-spouse)/0.3)] bg-[hsl(var(--tree-spouse)/0.13)] text-[11.5px] font-semibold lowercase tracking-[0.01em] text-[hsl(var(--tree-spouse))]"
           >
             {row.spouseLabel}
           </span>

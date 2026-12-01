@@ -81,7 +81,7 @@ export function IncomePage() {
             <IndianRupee className="h-5 w-5 text-positive" strokeWidth={1.8} />
           </span>
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
               Total active monthly income
             </p>
             <p className="numeric-display text-2xl font-semibold">{formatINR(totalMonthly.toString())}</p>
@@ -157,9 +157,9 @@ function Grid({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] w-fit">{INCOME_TYPE_LABEL[i.type]}</Badge>
+              <Badge variant="outline" className="text-[11px] w-fit">{INCOME_TYPE_LABEL[i.type]}</Badge>
               {!i.isActive && (
-                <Badge variant="outline" className="text-[10px] w-fit">Inactive</Badge>
+                <Badge variant="outline" className="text-[11px] w-fit">Inactive</Badge>
               )}
             </div>
           </CardHeader>

@@ -179,7 +179,7 @@ export function BenchmarkTrailingView({ data }: { data: unknown }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/30 text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+              <tr className="border-b bg-muted/30 text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                 <th className="px-3 py-2 text-left font-medium">Benchmark</th>
                 {presentRanges.map((r) => (
                   <th key={r} className="px-3 py-2 text-right font-medium">
@@ -200,7 +200,7 @@ export function BenchmarkTrailingView({ data }: { data: unknown }) {
                       />
                       <div className="min-w-0">
                         <div className="font-medium text-sm">{b.name}</div>
-                        <div className="text-[10.5px] font-mono text-muted-foreground">
+                        <div className="text-[11.5px] font-mono text-muted-foreground">
                           {b.code}
                           {b.asOf ? ` · as of ${fmtDate(b.asOf)}` : ''}
                         </div>
@@ -226,7 +226,7 @@ export function BenchmarkTrailingView({ data }: { data: unknown }) {
                           {ret != null ? `${ret.toFixed(2)}%` : '—'}
                         </div>
                         {abs != null && (
-                          <div className="text-[10.5px] text-muted-foreground tabular-nums">
+                          <div className="text-[11.5px] text-muted-foreground tabular-nums">
                             {shortInr(abs)}
                           </div>
                         )}
@@ -285,7 +285,7 @@ export function BenchmarkP2PView({ data }: { data: unknown }) {
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-semibold text-sm">{item.name}</div>
-                  <div className="text-[10.5px] font-mono text-muted-foreground">
+                  <div className="text-[11.5px] font-mono text-muted-foreground">
                     {item.code}
                   </div>
                 </div>

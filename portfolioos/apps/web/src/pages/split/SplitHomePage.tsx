@@ -55,7 +55,7 @@ function GroupRow({ g }: { g: SplitGroupDto }) {
         <div className="min-w-0">
           <p className="font-medium truncate">
             {g.name}
-            {g.archivedAt && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">Archived</span>}
+            {g.archivedAt && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium uppercase text-muted-foreground">Archived</span>}
           </p>
           <p className="text-xs text-muted-foreground">{g.members.filter((m) => !m.leftAt).length} people · {g.baseCurrency}</p>
         </div>

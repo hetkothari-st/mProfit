@@ -168,7 +168,7 @@ function PhotoCarousel({
                   />
                 ))}
               </div>
-              <div className="absolute top-3 right-3 bg-black/50 backdrop-blur text-white text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 rounded-full font-medium">
+              <div className="absolute top-3 right-3 bg-black/50 backdrop-blur text-white text-[11px] tracking-[0.18em] uppercase px-2.5 py-1 rounded-full font-medium">
                 {idx + 1} / {photos.length}
               </div>
             </>
@@ -177,7 +177,7 @@ function PhotoCarousel({
       </div>
 
       {/* serial caption */}
-      <div className="mt-4 flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-muted-foreground/80 px-1">
+      <div className="mt-4 flex items-center justify-between text-[11px] tracking-[0.22em] uppercase text-muted-foreground/80 px-1">
         <span>Folio · {current?.fileName?.slice(0, 18) ?? 'Inventory'}</span>
         <span>{photos.length || 0} {photos.length === 1 ? 'image' : 'images'}</span>
       </div>
@@ -209,7 +209,7 @@ function AddPhotoButton({ onUpload, uploading }: { onUpload: (file: File) => voi
         <span className="h-6 w-6 rounded-full bg-background flex items-center justify-center ring-1 ring-black/5 dark:ring-white/10">
           {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
         </span>
-        <span className="text-[10px] tracking-[0.18em] uppercase font-medium">
+        <span className="text-[11px] tracking-[0.18em] uppercase font-medium">
           {uploading ? 'Uploading…' : 'Add Photo'}
         </span>
       </button>
@@ -236,7 +236,7 @@ function Ledger({
     'text-foreground';
   return (
     <div className="px-4 py-4 min-w-0">
-      <p className="text-[10px] tracking-[0.22em] uppercase text-muted-foreground/80 font-medium truncate">{label}</p>
+      <p className="text-[11px] tracking-[0.22em] uppercase text-muted-foreground/80 font-medium truncate">{label}</p>
       <p className={`mt-2 text-base sm:text-lg lg:text-xl font-semibold leading-tight tabular-nums whitespace-nowrap ${colour}`}>{value}</p>
       {hint && <p className="mt-1.5 text-[11px] text-muted-foreground/70 truncate">{hint}</p>}
     </div>
@@ -271,8 +271,8 @@ function CostBar({ invested, current, sinceDate }: { invested: Decimal; current:
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <span className="text-[10px] tracking-[0.22em] uppercase text-muted-foreground/80">Cost · Value</span>
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+        <span className="text-[11px] tracking-[0.22em] uppercase text-muted-foreground/80">Cost · Value</span>
+        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ background: valueColor }} /> Current value
           </span>
@@ -508,7 +508,7 @@ export function GoldAssetDetailPage() {
 
             {/* Eyebrow line + add-photo button */}
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-3 text-[10px] tracking-[0.28em] uppercase text-muted-foreground/80">
+              <div className="flex items-center gap-3 text-[11px] tracking-[0.28em] uppercase text-muted-foreground/80">
                 <span>{ASSET_CLASS_LABELS[holding.assetClass as AssetClass] ?? holding.assetClass}</span>
                 <span className="h-px w-8 bg-border" />
                 <span className="text-[hsl(var(--accent))] font-medium">{holding.portfolioName}</span>
@@ -554,9 +554,9 @@ export function GoldAssetDetailPage() {
             {/* Valuation band — one horizontal row: price, per-unit rate, P&L */}
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <p className="text-[10px] tracking-[0.28em] uppercase text-muted-foreground/80 font-medium">Current Valuation</p>
+                <p className="text-[11px] tracking-[0.28em] uppercase text-muted-foreground/80 font-medium">Current Valuation</p>
                 {(live?.GOLD || live?.SILVER) && (
-                  <span className="flex items-center gap-1 text-[10px] tracking-widest uppercase text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <span className="flex items-center gap-1 text-[11px] tracking-widest uppercase text-emerald-600 dark:text-emerald-400 font-semibold">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
                     Live
                   </span>
@@ -572,7 +572,7 @@ export function GoldAssetDetailPage() {
 
                 {livePricePerUnit && (
                   <div className="flex flex-col justify-center gap-0.5 border-l border-border/70 pl-5">
-                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">
+                    <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">
                       Per {unitLabel}{purityTag ? ` · ${purityTag}` : ''}
                     </span>
                     <span className="text-base sm:text-lg font-semibold tabular-nums whitespace-nowrap">
@@ -588,7 +588,7 @@ export function GoldAssetDetailPage() {
 
                 {pnl && (
                   <div className={`flex flex-col justify-center gap-0.5 border-l-2 pl-5 ${isGain ? 'border-emerald-500/60' : 'border-rose-500/60'}`}>
-                    <span className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">Unrealised</span>
+                    <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">Unrealised</span>
                     <span className={`text-base sm:text-lg font-semibold tabular-nums whitespace-nowrap ${isGain ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
                       {isGain ? '+' : ''}{formatINR(pnl.toString())}
                       {pnlPct != null && (
@@ -616,9 +616,9 @@ export function GoldAssetDetailPage() {
           <header className="flex items-center justify-between px-6 py-3.5 border-b bg-gradient-to-r from-[hsl(var(--card))] to-transparent">
             <div className="flex items-center gap-2.5">
               <Coins className={`h-4 w-4 ${accent === 'gold' ? 'text-[hsl(var(--accent))]' : 'text-slate-500'}`} />
-              <h3 className="text-[10px] tracking-[0.28em] uppercase font-semibold text-muted-foreground">The Ledger</h3>
+              <h3 className="text-[11px] tracking-[0.28em] uppercase font-semibold text-muted-foreground">The Ledger</h3>
             </div>
-            <span className="text-[10px] tracking-[0.22em] uppercase text-muted-foreground/60">Live snapshot</span>
+            <span className="text-[11px] tracking-[0.22em] uppercase text-muted-foreground/60">Live snapshot</span>
           </header>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-border/60">
@@ -668,19 +668,19 @@ export function GoldAssetDetailPage() {
         {/* ────────────── PROVENANCE ────────────── */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 sm:mb-12">
           <div className="rounded-xl border bg-[hsl(var(--card))]/60 p-5">
-            <div className="flex items-center gap-2 text-[10px] tracking-[0.22em] uppercase text-muted-foreground/80">
+            <div className="flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-muted-foreground/80">
               <Calendar className="h-3 w-3" /> First Acquired
             </div>
             <p className="mt-2 text-lg sm:text-xl font-semibold tabular-nums">{firstTxnDate ?? '—'}</p>
           </div>
           <div className="rounded-xl border bg-[hsl(var(--card))]/60 p-5">
-            <div className="flex items-center gap-2 text-[10px] tracking-[0.22em] uppercase text-muted-foreground/80">
+            <div className="flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-muted-foreground/80">
               <Activity className="h-3 w-3" /> Last Activity
             </div>
             <p className="mt-2 text-lg sm:text-xl font-semibold tabular-nums">{lastTxnDate ?? '—'}</p>
           </div>
           <div className="rounded-xl border bg-[hsl(var(--card))]/60 p-5">
-            <div className="flex items-center gap-2 text-[10px] tracking-[0.22em] uppercase text-muted-foreground/80">
+            <div className="flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-muted-foreground/80">
               <Scale className="h-3 w-3" /> Net Position
             </div>
             <p className="mt-2 text-lg sm:text-xl font-semibold tabular-nums break-words">
@@ -696,7 +696,7 @@ export function GoldAssetDetailPage() {
         <section>
           <header className="flex items-baseline justify-between mb-5 flex-wrap gap-2">
             <div>
-              <p className="text-[10px] tracking-[0.28em] uppercase text-muted-foreground/80 font-medium">Provenance Log</p>
+              <p className="text-[11px] tracking-[0.28em] uppercase text-muted-foreground/80 font-medium">Provenance Log</p>
               <h2 className="text-xl sm:text-2xl font-bold mt-1">Transactions</h2>
             </div>
             <p className="text-xs text-muted-foreground tabular-nums">
@@ -740,7 +740,7 @@ export function GoldAssetDetailPage() {
                       {/* Info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wider uppercase
                             ${isBuy
                               ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
                               : 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300'}`}>
@@ -748,7 +748,7 @@ export function GoldAssetDetailPage() {
                           </span>
                           <span className="text-xs text-muted-foreground tabular-nums">{formatDateOnly(t.tradeDate)}</span>
                           {t.broker && (
-                            <span className="text-[10px] tracking-wider uppercase text-muted-foreground/70 hidden sm:inline">
+                            <span className="text-[11px] tracking-wider uppercase text-muted-foreground/70 hidden sm:inline">
                               · {t.broker}
                             </span>
                           )}
@@ -768,14 +768,14 @@ export function GoldAssetDetailPage() {
                         <div>
                           <p className="text-base sm:text-lg font-semibold tabular-nums leading-tight break-words">{formatINR(amount.toString())}</p>
                           {txnPhotos.length > 1 && (
-                            <p className="text-[10px] tracking-wider uppercase text-muted-foreground/60 mt-0.5">{txnPhotos.length} photos</p>
+                            <p className="text-[11px] tracking-wider uppercase text-muted-foreground/60 mt-0.5">{txnPhotos.length} photos</p>
                           )}
                         </div>
                         {confirmDeleteId === t.id ? (
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              className="text-[10px] text-muted-foreground hover:text-foreground px-1"
+                              className="text-[11px] text-muted-foreground hover:text-foreground px-1"
                               onClick={() => setConfirmDeleteId(null)}
                             >
                               Cancel

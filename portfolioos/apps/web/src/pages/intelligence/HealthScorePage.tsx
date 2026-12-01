@@ -154,7 +154,7 @@ export function HealthScorePage() {
               </p>
             </div>
             <div className="w-full max-w-xs shrink-0">
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
                 Grade scale
               </p>
               <ul className="space-y-1">
@@ -205,7 +205,7 @@ function DimensionDetailCard({ id, sub }: { id: DimensionId; sub: HealthSubScore
             {meta.label}
           </CardTitle>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="whitespace-nowrap text-[10px] text-muted-foreground">
+            <Badge variant="outline" className="whitespace-nowrap text-[11px] text-muted-foreground">
               Weight {meta.weight}%
             </Badge>
             {scored ? (
@@ -224,13 +224,13 @@ function DimensionDetailCard({ id, sub }: { id: DimensionId; sub: HealthSubScore
         <p className="text-[12.5px] leading-relaxed text-muted-foreground">{meta.explanation}</p>
 
         <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">Where you stand</p>
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">Where you stand</p>
           <p className="mt-1 text-[13px] text-foreground">{sub.insight}</p>
         </div>
 
         {sub.action && (
           <div className="rounded-lg border border-accent/25 bg-accent/[0.06] p-3">
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               {scored ? 'Fix this' : 'To score this'}
             </p>
             <p className="mt-1 text-[13px] text-foreground">{sub.action}</p>

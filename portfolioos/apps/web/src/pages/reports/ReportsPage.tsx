@@ -532,7 +532,7 @@ function ReportSearch({ onSelect }: { onSelect: (item: SearchItem) => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium truncate">{item.title}</span>
-                    <span className="text-[10px] uppercase tracking-wide text-muted-foreground shrink-0">
+                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground shrink-0">
                       {tabLabel(item.tab)}
                     </span>
                   </div>

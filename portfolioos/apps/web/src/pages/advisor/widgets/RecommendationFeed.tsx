@@ -53,7 +53,7 @@ export function RecommendationFeed({ llmEnabled }: RecommendationFeedProps) {
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Recommendations
           </p>
           <h2 className="font-display mt-1 text-[26px] leading-none tracking-tight text-foreground">

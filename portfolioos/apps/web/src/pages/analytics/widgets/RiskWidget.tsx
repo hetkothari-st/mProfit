@@ -67,7 +67,7 @@ export function ReturnCorrelationGrid({
 }) {
   const header = (
     <CardHeader className="pb-2">
-      <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Diversification</p>
+      <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Diversification</p>
       <CardTitle className="flex items-center gap-1.5">
         Return correlation by asset class
         <AnalyticsInfo k="returnCorrelation" />
@@ -133,7 +133,7 @@ export function ReturnCorrelationGrid({
                 {shown.map((c) => (
                   <th
                     key={c}
-                    className="px-1 pb-1 align-bottom font-medium text-[10px] text-muted-foreground whitespace-nowrap"
+                    className="px-1 pb-1 align-bottom font-medium text-[11px] text-muted-foreground whitespace-nowrap"
                   >
                     <span className="inline-block max-w-[5.5rem] truncate" title={labelOf(c)}>
                       {labelOf(c)}
@@ -145,7 +145,7 @@ export function ReturnCorrelationGrid({
             <tbody>
               {shown.map((row) => (
                 <tr key={row}>
-                  <th className="pr-2 py-1 text-left font-medium text-[10px] text-muted-foreground whitespace-nowrap">
+                  <th className="pr-2 py-1 text-left font-medium text-[11px] text-muted-foreground whitespace-nowrap">
                     {labelOf(row)}
                   </th>
                   {shown.map((col) => {
@@ -174,7 +174,7 @@ export function ReturnCorrelationGrid({
           </table>
         </div>
 
-        <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-muted-foreground">
+        <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
           <span>Move opposite</span>
           <span
             className="h-2 w-28 rounded-full"

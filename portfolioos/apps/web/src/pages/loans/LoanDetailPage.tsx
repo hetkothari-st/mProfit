@@ -804,7 +804,7 @@ const TOOLTIP_STYLE = {
 const TOOLTIP_LABEL_STYLE = {
   color: 'hsl(var(--muted-foreground))',
   marginBottom: 4,
-  fontSize: 10,
+  fontSize: 11,
   textTransform: 'uppercase' as const,
   letterSpacing: '0.1em',
 };
@@ -858,14 +858,14 @@ function LoanCharts({ rows, summary }: { rows: AmortizationRowDTO[]; summary: Lo
               <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
                 minTickGap={30}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={INR_COMPACT}
@@ -913,14 +913,14 @@ function LoanCharts({ rows, summary }: { rows: AmortizationRowDTO[]; summary: Lo
                 <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                   axisLine={false}
                   tickLine={false}
                   interval="preserveStartEnd"
                   minTickGap={30}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', fontFamily: 'JetBrains Mono' }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={INR_COMPACT}

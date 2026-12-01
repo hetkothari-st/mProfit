@@ -120,7 +120,7 @@ function TopStocks({ stocks }: { stocks: MfLookThrough['topStocks'] }) {
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[640px] text-[13px]">
             <thead>
-              <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">Security</th>
                 <th className="px-4 py-2.5 text-right font-medium">Of MF book</th>
                 <th className="px-4 py-2.5 text-right font-medium">Of net worth</th>
@@ -343,7 +343,7 @@ function TargetComparison({ target }: { target: MfAllocationComparison | null })
         <CardContent className="p-0">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">Sleeve</th>
                 <th className="px-4 py-2.5 text-right font-medium">Actual</th>
                 <th className="px-4 py-2.5 text-right font-medium">Target</th>
@@ -356,7 +356,7 @@ function TargetComparison({ target }: { target: MfAllocationComparison | null })
                   <td className="px-4 py-2 text-foreground">
                     {k}
                     {target.outsideTolerance.includes(k) && (
-                      <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
+                      <span className="ml-2 rounded-full border border-amber-400/50 bg-amber-400/10 px-1.5 py-px text-[11px] font-medium uppercase tracking-kerned text-amber-700 dark:text-amber-300">
                         Outside tolerance
                       </span>
                     )}

@@ -12,7 +12,7 @@ export function PriceAsOf({ asOf, stale }: { asOf?: string | null; stale?: boole
   return (
     <span
       title={title}
-      className={`text-[10px] ${stale ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}
+      className={`text-[11px] ${stale ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}
     >
       {stale ? '⚠ ' : ''}
       {text}

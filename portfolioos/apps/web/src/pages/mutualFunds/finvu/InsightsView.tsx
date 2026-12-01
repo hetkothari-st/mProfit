@@ -110,7 +110,7 @@ function DistChartCard({
               <XAxis
                 type="number"
                 tickFormatter={(v: number) => shortInr(v)}
-                tick={{ fontSize: 10 }}
+                tick={{ fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -169,7 +169,7 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
               <div className="font-medium text-sm text-foreground">
                 {asString(holding['fundName']) ?? '—'}
               </div>
-              <div className="text-[10.5px] text-muted-foreground font-mono">
+              <div className="text-[11.5px] text-muted-foreground font-mono">
                 {asString(holding['isin']) ?? ''} · {asString(holding['amcName']) ?? ''}
               </div>
             </div>
@@ -181,7 +181,7 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
               {asString(holding['category']) ?? '—'}
             </Pill>
             {asString(holding['subcategory']) && (
-              <span className="text-[10.5px] text-muted-foreground">
+              <span className="text-[11.5px] text-muted-foreground">
                 {asString(holding['subcategory'])}
               </span>
             )}
@@ -203,7 +203,7 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
           }`}
         >
           <div>{fmtMoney(holding['absoluteReturn'])}</div>
-          <div className="text-[10.5px] opacity-80">
+          <div className="text-[11.5px] opacity-80">
             {fmtPct(holding['absoluteReturnPercentage'])}
           </div>
         </td>
@@ -220,7 +220,7 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
             {fmtPct(xirr)}
           </span>
           {benchmark != null && (
-            <div className="text-[10.5px] text-muted-foreground">
+            <div className="text-[11.5px] text-muted-foreground">
               bm {fmtPct(benchmark)}
             </div>
           )}
@@ -242,7 +242,7 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
       {open && folios.length > 0 && (
         <tr className="bg-muted/20 border-b">
           <td colSpan={7} className="px-6 py-3">
-            <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-2">
+            <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-2">
               Per-folio breakdown
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -252,10 +252,10 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
                   className="rounded-md border border-border/70 bg-background p-3 text-xs"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-[10.5px] text-muted-foreground">
+                    <span className="font-mono text-[11.5px] text-muted-foreground">
                       Folio {asString(f['folio']) ?? '—'}
                     </span>
-                    <span className="text-[10.5px] text-muted-foreground">
+                    <span className="text-[11.5px] text-muted-foreground">
                       {asString(f['brokerName']) ?? asString(f['brokerCode']) ?? ''}
                     </span>
                   </div>
@@ -295,7 +295,7 @@ function HoldingRow({ holding }: { holding: Record<string, unknown> }) {
                       <div>{asString(f['isDemat']) ?? '—'}</div>
                     </div>
                   </div>
-                  <div className="mt-1.5 text-[10.5px] text-muted-foreground">
+                  <div className="mt-1.5 text-[11.5px] text-muted-foreground">
                     First txn: {fmtDate(f['firstTransactionDate'])}
                   </div>
                 </div>
@@ -381,25 +381,25 @@ export function InsightsView({ data, masked }: { data: unknown; masked?: boolean
                 >
                   <div className="flex items-center justify-between">
                     <Pill tone={b.tone}>{b.name}</Pill>
-                    <span className="text-[10.5px] text-muted-foreground">
+                    <span className="text-[11.5px] text-muted-foreground">
                       {fmtInt(b.src['totalHoldings'])} holdings
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+                      <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                         Current
                       </div>
                       <div className="font-semibold tabular-nums">{fmtMoney(b.src['currentValue'])}</div>
                     </div>
                     <div>
-                      <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+                      <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                         Invested
                       </div>
                       <div className="font-semibold tabular-nums">{fmtMoney(b.src['investedValue'])}</div>
                     </div>
                     <div>
-                      <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+                      <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                         Abs return
                       </div>
                       <div
@@ -416,7 +416,7 @@ export function InsightsView({ data, masked }: { data: unknown; masked?: boolean
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+                      <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                         XIRR
                       </div>
                       <div
@@ -466,7 +466,7 @@ export function InsightsView({ data, masked }: { data: unknown; masked?: boolean
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b bg-muted/30 text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+                  <tr className="border-b bg-muted/30 text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                     <th className="px-3 py-2 text-left font-medium">Scheme</th>
                     <th className="px-3 py-2 text-left font-medium">Category</th>
                     <th className="px-3 py-2 text-right font-medium">Invested</th>

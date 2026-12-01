@@ -186,7 +186,7 @@ export function VoucherFormDialog({
                   >
                     <div>
                       {i === 0 && (
-                        <span className="mb-1 block text-[10px] uppercase tracking-kerned text-muted-foreground">
+                        <span className="mb-1 block text-[11px] uppercase tracking-kerned text-muted-foreground">
                           Debit
                         </span>
                       )}
@@ -204,7 +204,7 @@ export function VoucherFormDialog({
                     </div>
                     <div>
                       {i === 0 && (
-                        <span className="mb-1 block text-[10px] uppercase tracking-kerned text-muted-foreground">
+                        <span className="mb-1 block text-[11px] uppercase tracking-kerned text-muted-foreground">
                           Credit
                         </span>
                       )}
@@ -222,7 +222,7 @@ export function VoucherFormDialog({
                     </div>
                     <div>
                       {i === 0 && (
-                        <span className="mb-1 block text-[10px] uppercase tracking-kerned text-muted-foreground">
+                        <span className="mb-1 block text-[11px] uppercase tracking-kerned text-muted-foreground">
                           Amount
                         </span>
                       )}

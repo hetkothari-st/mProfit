@@ -90,7 +90,7 @@ export function PermissionsMatrix({
             </label>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1">
+        <p className="text-[11px] text-muted-foreground mt-1">
           {acAllOff
             ? 'None ticked: they see none of the other members’ holdings.'
             : 'They see the other members’ holdings in the ticked classes only.'}
@@ -131,7 +131,7 @@ export function PermissionsMatrix({
             </label>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1">
+        <p className="text-[11px] text-muted-foreground mt-1">
           {catAllOff
             ? 'None ticked: they see none of the other members’ vehicles, insurance, loans, etc.'
             : 'They see the other members’ items in the ticked categories only.'}

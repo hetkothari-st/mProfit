@@ -122,7 +122,7 @@ function MetalPrice({
     <div className="flex items-center justify-between sm:justify-start gap-3 py-1.5 sm:py-0">
       <div className="flex items-center gap-2 sm:gap-2.5">
         <MetalIngot metal={metal} />
-        <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">{name}</p>
+        <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">{name}</p>
         <select
           aria-label={`${name} purity`}
           value={purity}

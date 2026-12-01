@@ -74,7 +74,7 @@ const TOOLTIP_STYLE = {
 const TOOLTIP_LABEL_STYLE = {
   color: 'hsl(var(--muted-foreground))',
   marginBottom: 4,
-  fontSize: 10,
+  fontSize: 11,
   textTransform: 'uppercase',
   letterSpacing: '0.1em',
 } as const;
@@ -150,7 +150,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="min-w-0">
               <p
-                className="mb-2 text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85"
+                className="mb-2 text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85"
                 title="Everything the household owns that you're permitted to see, less its loans and card balances."
               >
                 Household net worth · after liabilities
@@ -169,7 +169,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
                   <span className="numeric text-[12px] font-medium tabular-nums text-foreground/90">
                     {members.length}
                   </span>
-                  <span className="uppercase tracking-kerned text-[10px]">
+                  <span className="uppercase tracking-kerned text-[11px]">
                     {members.length === 1 ? 'Member counted' : 'Members counted'}
                   </span>
                 </span>
@@ -180,7 +180,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
                       <span className="numeric text-[12px] font-medium tabular-nums">
                         {hiddenMembers}
                       </span>
-                      <span className="uppercase tracking-kerned text-[10px]">
+                      <span className="uppercase tracking-kerned text-[11px]">
                         Not shared with you
                       </span>
                     </span>
@@ -190,7 +190,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
             </div>
 
             <div className="hidden max-w-[260px] flex-col items-end gap-2 text-right md:flex">
-              <span className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+              <span className="text-[11px] uppercase tracking-kerned text-muted-foreground">
                 Household
               </span>
               <p className="font-display-italic text-[17px] leading-[1.25] text-foreground/85">
@@ -234,7 +234,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
                     className="inline-block h-2 w-2 flex-shrink-0 rotate-45 rounded-[1px]"
                     style={{ background: item.color }}
                   />
-                  <span className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+                  <span className="text-[11px] uppercase tracking-kerned text-muted-foreground">
                     {item.label}
                   </span>
                 </div>
@@ -260,7 +260,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
       {/* ── Contribution ─────────────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Contribution
           </p>
           <CardTitle className="mt-1">Who the household&apos;s wealth sits with</CardTitle>
@@ -334,7 +334,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
                   <XAxis
                     type="number"
                     tick={{
-                      fontSize: 10,
+                      fontSize: 11,
                       fill: 'hsl(var(--muted-foreground))',
                       fontFamily: 'JetBrains Mono',
                     }}
@@ -463,7 +463,7 @@ export function FamilyWealthCard({ data, isLoading, isError }: FamilyWealthCardP
       {/* ── Allocation ───────────────────────────────────────────────── */}
       <Card>
         <CardHeader className="pb-2">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
             Allocation
           </p>
           <CardTitle className="mt-1">What the household owns, combined</CardTitle>
@@ -551,7 +551,7 @@ function Th({ children, align }: { children: ReactNode; align: 'left' | 'right' 
   return (
     <th
       className={cn(
-        'px-1 py-2 text-[10px] font-medium uppercase tracking-kerned text-muted-foreground',
+        'px-1 py-2 text-[11px] font-medium uppercase tracking-kerned text-muted-foreground',
         align === 'left' ? 'text-left' : 'text-right',
       )}
     >

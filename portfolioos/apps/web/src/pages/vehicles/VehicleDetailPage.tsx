@@ -377,7 +377,7 @@ export function VehicleDetailPage() {
               </Button>
             </div>
             {vehicle.photoUrl && (
-              <p className="mt-1 text-[10px] text-muted-foreground italic">
+              <p className="mt-1 text-[11px] text-muted-foreground italic">
                 RTO does not publish vehicle-specific photos. Stock image keyed by make+model.
               </p>
             )}

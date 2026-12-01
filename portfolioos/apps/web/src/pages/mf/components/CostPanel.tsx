@@ -117,7 +117,7 @@ export function CostPanel({
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[720px] text-[13px]">
             <thead>
-              <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">Scheme</th>
                 <th className="px-4 py-2.5 text-right font-medium">TER</th>
                 <th className="px-4 py-2.5 font-medium">Direct sibling</th>

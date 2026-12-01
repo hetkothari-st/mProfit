@@ -82,7 +82,7 @@ export function GoalFit({
                 <span
                   data-suitability={goal.suitability}
                   className={cn(
-                    'inline-flex items-center rounded-full border px-2 py-px text-[10.5px] font-medium uppercase tracking-kerned',
+                    'inline-flex items-center rounded-full border px-2 py-px text-[11.5px] font-medium uppercase tracking-kerned',
                     goal.suitability === 'SUITABLE'
                       ? 'border-border bg-muted text-muted-foreground'
                       : 'border-amber-400/50 bg-amber-400/10 text-amber-700 dark:text-amber-300',

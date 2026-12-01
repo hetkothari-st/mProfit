@@ -287,7 +287,7 @@ export function CryptoFormDialog({
                         <p className="font-medium truncate">{hit.name}</p>
                         <p className="text-xs text-muted-foreground">{hit.symbol.toUpperCase()}</p>
                       </div>
-                      <span className="text-[10px] text-muted-foreground font-mono ml-2">{hit.coinGeckoId}</span>
+                      <span className="text-[11px] text-muted-foreground font-mono ml-2">{hit.coinGeckoId}</span>
                     </button>
                   ))}
                 </div>

@@ -43,7 +43,7 @@ export function WhatIfSimulator() {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <p className="text-[10px] uppercase tracking-kerned text-accent-ink/80 mb-1">Scenario</p>
+        <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Scenario</p>
         <CardTitle className="flex items-center gap-2"><FlaskConical className="h-4 w-4" /> What-if: simulate a sale<AnalyticsInfo k="whatIf" /></CardTitle>
       </CardHeader>
       <CardContent>

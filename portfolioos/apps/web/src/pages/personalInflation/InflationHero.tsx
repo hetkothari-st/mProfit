@@ -138,7 +138,7 @@ export function InflationHero({ data, saving, onProfile }: Props) {
                   </div>
                 )}
               </div>
-              <div className="relative mt-9 h-4 text-[10px] text-muted-foreground/70 numeric">
+              <div className="relative mt-9 h-4 text-[11px] text-muted-foreground/70 numeric">
                 {ticks.map((t) => (
                   <span key={t} className="absolute -translate-x-1/2" style={{ left: `${(t / top) * 100}%` }}>{t}%</span>
                 ))}

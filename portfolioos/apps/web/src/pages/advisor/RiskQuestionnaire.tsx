@@ -222,7 +222,7 @@ export function RiskQuestionnaire({ existing, onDone, onCancel }: RiskQuestionna
             <ShieldQuestion className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Step one
             </p>
             <CardTitle className="mt-1">

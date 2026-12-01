@@ -111,7 +111,7 @@ function PillarRow({ pillarKey, pillar }: { pillarKey: string; pillar: MfPillarS
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-[12px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <th className="pb-1.5 pr-3 font-medium">Input</th>
                     <th className="pb-1.5 pr-3 font-medium">Value</th>
                     <th className="pb-1.5 pr-3 font-medium">Category median</th>
@@ -213,7 +213,7 @@ function HorizonBlend({ blend }: { blend: MfPillarInput['horizonBlend'] }) {
             key={h}
             className={cn(
               'inline-flex items-center gap-1 rounded border border-border/60 bg-background px-1.5 py-0.5',
-              'text-[10px] text-muted-foreground',
+              'text-[11px] text-muted-foreground',
             )}
           >
             <span className="font-medium text-foreground">{h}y</span>

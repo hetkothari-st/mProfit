@@ -121,7 +121,7 @@ export function FinvuConsentCard() {
             Account Aggregator (Finvu)
           </div>
           <span
-            className={`text-[10px] uppercase tracking-kerned px-2 py-1 rounded-full font-medium ${
+            className={`text-[11px] uppercase tracking-kerned px-2 py-1 rounded-full font-medium ${
               demoMode
                 ? 'bg-accent/15 text-accent-ink ring-1 ring-accent/30'
                 : configured
@@ -231,37 +231,37 @@ function ConsentRow({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
           {isApproved && <CheckCircle2 className="h-3.5 w-3.5 text-positive" />}
-          <span className="font-mono text-[10.5px] text-muted-foreground truncate">
+          <span className="font-mono text-[11.5px] text-muted-foreground truncate">
             {consent.consentHandle ?? consent.id}
           </span>
         </div>
         <span
-          className={`text-[10px] uppercase tracking-kerned px-2 py-0.5 rounded-full font-medium ${tone.cls}`}
+          className={`text-[11px] uppercase tracking-kerned px-2 py-0.5 rounded-full font-medium ${tone.cls}`}
         >
           {tone.label}
         </span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[11px]">
             Initiated
           </div>
           <div>{fmtDate(consent.initiatedAt)}</div>
         </div>
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[11px]">
             Approved
           </div>
           <div>{fmtDate(consent.approvedAt)}</div>
         </div>
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[11px]">
             Expires
           </div>
           <div>{fmtDate(consent.expiresAt)}</div>
         </div>
         <div>
-          <div className="text-muted-foreground uppercase tracking-wide text-[10px]">
+          <div className="text-muted-foreground uppercase tracking-wide text-[11px]">
             FI types
           </div>
           <div className="truncate">{consent.fiTypes.join(', ') || '—'}</div>

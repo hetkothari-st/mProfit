@@ -91,7 +91,7 @@ export function FinvuInsuranceCard() {
           </div>
           {statusQ.data && (
             <span
-              className={`text-[10px] uppercase tracking-kerned px-2 py-1 rounded-full font-medium ${
+              className={`text-[11px] uppercase tracking-kerned px-2 py-1 rounded-full font-medium ${
                 demoMode
                   ? 'bg-accent/15 text-accent-ink ring-1 ring-accent/30'
                   : configured
@@ -158,7 +158,7 @@ export function FinvuInsuranceCard() {
               <span className="flex flex-col items-start text-left ml-2">
                 <span className="text-sm font-medium">{b.label}</span>
                 <span
-                  className={`text-[10.5px] font-normal ${
+                  className={`text-[11.5px] font-normal ${
                     lastEndpoint === b.key
                       ? 'text-primary-foreground/80'
                       : 'text-muted-foreground'
@@ -175,7 +175,7 @@ export function FinvuInsuranceCard() {
           <div className="border-t border-border/60 pt-4 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h4 className="text-base font-semibold">{activeLabel}</h4>
-              <span className="text-[10.5px] uppercase tracking-kerned text-muted-foreground">
+              <span className="text-[11.5px] uppercase tracking-kerned text-muted-foreground">
                 Endpoint response
               </span>
             </div>

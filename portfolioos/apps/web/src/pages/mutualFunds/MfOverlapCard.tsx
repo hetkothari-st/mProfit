@@ -38,7 +38,7 @@ export function MfOverlapCard() {
     <Card>
       <CardHeader className="pb-2 flex-row items-start justify-between">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-accent-ink/80 mb-1">
+          <p className="text-[11px] uppercase tracking-wider text-accent-ink/80 mb-1">
             Plan analysis
           </p>
           <CardTitle className="text-base">Direct vs Regular &amp; overlap</CardTitle>
@@ -72,7 +72,7 @@ export function MfOverlapCard() {
 
         {overlapGroups.length > 0 && (
           <div className="mb-4">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
               Overlap groups
             </div>
             <div className="divide-y border rounded-md">
@@ -92,7 +92,7 @@ export function MfOverlapCard() {
                     )}
                     <span className="flex-1 text-sm font-medium capitalize">{g.canonicalName}</span>
                     {g.hasDirectAndRegular && (
-                      <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">
+                      <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-300">
                         Direct + Regular
                       </Badge>
                     )}
@@ -112,7 +112,7 @@ export function MfOverlapCard() {
         )}
 
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
             All MF schemes ({schemes.length})
           </div>
           <div className="border rounded-md overflow-x-auto">
@@ -131,7 +131,7 @@ export function MfOverlapCard() {
                     <td data-label="Scheme" className="px-3 py-1.5">{s.schemeName}</td>
                     <td data-label="AMC" className="px-3 py-1.5 text-muted-foreground">{s.amcName}</td>
                     <td data-label="Plan" className="px-3 py-1.5">
-                      <Badge variant="outline" className={`text-[10px] ${PLAN_TONE[s.planType]}`}>
+                      <Badge variant="outline" className={`text-[11px] ${PLAN_TONE[s.planType]}`}>
                         {s.planType}
                       </Badge>
                     </td>
@@ -159,7 +159,7 @@ function Tile({
   const colorClass = tone === 'positive' ? 'text-positive' : tone === 'amber' ? 'text-amber-600' : 'text-foreground';
   return (
     <div className="border rounded-md px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{label}</div>
+      <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">{label}</div>
       <div className={`text-lg font-semibold tabular-nums ${colorClass}`}>{value}</div>
     </div>
   );
@@ -168,7 +168,7 @@ function Tile({
 function SchemeRowDisplay({ row }: { row: MfSchemeRow }) {
   return (
     <div className="flex items-center gap-3 py-1.5 text-sm">
-      <Badge variant="outline" className={`text-[10px] ${PLAN_TONE[row.planType]}`}>
+      <Badge variant="outline" className={`text-[11px] ${PLAN_TONE[row.planType]}`}>
         {row.planType}
       </Badge>
       <span className="flex-1 truncate">{row.schemeName}</span>

@@ -57,7 +57,7 @@ function SchemeCard({ holding }: { holding: Record<string, unknown> }) {
             <div className="text-sm font-semibold text-foreground truncate">
               {asString(holding['isinDescription']) ?? asString(holding['schemeCode']) ?? '—'}
             </div>
-            <div className="text-[10.5px] font-mono text-muted-foreground mt-0.5">
+            <div className="text-[11.5px] font-mono text-muted-foreground mt-0.5">
               {asString(holding['isin']) ?? ''}
               {asString(holding['amfiCode']) ? ` · AMFI ${asString(holding['amfiCode'])}` : ''}
             </div>
@@ -66,7 +66,7 @@ function SchemeCard({ holding }: { holding: Record<string, unknown> }) {
             <Pill tone="accent" size="xs">
               {asString(holding['schemaCategory']) ?? asString(holding['schemaTypes']) ?? 'MF'}
             </Pill>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] text-muted-foreground">
               {asString(holding['amc']) ?? ''}
             </span>
           </div>
@@ -100,7 +100,7 @@ function SchemeCard({ holding }: { holding: Record<string, unknown> }) {
 
       {folios.length > 0 && (
         <div className="px-4 py-3">
-          <div className="text-[10.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-2">
+          <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium mb-2">
             Folios ({folios.length})
           </div>
           <div className="space-y-2">
@@ -119,7 +119,7 @@ function FolioRow({ folio }: { folio: Record<string, unknown> }) {
     <div className="rounded-md border border-border/70 bg-background px-3 py-2 text-xs">
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-mono text-[10.5px] text-muted-foreground">
+          <span className="font-mono text-[11.5px] text-muted-foreground">
             {asString(folio['folioNo']) ?? asString(folio['maskedAccNumber']) ?? '—'}
           </span>
           <Pill tone="neutral" size="xs">
@@ -142,7 +142,7 @@ function FolioRow({ folio }: { folio: Record<string, unknown> }) {
           <span className="tabular-nums">{asString(folio['lockingUnits']) ?? '0'}</span>
         </Field>
       </div>
-      <div className="mt-1 text-[10px] text-muted-foreground">
+      <div className="mt-1 text-[11px] text-muted-foreground">
         FIP {asString(folio['fipId']) ?? '—'} · {fmtDateTime(folio['lastFetchTime'])}
       </div>
     </div>
@@ -162,7 +162,7 @@ function Field({
 }) {
   return (
     <div className={compact ? 'min-w-0' : ''}>
-      <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">{label}</div>
+      <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">{label}</div>
       <div className={emphasis ? 'text-sm font-semibold mt-0.5' : 'text-foreground mt-0.5'}>
         {children}
       </div>

@@ -48,14 +48,14 @@ interface StatCellProps {
 function StatCell({ icon, label, unit, value, tone }: StatCellProps) {
   return (
     <div className="px-3 py-3 border-0 sm:border-r sm:last:border-r-0 border-border/60">
-      <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         <span className={tone}>{icon}</span>
         <span>{label}</span>
       </div>
       <div className="mt-1 text-sm sm:text-base lg:text-lg font-semibold tabular-nums break-words">
         {formatRupees(value)}
       </div>
-      <div className="text-[10px] text-muted-foreground">{unit}</div>
+      <div className="text-[11px] text-muted-foreground">{unit}</div>
     </div>
   );
 }
@@ -100,7 +100,7 @@ export function FuelPricesCard({ defaultRtoCode }: FuelPricesCardProps) {
           {/* Header strip: state picker + freshness */}
           <div className="flex items-center justify-between gap-3 px-4 py-3 lg:py-0 lg:px-5 lg:border-r border-b lg:border-b-0 border-border/60 lg:w-[220px] lg:flex-shrink-0">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 <MapPin className="h-3 w-3" />
                 <span>State</span>
               </div>
@@ -113,7 +113,7 @@ export function FuelPricesCard({ defaultRtoCode }: FuelPricesCardProps) {
                   <option key={s.code} value={s.code}>{s.name}</option>
                 ))}
               </Select>
-              <div className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+              <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                 {pricesQuery.isFetching ? (
                   <Loader2 className="h-2.5 w-2.5 animate-spin" />
                 ) : (

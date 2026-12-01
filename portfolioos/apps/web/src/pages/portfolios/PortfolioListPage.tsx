@@ -165,7 +165,7 @@ function PortfolioCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">{portfolio.type}</div>
+            <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">{portfolio.type}</div>
             <div className="flex items-center gap-1.5 mt-1">
               <h3 className="font-display text-[22px] sm:text-[30px] font-bold tracking-wide leading-tight truncate">{portfolio.name}</h3>
               {portfolio.isDefault && <Star className="h-3.5 w-3.5 fill-accent text-accent shrink-0" />}
@@ -187,7 +187,7 @@ function PortfolioCard({
 
         <div className="mt-5 pt-4 border-t border-border/60 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           <div>
-            <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">Current value</div>
+            <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">Current value</div>
             <div className="numeric-display text-[22px] mt-1 text-foreground">
               {portfolio.holdingCount > 0 ? formatINR(portfolio.currentValue) : '—'}
             </div>
@@ -216,7 +216,7 @@ function GroupCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-kerned text-muted-foreground flex items-center gap-1.5">
+            <div className="text-[11px] uppercase tracking-kerned text-muted-foreground flex items-center gap-1.5">
               <Users className="h-3 w-3" /> Group
             </div>
             <div className="flex items-center gap-1.5 mt-1">
@@ -234,7 +234,7 @@ function GroupCard({
             </div>
             {group.members.length > 0 && (
               <div className="mt-3">
-                <div className="text-[10px] uppercase tracking-kerned text-muted-foreground mb-1.5">
+                <div className="text-[11px] uppercase tracking-kerned text-muted-foreground mb-1.5">
                   Members
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -263,7 +263,7 @@ function GroupCard({
 
         <div className="mt-5 pt-4 border-t border-border/60 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           <div>
-            <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">Combined value</div>
+            <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">Combined value</div>
             <div className="numeric-display text-[22px] mt-1 text-foreground">
               {group.holdingCount > 0 ? formatINR(group.currentValue) : '—'}
             </div>

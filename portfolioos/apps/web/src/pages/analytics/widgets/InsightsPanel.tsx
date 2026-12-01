@@ -53,10 +53,10 @@ function InsightCardView({ card }: { card: InsightCard }) {
     <div className={`rounded-lg border px-4 py-3 ${s.bg}`}>
       <div className="flex items-center gap-2 mb-1.5">
         {s.icon}
-        <span className={`text-[10px] uppercase tracking-kerned font-medium rounded-full px-2 py-0.5 ${s.pill}`}>
+        <span className={`text-[11px] uppercase tracking-kerned font-medium rounded-full px-2 py-0.5 ${s.pill}`}>
           {CATEGORY_LABEL[card.category]}
         </span>
-        <span className="ml-auto text-[10px] uppercase tracking-kerned text-muted-foreground">
+        <span className="ml-auto text-[11px] uppercase tracking-kerned text-muted-foreground">
           {card.severity}
         </span>
       </div>
@@ -80,7 +80,7 @@ function DeterministicInsightCardView({ card }: { card: DeterministicInsight }) 
     <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/30 px-4 py-3">
       <div className="flex items-center gap-2 mb-1.5">
         <Zap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-        <span className="text-[10px] uppercase tracking-kerned font-medium rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+        <span className="text-[11px] uppercase tracking-kerned font-medium rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
           Instant · from your data
         </span>
       </div>
@@ -210,7 +210,7 @@ export function InsightsPanel({ portfolioId, period }: InsightsPanelProps) {
           </CardTitle>
           {open && okPayload?.fromCache && (
             <span
-              className={`shrink-0 whitespace-nowrap text-[10px] uppercase tracking-kerned border rounded-full px-2 py-0.5 ${
+              className={`shrink-0 whitespace-nowrap text-[11px] uppercase tracking-kerned border rounded-full px-2 py-0.5 ${
                 okPayload.stale ? 'text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800' : 'text-muted-foreground'
               }`}
             >

@@ -368,7 +368,7 @@ export function VehicleFormDialog({ open, onOpenChange, initial }: Props) {
                   <h3 className="text-lg sm:text-xl font-bold tracking-tight uppercase">
                     {watch('registrationNo')}
                   </h3>
-                  <div className="px-2 py-0.5 rounded text-[10px] font-bold border bg-background">
+                  <div className="px-2 py-0.5 rounded text-[11px] font-bold border bg-background">
                     {watch('fuelType') || 'Fuel Unknown'}
                   </div>
                 </div>
@@ -388,24 +388,24 @@ export function VehicleFormDialog({ open, onOpenChange, initial }: Props) {
                 </h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <Label className="text-[10px] uppercase text-muted-foreground">Make</Label>
+                    <Label className="text-[11px] uppercase text-muted-foreground">Make</Label>
                     <Input className="h-9" {...register('make')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] uppercase text-muted-foreground">Variant</Label>
+                    <Label className="text-[11px] uppercase text-muted-foreground">Variant</Label>
                     <Input className="h-9" {...register('variant')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] uppercase text-muted-foreground">Year</Label>
+                    <Label className="text-[11px] uppercase text-muted-foreground">Year</Label>
                     <Input type="number" className="h-9" {...register('manufacturingYear')} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[10px] uppercase text-muted-foreground">Color</Label>
+                    <Label className="text-[11px] uppercase text-muted-foreground">Color</Label>
                     <Input className="h-9" {...register('color')} />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[10px] uppercase text-muted-foreground">Chassis (Last 4)</Label>
+                  <Label className="text-[11px] uppercase text-muted-foreground">Chassis (Last 4)</Label>
                   <Input className="h-9" {...register('chassisLast4')} />
                 </div>
               </div>
@@ -450,18 +450,18 @@ export function VehicleFormDialog({ open, onOpenChange, initial }: Props) {
 
             {/* Portfolio assignment — optional */}
             <div className="space-y-1">
-              <Label className="text-[10px] uppercase text-muted-foreground">Portfolio</Label>
+              <Label className="text-[11px] uppercase text-muted-foreground">Portfolio</Label>
               <PortfolioSelect
                 value={watch('portfolioId') ?? null}
                 onChange={(v) => setValue('portfolioId', v)}
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Optional — group this vehicle under a portfolio.
               </p>
             </div>
 
             {/* Disclaimer */}
-            <p className="text-[10px] text-center text-muted-foreground italic bg-muted/50 p-2 rounded">
+            <p className="text-[11px] text-center text-muted-foreground italic bg-muted/50 p-2 rounded">
               Data synchronized via CarInfo RTO services. Please verify these details with your original documents.
             </p>
 

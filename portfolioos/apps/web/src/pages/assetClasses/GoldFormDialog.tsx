@@ -461,13 +461,13 @@ export function GoldFormDialog({ open, onOpenChange, initial, defaultPortfolioId
                   <span className="text-destructive"> *</span>
                 </Label>
                 {isPriceFetching && !isEdit && isPhysical && !livePriceApplied && (
-                  <span className="flex items-center gap-1 text-[10px] text-muted-foreground font-medium">
+                  <span className="flex items-center gap-1 text-[11px] text-muted-foreground font-medium">
                     <Loader2 className="h-2.5 w-2.5 animate-spin" />
                     Fetching…
                   </span>
                 )}
                 {livePriceApplied && !isEdit && (
-                  <span className="flex items-center gap-0.5 text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                  <span className="flex items-center gap-0.5 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                     live
                   </span>
@@ -577,7 +577,7 @@ export function GoldFormDialog({ open, onOpenChange, initial, defaultPortfolioId
                     >
                       <X className="h-2.5 w-2.5 text-white" />
                     </button>
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/40 text-[10px] text-white text-center py-0.5">
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/40 text-[11px] text-white text-center py-0.5">
                       pending
                     </div>
                   </div>

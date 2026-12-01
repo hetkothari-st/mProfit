@@ -194,7 +194,7 @@ function RatingBuckets({
         <CardContent className="p-0">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">Rating</th>
                 <th className="px-4 py-2.5 text-right font-medium">Share of category</th>
                 <th className="px-4 py-2.5 text-right font-medium">Ranked above it</th>
@@ -281,7 +281,7 @@ function ModelTable({ model }: { model: MfMethodologyModel }) {
         </div>
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b border-border/60 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b border-border/60 text-left text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="px-4 py-2.5 font-medium">Pillar</th>
               <th className="px-4 py-2.5 text-right font-medium">Weight</th>
               <th className="px-4 py-2.5 font-medium">Input</th>

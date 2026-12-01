@@ -47,7 +47,7 @@ function CoverSummary({ policies }: { policies: InsurancePolicyDTO[] }) {
           <div key={f.label} className="min-w-0 px-3 py-3 sm:px-5 sm:py-4">
             <p className="text-[11px] leading-tight text-muted-foreground sm:text-sm">{f.label}</p>
             <p className="mt-1 font-display text-xl tabular-nums sm:text-3xl">{formatINR(f.value.toString(), { compact: true })}</p>
-            <p className="mt-0.5 text-[10.5px] leading-tight text-muted-foreground sm:text-xs">{f.note}</p>
+            <p className="mt-0.5 text-[11.5px] leading-tight text-muted-foreground sm:text-xs">{f.note}</p>
           </div>
         ))}
       </CardContent>

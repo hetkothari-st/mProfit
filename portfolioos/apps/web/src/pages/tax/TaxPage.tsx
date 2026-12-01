@@ -1452,7 +1452,7 @@ function GrandfatheringView({
         <span>{inr(r.fmvPerUnit)}</span>
         <span
           className={cn(
-            'text-[10px] px-1 rounded font-medium',
+            'text-[11px] px-1 rounded font-medium',
             r.fmvSource === 'USER' ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground',
           )}
         >

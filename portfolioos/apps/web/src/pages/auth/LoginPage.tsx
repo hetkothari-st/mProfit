@@ -218,7 +218,7 @@ export function LoginPage() {
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t border-border" />
           </div>
-          <div className="relative flex justify-center text-[10px] uppercase tracking-wider">
+          <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
             <span className="bg-background px-2 text-muted-foreground">or</span>
           </div>
         </div>

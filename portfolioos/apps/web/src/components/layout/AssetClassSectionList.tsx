@@ -95,7 +95,7 @@ export function AssetClassSectionList({ items, collapsed }: Props) {
     <div>
       {!collapsed && (
         <div className="px-2 mb-2 flex items-center gap-2">
-          <span className="text-[10.5px] uppercase tracking-kerned text-sidebar-foreground/50 font-medium">
+          <span className="text-[11.5px] uppercase tracking-kerned text-sidebar-foreground/50 font-medium">
             Asset Classes
           </span>
           <span className="flex-1 h-px bg-sidebar-border/60" />
@@ -108,7 +108,7 @@ export function AssetClassSectionList({ items, collapsed }: Props) {
                   ? 'Sorted by value, largest first. Click to use your own order.'
                   : 'Using your own order. Click to sort by value.'
               }
-              className="text-[10px] text-sidebar-foreground/50 font-medium hover:text-sidebar-foreground/80 focus:outline-none"
+              className="text-[11px] text-sidebar-foreground/50 font-medium hover:text-sidebar-foreground/80 focus:outline-none"
             >
               {sortMode === 'value' ? 'By value' : 'My order'}
             </button>
@@ -117,7 +117,7 @@ export function AssetClassSectionList({ items, collapsed }: Props) {
             <button
               type="button"
               onClick={enterEdit}
-              className="text-[10px] text-accent-ink font-medium hover:text-accent-ink/80 focus:outline-none"
+              className="text-[11px] text-accent-ink font-medium hover:text-accent-ink/80 focus:outline-none"
             >
               Edit
             </button>
@@ -126,7 +126,7 @@ export function AssetClassSectionList({ items, collapsed }: Props) {
               type="button"
               onClick={saveEdit}
               disabled={isSaving}
-              className="text-[10px] text-emerald-500 font-medium hover:text-emerald-400 focus:outline-none disabled:opacity-50"
+              className="text-[11px] text-emerald-500 font-medium hover:text-emerald-400 focus:outline-none disabled:opacity-50"
             >
               {isSaving ? 'Saving…' : 'Done'}
             </button>

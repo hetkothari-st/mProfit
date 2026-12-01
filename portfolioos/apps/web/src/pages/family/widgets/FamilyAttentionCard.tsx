@@ -170,7 +170,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
             >
               {when.short}
             </span>
-            <span className="numeric block text-[10.5px] leading-tight text-muted-foreground/70">
+            <span className="numeric block text-[11.5px] leading-tight text-muted-foreground/70">
               {when.exact}
             </span>
           </>

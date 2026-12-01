@@ -84,7 +84,7 @@ export function AssetSearch({ kind = 'all', onSelect, placeholder, initialValue 
                       : `${hit.schemeCode ?? ''} · ${hit.amcName ?? ''}${hit.isin ? ` · ${hit.isin}` : ''}`}
                   </div>
                 </div>
-                <div className="flex-shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground">
+                <div className="flex-shrink-0 text-[11px] uppercase tracking-wide text-muted-foreground">
                   {hit.kind === 'STOCK' ? 'Stock' : 'MF'}
                   {hit.source === 'YAHOO' ? ' · Yahoo' : ''}
                 </div>

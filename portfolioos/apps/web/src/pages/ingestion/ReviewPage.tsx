@@ -409,7 +409,7 @@ function EventsTable({
                   <td className="px-3 py-2 sm:px-4">
                     <div className="mb-0.5 text-[11px] text-muted-foreground sm:hidden">{formatDateOnly(r.eventDate)}</div>
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="inline-block shrink-0 px-1.5 py-0.5 rounded bg-muted text-[10px] font-medium tracking-wide">
+                      <span className="inline-block shrink-0 px-1.5 py-0.5 rounded bg-muted text-[11px] font-medium tracking-wide">
                         {r.eventType}
                       </span>
                       <span className="min-w-0 text-sm truncate">

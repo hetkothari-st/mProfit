@@ -140,7 +140,7 @@ export function ApprovedProductsPanel() {
             <ListChecks className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               Optional
             </p>
             <CardTitle className="mt-1">Override list</CardTitle>
@@ -231,10 +231,10 @@ export function ApprovedProductsPanel() {
         {grouped.map(([bucketKey, list]) => (
           <div key={bucketKey}>
             <div className="mb-1.5 flex items-center gap-2">
-              <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+              <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                 {bucketLabel(bucketKey)}
               </p>
-              <Badge variant="outline" className="text-[10px] text-muted-foreground">
+              <Badge variant="outline" className="text-[11px] text-muted-foreground">
                 {list.length}
               </Badge>
               <span className="h-px flex-1 bg-border/60" />
@@ -243,13 +243,13 @@ export function ApprovedProductsPanel() {
               <table className="w-full min-w-[420px] border-collapse text-[13px]">
                 <thead>
                   <tr className="border-b border-border/70">
-                    <th className="w-10 px-1 py-2 text-left text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="w-10 px-1 py-2 text-left text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       #
                     </th>
-                    <th className="px-1 py-2 text-left text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="px-1 py-2 text-left text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       Instrument
                     </th>
-                    <th className="w-32 px-1 py-2 text-left text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+                    <th className="w-32 px-1 py-2 text-left text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
                       Type
                     </th>
                     <th className="w-10" />

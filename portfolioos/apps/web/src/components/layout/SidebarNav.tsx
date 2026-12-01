@@ -86,7 +86,7 @@ export function SidebarNav({
             <BrandMark />
             <div className="leading-none min-w-0">
               <BrandWordmark className="-mt-0.5" everyClassName="text-sidebar-foreground" />
-              <div className="mt-1.5 text-[10px] font-medium uppercase tracking-kerned text-sidebar-foreground/45">
+              <div className="mt-1.5 text-[11px] font-medium uppercase tracking-kerned text-sidebar-foreground/45">
                 Wealth · Ledger
               </div>
             </div>
@@ -181,7 +181,7 @@ export function SidebarNav({
         {/* LLM spend gauge hidden for now. */}
         {/* <BudgetGauge collapsed={collapsed} /> */}
         {!collapsed && (
-          <div className="px-4 py-3 text-[10px] uppercase tracking-kerned text-sidebar-foreground/45">
+          <div className="px-4 py-3 text-[11px] uppercase tracking-kerned text-sidebar-foreground/45">
             <span>v0.5.0</span>
           </div>
         )}

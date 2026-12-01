@@ -63,8 +63,8 @@ export function BudgetGauge({ collapsed }: { collapsed: boolean }) {
         <div
           className={
             data.status === 'capped'
-              ? 'text-[10px] text-negative'
-              : 'text-[10px] text-amber-600'
+              ? 'text-[11px] text-negative'
+              : 'text-[11px] text-amber-600'
           }
         >
           {data.status === 'capped'

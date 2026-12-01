@@ -356,7 +356,7 @@ function PropertyCard({
             <PropertySlideshow photoIds={cover.photoIds} className="h-full w-full" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" />
             {cover.count > 1 && (
-              <span className="pointer-events-none absolute bottom-2.5 right-3 flex items-center gap-1 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+              <span className="pointer-events-none absolute bottom-2.5 right-3 flex items-center gap-1 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
                 <Camera className="h-3 w-3" /> {cover.count}
               </span>
             )}
@@ -365,7 +365,7 @@ function PropertyCard({
 
         {/* TICKET STUB — type label band */}
         <div
-          className="relative px-5 py-2.5 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] font-medium"
+          className="relative px-5 py-2.5 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] font-medium"
           style={stripeStyle}
         >
           <span className="flex items-center gap-2">
@@ -374,7 +374,7 @@ function PropertyCard({
             <span className="font-mono normal-case tracking-normal opacity-80">№ {serial}</span>
           </span>
           {nextDue && (
-            <span className="opacity-80 normal-case tracking-normal text-[10px] font-mono">
+            <span className="opacity-80 normal-case tracking-normal text-[11px] font-mono">
               Next · {formatDateIST(nextDue.dueDate)}
             </span>
           )}
@@ -434,7 +434,7 @@ function PropertyCard({
           {activeTenancy ? (
             <div className="grid grid-cols-[1fr_auto] gap-4 items-end">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
+                <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
                   {activeTenancies.length > 1 ? 'Tenants' : 'Tenant'}
                 </p>
                 <p className="font-display-italic text-base text-foreground mt-0.5 truncate">
@@ -442,7 +442,7 @@ function PropertyCard({
                 </p>
                 {monthlyRent && (
                   <div className="mt-2">
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
                       Monthly rent
                     </p>
                     <p className="numeric-display-lg money-digits text-xl sm:text-2xl mt-0.5 break-words">
@@ -469,10 +469,10 @@ function PropertyCard({
           {/* 12-month ledger */}
           <div className="mt-4 pt-3 border-t border-dashed border-border/70">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium">
                 Last 12 months
               </p>
-              <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                 {overdueCount > 0 && (
                   <span className="text-negative font-medium">{overdueCount} overdue</span>
                 )}

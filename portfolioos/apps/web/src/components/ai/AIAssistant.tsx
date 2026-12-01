@@ -269,7 +269,7 @@ export function AIAssistant({ open, onClose, pendingPrompt }: Props) {
                   ))}
                   {!isStreaming && suggestedQuestions.length > 0 && !previewLocked && (
                     <div className="mt-4">
-                      <div className="text-[10px] uppercase tracking-kerned text-muted-foreground mb-2">
+                      <div className="text-[11px] uppercase tracking-kerned text-muted-foreground mb-2">
                         Try next
                       </div>
                       <SuggestedQuestions
@@ -633,7 +633,7 @@ function EmptyState({
 
       {suggestedQuestions.length > 0 && (
         <div>
-          <div className="text-[10px] uppercase tracking-kerned text-muted-foreground mb-2 text-center">
+          <div className="text-[11px] uppercase tracking-kerned text-muted-foreground mb-2 text-center">
             Try one of these
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -726,7 +726,7 @@ function Composer({
             </button>
           </div>
         </div>
-        <div className="flex items-center justify-between text-[10px] text-muted-foreground/70 px-1">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground/70 px-1">
           {previewLocked ? (
             <Link to="/pricing" className="text-accent-ink hover:underline font-medium">
               You've used your free preview — upgrade to ask unlimited questions →

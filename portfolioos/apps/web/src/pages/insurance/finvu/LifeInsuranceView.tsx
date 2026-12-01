@@ -53,7 +53,7 @@ export function LifeInsuranceView({ data }: { data: unknown }) {
                 <div className="text-sm font-semibold text-foreground">
                   {asString(fip['fipName']) ?? '—'}
                 </div>
-                <div className="text-[10.5px] font-mono text-muted-foreground mt-0.5">
+                <div className="text-[11.5px] font-mono text-muted-foreground mt-0.5">
                   {asString(fip['fipId']) ?? ''}
                 </div>
               </div>
@@ -96,7 +96,7 @@ function LifePolicyRow({ account }: { account: Record<string, unknown> }) {
               {fetched ? 'Fetched' : 'Pending'}
             </Pill>
           </div>
-          <div className="text-[10.5px] font-mono text-muted-foreground mt-1">
+          <div className="text-[11.5px] font-mono text-muted-foreground mt-1">
             {asString(account['maskedAccNumber']) ?? '—'}
           </div>
         </div>
@@ -104,7 +104,7 @@ function LifePolicyRow({ account }: { account: Record<string, unknown> }) {
           <div className="text-sm font-semibold tabular-nums">
             {fmtMoney(account['currentValue'])}
           </div>
-          <div className="text-[10.5px] text-muted-foreground tabular-nums">
+          <div className="text-[11.5px] text-muted-foreground tabular-nums">
             Surrender: {fmtMoney(policy['surrenderValue'])}
           </div>
         </div>
@@ -144,7 +144,7 @@ function LifePolicyRow({ account }: { account: Record<string, unknown> }) {
       </div>
 
       {asString(policy['exclusions']) && (
-        <div className="mt-2 text-[10.5px] text-muted-foreground italic">
+        <div className="mt-2 text-[11.5px] text-muted-foreground italic">
           Exclusions: {asString(policy['exclusions'])}
         </div>
       )}
@@ -165,7 +165,7 @@ function Field({
     <div className="flex items-start gap-2 min-w-0">
       <Icon className="h-3.5 w-3.5 mt-0.5 text-muted-foreground/70 flex-shrink-0" strokeWidth={1.7} />
       <div className="min-w-0">
-        <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">{label}</div>
+        <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">{label}</div>
         <div className="text-foreground truncate">{children}</div>
       </div>
     </div>

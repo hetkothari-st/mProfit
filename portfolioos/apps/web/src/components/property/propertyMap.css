@@ -28,7 +28,7 @@
 .pos-map .leaflet-control-attribution {
   background: hsl(var(--card) / 0.8);
   color: hsl(var(--muted-foreground));
-  font-size: 10px;
+  font-size: 11px;
 }
 .pos-map .leaflet-control-attribution a {
   color: hsl(var(--foreground));

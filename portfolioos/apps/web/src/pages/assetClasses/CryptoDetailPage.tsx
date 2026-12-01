@@ -135,7 +135,7 @@ export function CryptoDetailPage() {
                     href={`https://www.coingecko.com/en/coins/${coinGeckoId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                   >
                     CoinGecko <ExternalLink className="h-2.5 w-2.5" />
                   </a>
@@ -149,7 +149,7 @@ export function CryptoDetailPage() {
               <div className="flex items-center gap-2 mb-1">
                 <p className="text-sm text-muted-foreground font-medium uppercase tracking-wide">Current Value</p>
                 {liveCoin && (
-                  <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
+                  <span className="flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     live
                   </span>
@@ -225,7 +225,7 @@ export function CryptoDetailPage() {
             {/* Source meta */}
             {(meta.exchange || meta.network || meta.walletAddress) && (
               <div className="rounded-xl border bg-muted/20 p-4 space-y-2">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Source</p>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">Source</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
                   {meta.exchange && (
                     <div className="flex items-center gap-2">

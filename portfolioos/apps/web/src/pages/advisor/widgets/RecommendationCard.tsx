@@ -342,14 +342,14 @@ export function RecommendationCard({ rec, llmEnabled }: RecommendationCardProps)
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/50 px-5 py-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="border-accent/40 text-[10px] uppercase tracking-kerned text-accent-ink">
+            <Badge variant="outline" className="border-accent/40 text-[11px] uppercase tracking-kerned text-accent-ink">
               {titleCase(rec.category)}
             </Badge>
-            <Badge variant="outline" className={cn('text-[10px] uppercase tracking-kerned', prio.className)}>
+            <Badge variant="outline" className={cn('text-[11px] uppercase tracking-kerned', prio.className)}>
               {prio.label}
             </Badge>
             {rec.status !== 'OPEN' && (
-              <Badge variant="secondary" className="text-[10px] uppercase tracking-kerned">
+              <Badge variant="secondary" className="text-[11px] uppercase tracking-kerned">
                 {STATUS_LABEL[rec.status] ?? rec.status}
               </Badge>
             )}
@@ -376,7 +376,7 @@ export function RecommendationCard({ rec, llmEnabled }: RecommendationCardProps)
 
       {/* The trade legs — the actual instruction, given top billing. */}
       <div className="px-5 pt-3">
-        <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+        <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
           What to do
         </p>
         {legs.length === 0 ? (
@@ -395,7 +395,7 @@ export function RecommendationCard({ rec, llmEnabled }: RecommendationCardProps)
       {/* The deterministic rationale is the primary explanation and is always rendered. */}
       <div className="px-5 pt-4">
         <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-          <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
             Why we're suggesting it
           </p>
           <p className="mt-1 text-[13px] leading-relaxed text-foreground">{rec.rationale}</p>
@@ -403,7 +403,7 @@ export function RecommendationCard({ rec, llmEnabled }: RecommendationCardProps)
 
         {prose && (
           <div className="mt-2.5 rounded-lg border border-accent/25 bg-accent/[0.05] p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-kerned text-accent-ink/85">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
               <Sparkles className="h-3 w-3" /> In plain English
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-foreground">{prose}</p>
@@ -433,7 +433,7 @@ export function RecommendationCard({ rec, llmEnabled }: RecommendationCardProps)
 
         {expanded && (
           <div className="mt-2 rounded-lg border border-border/60 bg-card p-3">
-            <p className="text-[10px] font-medium uppercase tracking-kerned text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">
               Inputs this was computed from
             </p>
             {snapshotEntries.length === 0 ? (

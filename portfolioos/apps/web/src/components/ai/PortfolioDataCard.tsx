@@ -84,7 +84,7 @@ function GoalCard({ data }: { data: Record<string, unknown> }) {
           {(data.name as string) ?? 'Goal'}
         </div>
         <span
-          className={`ml-auto text-[10px] uppercase tracking-kerned px-1.5 py-0.5 rounded ${
+          className={`ml-auto text-[11px] uppercase tracking-kerned px-1.5 py-0.5 rounded ${
             onTrack
               ? 'bg-positive/15 text-positive'
               : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -117,7 +117,7 @@ function StatCard({ data }: { data: Record<string, unknown> }) {
   const trend = data.trend as 'up' | 'down' | 'flat' | undefined;
   return (
     <div className="mt-3 rounded-lg border border-border bg-card/60 p-3 max-w-md">
-      <div className="text-[10px] uppercase tracking-kerned text-muted-foreground mb-1">
+      <div className="text-[11px] uppercase tracking-kerned text-muted-foreground mb-1">
         {(data.label as string) ?? 'Stat'}
       </div>
       <div className="flex items-center gap-2">

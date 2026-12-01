@@ -95,7 +95,7 @@ export function Header({ onOpenMenu = () => {} }: { onOpenMenu?: () => void }) {
           <Menu className="h-5 w-5" strokeWidth={1.7} />
         </button>
         <div className="leading-tight min-w-0">
-          <p className="max-[359px]:hidden text-[10px] sm:text-[10px] uppercase tracking-kerned text-muted-foreground/80 whitespace-nowrap">
+          <p className="max-[359px]:hidden text-[11px] sm:text-[11px] uppercase tracking-kerned text-muted-foreground/80 whitespace-nowrap">
             <span className="sm:hidden">{todayShort}</span>
             <span className="hidden sm:inline">{today}</span>
           </p>
@@ -139,7 +139,7 @@ export function Header({ onOpenMenu = () => {} }: { onOpenMenu?: () => void }) {
         >
           <Bell className="h-4 w-4" strokeWidth={1.7} />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-accent text-accent-foreground text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
+            <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-accent text-accent-foreground text-[11px] font-bold flex items-center justify-center tabular-nums shadow-sm">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -189,7 +189,7 @@ export function Header({ onOpenMenu = () => {} }: { onOpenMenu?: () => void }) {
             </div>
             <div className="hidden sm:flex flex-col items-start leading-tight">
               <span className="text-[12.5px] font-medium text-foreground">{user?.name}</span>
-              <span className="text-[10.5px] text-muted-foreground truncate max-w-[160px]">{user?.email}</span>
+              <span className="text-[11.5px] text-muted-foreground truncate max-w-[160px]">{user?.email}</span>
             </div>
             <ChevronDown className="hidden sm:block h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-y-[1px]" strokeWidth={2} />
           </button>
@@ -203,7 +203,7 @@ export function Header({ onOpenMenu = () => {} }: { onOpenMenu?: () => void }) {
               />
               <div className="absolute right-0 mt-2 z-20 w-60 rounded-md border border-border/70 bg-popover text-popover-foreground shadow-elev-lg py-1 reveal">
                 <div className="px-3 py-2 border-b border-border/60">
-                  <div className="text-[10px] uppercase tracking-kerned text-muted-foreground">Signed in as</div>
+                  <div className="text-[11px] uppercase tracking-kerned text-muted-foreground">Signed in as</div>
                   <div className="text-[12px] font-medium truncate">{user?.email}</div>
                 </div>
                 <button

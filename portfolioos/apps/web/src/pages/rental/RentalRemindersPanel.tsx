@@ -219,7 +219,7 @@ function ReminderPreviewDialog({ reminder, open, onOpenChange }: PreviewProps) {
             <Label className="flex items-center gap-1.5">
               <Mail className="h-3.5 w-3.5" /> Email subject
               {!reminder.channels.email && (
-                <span className="text-[10px] text-amber-700 font-medium">
+                <span className="text-[11px] text-amber-700 font-medium">
                   (email channel disabled — tenant email missing)
                 </span>
               )}
@@ -231,7 +231,7 @@ function ReminderPreviewDialog({ reminder, open, onOpenChange }: PreviewProps) {
             />
           </div>
           <div className="space-y-3 rounded-md border border-border bg-background/40 p-3">
-            <p className="text-[10px] uppercase tracking-kerned text-muted-foreground">
+            <p className="text-[11px] uppercase tracking-kerned text-muted-foreground">
               Email content (plain text — formatting handled automatically)
             </p>
             <div>
@@ -286,7 +286,7 @@ function ReminderPreviewDialog({ reminder, open, onOpenChange }: PreviewProps) {
             <Label className="flex items-center gap-1.5">
               <MessageSquare className="h-3.5 w-3.5" /> SMS body ({smsBody.length}/160)
               {!reminder.channels.sms && (
-                <span className="text-[10px] text-amber-700 font-medium">
+                <span className="text-[11px] text-amber-700 font-medium">
                   (SMS channel disabled — tenant phone missing)
                 </span>
               )}
@@ -379,7 +379,7 @@ function ContactEditor({
   return (
     <div className={`flex flex-wrap items-end gap-2 ${missing ? 'p-3 rounded-md bg-amber-50/40 border border-amber-200' : ''}`}>
       <div className="flex-1 min-w-[200px]">
-        <Label className="text-[10px] uppercase tracking-kerned text-muted-foreground">Tenant email</Label>
+        <Label className="text-[11px] uppercase tracking-kerned text-muted-foreground">Tenant email</Label>
         <Input
           type="email"
           value={draftEmail}
@@ -389,7 +389,7 @@ function ContactEditor({
         />
       </div>
       <div className="flex-1 min-w-[160px]">
-        <Label className="text-[10px] uppercase tracking-kerned text-muted-foreground">Tenant phone</Label>
+        <Label className="text-[11px] uppercase tracking-kerned text-muted-foreground">Tenant phone</Label>
         <Input
           type="tel"
           value={draftPhone}
@@ -810,7 +810,7 @@ function TenancyBlock({ tenancyId, reminders, onPreview, onReconnectNeeded }: Te
                     </span>
                     <span
                       className={cn(
-                        'inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-kerned',
+                        'inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium uppercase tracking-kerned',
                         tone.pillClass,
                       )}
                     >
