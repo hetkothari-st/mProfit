@@ -657,11 +657,11 @@ export function DashboardPage() {
                       title="Open section"
                     >
                       <UrgencyIcon urgency={a.urgency} dark={dark} />
-                      {/* Phones: one line per alert, cut with an ellipsis; the
-                          full text is a tap away on the section it opens. */}
-                      <div className="flex-1 min-w-0 truncate sm:whitespace-normal sm:overflow-visible">
-                        <span className="font-medium">{a.title}</span>
-                        <span className="text-muted-foreground ml-2">{a.description}</span>
+                      {/* Phones: title on its own line, the reason under it (two
+                          lines at most), so the why is readable without a tap. */}
+                      <div className="flex-1 min-w-0">
+                        <span className="block font-medium sm:inline">{a.title}</span>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground line-clamp-2 sm:mt-0 sm:ml-2 sm:inline sm:text-sm sm:line-clamp-none">{a.description}</span>
                       </div>
                       {a.daysUntil != null && (
                         <span className={`text-xs font-medium flex-shrink-0 ${urgencyColor(a.urgency, dark)}`}>

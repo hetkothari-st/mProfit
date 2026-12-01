@@ -130,8 +130,8 @@ export function TransactionsPage() {
       <Card>
         <CardContent className="p-4">
           <div className="space-y-3 pb-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-[12rem] flex-1 sm:max-w-sm">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <div className="relative col-span-2 min-w-[12rem] flex-1 sm:col-auto sm:max-w-sm">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="search"
@@ -143,7 +143,7 @@ export function TransactionsPage() {
                 />
               </div>
               <Select
-                className="w-auto min-w-0 max-w-[11rem]"
+                className="w-full min-w-0 sm:w-auto sm:max-w-[11rem]"
                 aria-label="Portfolio"
                 value={portfolioFilter}
                 onChange={(e) => { setPortfolioFilter(e.target.value); setPage(1); }}
@@ -154,7 +154,7 @@ export function TransactionsPage() {
                 ))}
               </Select>
               <Select
-                className="w-auto min-w-0 max-w-[11rem]"
+                className="w-full min-w-0 sm:w-auto sm:max-w-[11rem]"
                 aria-label="Transaction type"
                 value={filters.transactionType}
                 onChange={(e) => patchFilters({ transactionType: e.target.value })}
@@ -165,7 +165,7 @@ export function TransactionsPage() {
                 ))}
               </Select>
               <Select
-                className="w-auto min-w-0 max-w-[12rem]"
+                className="col-span-2 w-full min-w-0 sm:col-auto sm:w-auto sm:max-w-[12rem]"
                 aria-label="Asset class"
                 value={filters.assetClass}
                 onChange={(e) => patchFilters({ assetClass: e.target.value })}
@@ -176,30 +176,30 @@ export function TransactionsPage() {
                 ))}
               </Select>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <label className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-1.5">
                 From
                 <DateInput
                   value={filters.from}
                   max={filters.to || undefined}
                   onChange={(e) => patchFilters({ from: e.target.value })}
                   aria-label="From date"
-                  className="h-9 w-auto"
+                  className="h-9 w-full sm:w-auto"
                 />
               </label>
-              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <label className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-1.5">
                 To
                 <DateInput
                   value={filters.to}
                   min={filters.from || undefined}
                   onChange={(e) => patchFilters({ to: e.target.value })}
                   aria-label="To date"
-                  className="h-9 w-auto"
+                  className="h-9 w-full sm:w-auto"
                 />
               </label>
               {/* Wide screens sort by tapping a column header; phones have no headers. */}
               <Select
-                className="h-9 w-auto min-w-0 md:hidden"
+                className="col-span-2 h-9 w-full min-w-0 sm:col-auto sm:w-auto md:hidden"
                 aria-label="Sort by"
                 value={`${sort}:${dir}`}
                 onChange={(e) => {
@@ -216,11 +216,11 @@ export function TransactionsPage() {
                 <option value="asset:asc">Asset: A to Z</option>
               </Select>
               {filtered && (
-                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <Button variant="ghost" size="sm" className="col-span-2 sm:col-auto" onClick={clearFilters}>
                   <X className="h-3.5 w-3.5" /> Clear filters
                 </Button>
               )}
-              <div className="ml-auto flex items-center gap-3">
+              <div className="col-span-2 flex items-center justify-between gap-3 sm:col-auto sm:ml-auto sm:justify-start">
                 {data && (
                   <div className="shrink-0 whitespace-nowrap text-sm text-muted-foreground" aria-live="polite">
                     {data.pagination.total} transaction{data.pagination.total === 1 ? '' : 's'}
