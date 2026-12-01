@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/cn';
 import { apiErrorMessage } from '@/api/client';
 import { willApi, willDraftExists } from '@/api/will.api';
 import { ConfirmDialog } from '@/pages/split/ConfirmDialog';
@@ -134,12 +135,17 @@ function OverviewBody() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ScrollText className="h-5 w-5 text-primary" />
-              <h2 className="text-base font-semibold text-foreground">Your will</h2>
+              <h2 className="font-display text-2xl text-foreground">Your will</h2>
             </div>
-            <Badge variant="secondary">{STATUS_LABEL[o.status]}</Badge>
+            <Badge
+              variant="secondary"
+              className={o.status === 'EXECUTED' ? 'bg-positive/15 text-positive' : o.status === 'GENERATED' ? 'bg-accent/15 text-accent-ink' : undefined}
+            >
+              {STATUS_LABEL[o.status]}
+            </Badge>
           </div>
           {o.draft && (
-            <div className="space-y-2 rounded-md border border-border/60 p-3 text-sm">
+            <div className="space-y-2.5 rounded-xl border border-border/60 p-3.5 text-sm">
               <p className="text-foreground">
                 Draft, version {o.draft.version} - last saved {formatDateIST(o.draft.updatedAt)}
               </p>
@@ -161,7 +167,7 @@ function OverviewBody() {
             </div>
           )}
           {latest && (
-            <div className="space-y-2 rounded-md border border-border/60 p-3 text-sm">
+            <div className="space-y-2.5 rounded-xl border border-border/60 p-3.5 text-sm">
               <p className="text-foreground">Version {latest.versionNo} generated on {formatDateOnly(latest.generatedOn)}</p>
               {executed && liveEntry?.executedOn && (
                 <p className="text-muted-foreground" data-testid="will-executed-line">
@@ -200,11 +206,11 @@ function OverviewBody() {
         </Card>
 
         <Card className="space-y-3 p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-foreground">Your estate (indicative)</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <h2 className="font-display text-2xl text-foreground">Your estate (indicative)</h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <Tile label="Assets" value={money(o.estate.assets)} testId="will-estate-assets" />
             <Tile label="Liabilities" value={money(o.estate.liabilities)} testId="will-estate-liabilities" />
-            <Tile label="Net worth" value={money(o.estate.net)} testId="will-estate-net" />
+            <Tile label="Net worth" value={money(o.estate.net)} testId="will-estate-net" strong />
           </div>
           <p className="text-xs text-muted-foreground">
             From your EveryPaisa accounts today. Insurance paid to nominees ({nominee}) is not counted.
@@ -218,7 +224,7 @@ function OverviewBody() {
       <div className="min-w-0 space-y-4">
         {!executed && (
           <Card tone="muted" className="space-y-2 p-4 text-sm">
-            <h2 className="font-semibold text-foreground">Key things to prepare</h2>
+            <h2 className="font-display text-xl text-foreground">Key things to prepare</h2>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               {PREPARE.map((t) => <li key={t}>{t}</li>)}
             </ul>
@@ -247,11 +253,11 @@ function DownloadButton({ version, download, variant }: {
   );
 }
 
-function Tile({ label, value, testId }: { label: string; value: string; testId: string }) {
+function Tile({ label, value, testId, strong }: { label: string; value: string; testId: string; strong?: boolean }) {
   return (
-    <div className="min-w-0 rounded-md border border-border/60 bg-card p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 truncate text-lg font-semibold tabular-nums text-foreground" data-testid={testId}>{value}</p>
+    <div className={cn('min-w-0 rounded-xl bg-muted/40 px-3.5 py-3', strong && 'col-span-2 sm:col-span-1')}>
+      <p className="text-[12px] text-muted-foreground">{label}</p>
+      <p className={cn('mt-1 truncate font-semibold tabular-nums text-foreground', strong ? 'text-[22px]' : 'text-lg')} data-testid={testId}>{value}</p>
     </div>
   );
 }

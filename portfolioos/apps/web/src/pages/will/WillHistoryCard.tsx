@@ -29,7 +29,7 @@ export function WillHistoryCard({
   if (history.length === 0) return null;
   return (
     <Card className="space-y-2 p-4 sm:p-5" data-testid="will-history">
-      <h2 className="text-base font-semibold text-foreground">History</h2>
+      <h2 className="font-display text-2xl text-foreground">History</h2>
       <ul className="divide-y divide-border/60">
         {history.map((h) => {
           const versionId = h.versionId;
@@ -37,9 +37,9 @@ export function WillHistoryCard({
           <li key={h.willId} className="min-w-0 space-y-1.5 py-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium text-foreground">Version {h.version}</span>
-              <Badge variant={h.status === 'EXECUTED' ? 'default' : 'secondary'}>{WILL_STATUS_LABEL[h.status]}</Badge>
+              <Badge variant={h.status === 'EXECUTED' ? 'default' : 'secondary'} className={h.status === 'EXECUTED' ? 'bg-positive/15 text-positive' : undefined}>{WILL_STATUS_LABEL[h.status]}</Badge>
             </div>
-            <p className="break-words text-xs text-muted-foreground">{historyLine(h)}</p>
+            <p className="break-words text-[12.5px] leading-snug text-muted-foreground">{historyLine(h)}</p>
             {(h.versionId || h.hasSignedCopy) && (
               <div className="flex flex-wrap gap-2">
                 {versionId && (
