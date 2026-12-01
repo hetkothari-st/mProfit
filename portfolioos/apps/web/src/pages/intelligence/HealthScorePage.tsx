@@ -197,14 +197,14 @@ function DimensionDetailCard({ id, sub }: { id: DimensionId; sub: HealthSubScore
   return (
     <Card>
       <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-2">
+          <CardTitle className="flex min-w-0 items-center gap-2 text-base">
             <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted/60 ring-1', tone.ring)}>
               <Icon className={cn('h-4 w-4', tone.text)} strokeWidth={1.8} />
             </span>
             {meta.label}
           </CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Badge variant="outline" className="whitespace-nowrap text-[11px] text-muted-foreground">
               Weight {meta.weight}%
             </Badge>

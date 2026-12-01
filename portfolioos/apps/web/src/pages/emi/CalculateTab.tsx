@@ -90,9 +90,9 @@ export function CalculateTab({ state, onChange, onOutcome }: { state: CalcState;
           )}
           <Field id="emi-first" label="First EMI date" type="date" value={state.firstEmiDate} onChange={(v) => set('firstEmiDate', v)} error={errorFor(errors, 'firstEmiDate')} />
 
-          <Button type="button" variant="ghost" className="w-full justify-between px-2" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced}>
-            Advanced - prepayments, rate changes, fees, tax
-            {advanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          <Button type="button" variant="ghost" className="h-auto min-h-10 w-full justify-between gap-2 whitespace-normal px-2 py-2 text-left" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced}>
+            <span className="min-w-0">Advanced - prepayments, rate changes, fees, tax</span>
+            {advanced ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
           </Button>
           {advanced && <AdvancedInputs state={state} onChange={onChange} errors={errors} />}
         </CardContent>
