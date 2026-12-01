@@ -63,13 +63,18 @@ export function PeopleStep({ payload, update, findings, today }: WillStepProps) 
   const stepFindings = findings.filter((f) => f.step === 3);
 
   const card = (p: WillPerson) => (
-    <li key={p.id} data-testid={`person-${p.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/60 p-3">
-      <div className="min-w-0">
-        <p className="break-words font-medium text-foreground">{p.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {RELATIONSHIP_LABEL[p.relationship]}
-          {p.partyType === 'INDIVIDUAL' && (p.dob ? ` - born ${formatDateOnly(p.dob)}` : ' - date of birth not added')}
-        </p>
+    <li key={p.id} data-testid={`person-${p.id}`} className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/70 p-3.5">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-[14px] font-semibold" aria-hidden>
+          {p.name.trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="break-words font-semibold leading-snug text-foreground">{p.name}</p>
+          <p className="text-[12.5px] text-muted-foreground">
+            {RELATIONSHIP_LABEL[p.relationship]}
+            {p.partyType === 'INDIVIDUAL' && (p.dob ? ` - born ${formatDateOnly(p.dob)}` : ' - date of birth not added')}
+          </p>
+        </div>
       </div>
       <div className="flex items-center gap-2">
         {isMinorOn(p.dob, today) === true && <Badge variant="outline">Under 18</Badge>}
@@ -109,7 +114,7 @@ export function PeopleStep({ payload, update, findings, today }: WillStepProps) 
 
         <TabsContent value="beneficiaries" className="space-y-3 pt-3">
           {quickPick.length > 0 && (
-            <Card tone="muted" className="space-y-2 p-3">
+            <Card tone="muted" className="space-y-2 rounded-xl p-3.5">
               <p className="text-sm text-foreground">From your family on EveryPaisa</p>
               <div className="flex flex-wrap gap-2">
                 {quickPick.map((s) => (

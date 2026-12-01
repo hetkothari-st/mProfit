@@ -4,12 +4,12 @@ import { NALSA_HELPLINE, WILL_BAR_COUNCIL_NOTE, WILL_LAWYER_LINKS, WILL_SIGNING_
 
 export function ExecutionGuide() {
   return (
-    <Card className="space-y-3 p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-foreground">How to sign your will in India</h2>
-      <ol className="space-y-3">
+    <Card className="space-y-3 rounded-2xl p-5">
+      <h2 className="font-display text-2xl text-foreground">How to sign your will in India</h2>
+      <ol className="space-y-2.5">
         {WILL_SIGNING_STEPS.map((s, i) => (
-          <li key={s.title} className="flex gap-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-foreground">
+          <li key={s.title} className="flex gap-3 rounded-xl bg-muted/30 p-3.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-foreground">
               {i + 1}
             </span>
             <div className="min-w-0">
@@ -25,8 +25,8 @@ export function ExecutionGuide() {
 
 export function FindALawyer() {
   return (
-    <Card tone="muted" className="space-y-3 p-4 text-sm">
-      <h2 className="flex items-center gap-2 font-semibold text-foreground">
+    <Card tone="muted" className="space-y-3 rounded-2xl p-5 text-sm">
+      <h2 className="flex items-center gap-2 font-display text-xl text-foreground">
         <Scale className="h-4 w-4 text-primary" aria-hidden="true" />Find a lawyer
       </h2>
       <p className="text-muted-foreground">Have your will checked before you sign it. Free and low-cost help:</p>

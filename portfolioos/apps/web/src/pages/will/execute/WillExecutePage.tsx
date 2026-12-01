@@ -88,10 +88,10 @@ function ExecuteBody() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-4">
-        <Card className="space-y-2 p-4 sm:p-5">
+        <Card className="space-y-2 rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-foreground">Version {e.version}</h2>
-            <Badge variant={e.status === 'EXECUTED' ? 'default' : 'secondary'}>{WILL_STATUS_LABEL[e.status]}</Badge>
+            <h2 className="font-display text-2xl text-foreground">Version {e.version}</h2>
+            <Badge variant={e.status === 'EXECUTED' ? 'default' : 'secondary'} className={e.status === 'EXECUTED' ? 'bg-positive/15 text-positive' : undefined}>{WILL_STATUS_LABEL[e.status]}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">Generated on {formatDateOnly(e.generatedOn)}</p>
           {e.status === 'SUPERSEDED' && (
@@ -115,8 +115,8 @@ function ExecuteBody() {
         )}
 
         {e.executedOn && !editing && (
-          <Card className="space-y-2 p-4 sm:p-5">
-            <p className="flex items-center gap-2 text-base font-semibold text-foreground">
+          <Card className="space-y-2 rounded-2xl p-5">
+            <p className="flex items-center gap-2 font-display text-2xl text-foreground">
               <CheckCircle2 className="h-5 w-5 text-positive" aria-hidden="true" />Signed on {formatDateOnly(e.executedOn)}
             </p>
             <p className="break-words text-sm text-foreground">Witnesses: {e.witnesses.join(' and ')}</p>
@@ -124,7 +124,7 @@ function ExecuteBody() {
               <p className="text-sm text-muted-foreground">Next review {formatDateOnly(e.nextReviewAt)}</p>
             )}
             {e.signedCopy && (
-              <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 p-3 text-sm">
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 p-3.5 text-sm">
                 <FileCheck2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span className="min-w-0 break-all text-foreground">{e.signedCopy.fileName}</span>
                 <span className="text-muted-foreground">{Math.max(1, Math.round(e.signedCopy.sizeBytes / 1024))} KB</span>
@@ -140,8 +140,8 @@ function ExecuteBody() {
         )}
 
         {showForm && (
-          <Card className="space-y-3 p-4 sm:p-5">
-            <h2 className="text-base font-semibold text-foreground">
+          <Card className="space-y-3 rounded-2xl p-5">
+            <h2 className="font-display text-2xl text-foreground">
               {e.executedOn ? 'Update your signed will' : 'Store your signed will'}
             </h2>
             <p className="text-sm text-muted-foreground">

@@ -34,7 +34,7 @@ export function PersonForm({ initial, others, today, onSave, onCancel }: {
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-border/60 bg-card p-3">
+    <div className="space-y-3.5 rounded-2xl border border-border/70 bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field id={pid('name')} label={org ? 'Name of the organisation' : 'Name'} required>
           <Input

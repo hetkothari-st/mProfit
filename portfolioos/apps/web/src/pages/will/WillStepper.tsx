@@ -5,13 +5,13 @@ export function WillStepper({ current, wide, onSelect }: { current: number; wide
   const meta = WILL_STEPS.find((s) => s.n === current) ?? WILL_STEPS[1]!;
   if (!wide) {
     return (
-      <div className="space-y-2" data-testid="will-stepper-compact">
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Step {current} of {WILL_STEPS.length}</span>
-          <span className="truncate font-medium text-foreground">{meta.label}</span>
+      <div className="space-y-2.5 rounded-2xl border bg-card px-4 py-3" data-testid="will-stepper-compact">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate font-display text-lg text-foreground">{meta.label}</span>
+          <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[12px] text-muted-foreground">Step {current} of {WILL_STEPS.length}</span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full bg-primary transition-all" style={{ width: `${(current / WILL_STEPS.length) * 100}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(current / WILL_STEPS.length) * 100}%` }} />
         </div>
       </div>
     );

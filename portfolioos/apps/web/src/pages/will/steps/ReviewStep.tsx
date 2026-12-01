@@ -24,8 +24,8 @@ export function ReviewStep({ payload, findings, goTo }: WillStepProps) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <Card className="min-w-0 space-y-3 p-4 sm:p-5">
-        <h2 className={cn('text-base font-semibold', blockers ? 'text-negative' : 'text-positive')}>
+      <Card className="min-w-0 space-y-3 rounded-2xl p-5">
+        <h2 className={cn('font-display text-2xl', blockers ? 'text-negative' : 'text-positive')}>
           {blockers ? `${blockers} ${blockers === 1 ? 'thing' : 'things'} to fix before you can preview` : 'Ready to preview'}
         </h2>
         <ul className="divide-y divide-border/60">
@@ -35,7 +35,7 @@ export function ReviewStep({ payload, findings, goTo }: WillStepProps) {
             const Icon = hits.length === 0 ? CheckCircle2 : hardStop ? XCircle : AlertTriangle;
             const tone = hits.length === 0 ? 'text-positive' : hardStop ? 'text-negative' : 'text-warning';
             return (
-              <li key={r.id} data-testid={`check-${r.id}`} className="flex flex-wrap items-start justify-between gap-2 py-2 text-sm">
+              <li key={r.id} data-testid={`check-${r.id}`} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
                 <div className="flex min-w-0 flex-1 items-start gap-2">
                   <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', tone)} />
                   <div className="min-w-0">
@@ -68,9 +68,9 @@ export function ReviewStep({ payload, findings, goTo }: WillStepProps) {
         </ul>
       </Card>
       <div className="min-w-0 space-y-4">
-        <Card tone="muted" className="space-y-2 p-4 text-sm">
-          <h2 className="font-semibold text-foreground">Your will at a glance</h2>
-          <dl className="grid grid-cols-2 gap-x-2 gap-y-1">
+        <Card tone="muted" className="space-y-2 rounded-2xl p-5 text-sm">
+          <h2 className="font-display text-xl text-foreground">Your will at a glance</h2>
+          <dl className="grid grid-cols-2 gap-x-2 gap-y-2">
             <dt className="text-muted-foreground">Assets</dt><dd className="text-right tabular-nums text-foreground">{money(totals.assets)}</dd>
             <dt className="text-muted-foreground">Liabilities</dt><dd className="text-right tabular-nums text-foreground">{money(totals.liabilities)}</dd>
             <dt className="text-muted-foreground">Net estate</dt><dd className="text-right tabular-nums text-foreground" data-testid="review-net">{money(totals.net)}</dd>
@@ -79,7 +79,7 @@ export function ReviewStep({ payload, findings, goTo }: WillStepProps) {
             <dt className="text-muted-foreground">Money gifts</dt><dd className="text-right text-foreground">{a.fixedGifts.length}</dd>
           </dl>
         </Card>
-        <Card tone="muted" className="space-y-2 border-warning/40 p-4 text-sm">
+        <Card tone="muted" className="space-y-2 rounded-2xl border-warning/40 p-5 text-sm">
           <p className="flex items-center gap-1.5 font-semibold text-foreground"><Scale className="h-4 w-4 text-warning" />Legal review recommended</p>
           <p className="text-foreground">{WILL_DISCLAIMER}</p>
         </Card>

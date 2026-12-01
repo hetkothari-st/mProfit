@@ -25,7 +25,7 @@ export function DetailsStep({ payload, update, findings, today }: WillStepProps)
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <Card className="min-w-0 space-y-4 p-4 sm:p-5">
+      <Card className="min-w-0 space-y-4 rounded-2xl p-5">
         <Field id="will-name" label="Full legal name" required hint="As on your PAN or passport.">
           <Input id="will-name" value={d.legalName} maxLength={120} autoComplete="name" onChange={(e) => set({ legalName: e.target.value })} />
         </Field>
@@ -96,8 +96,8 @@ export function DetailsStep({ payload, update, findings, today }: WillStepProps)
         </div>
         <FindingList findings={stepFindings} />
       </Card>
-      <Card tone="muted" className="h-fit min-w-0 space-y-2 p-4 text-sm">
-        <p className="font-medium text-foreground">Why we ask</p>
+      <Card tone="muted" className="h-fit min-w-0 space-y-2 rounded-2xl p-5 text-sm">
+        <p className="font-display text-lg text-foreground">Why we ask</p>
         <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
           <li>Your name, date of birth and address identify you in the will. Wills in India usually also say whose son, daughter or spouse you are.</li>
           <li>Your religion decides which succession law applies.</li>
