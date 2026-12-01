@@ -324,7 +324,7 @@ export function CryptoPage() {
           <Card>
             <CardContent className="px-4 py-3">
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Unrealised P&L</p>
-              <p className={`text-lg sm:text-xl font-semibold tabular-nums mt-1 break-words ${totalPnL.gte(0) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+              <p className={`text-[17px] sm:text-xl font-semibold tabular-nums mt-1 whitespace-nowrap ${totalPnL.gte(0) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {totalPnL.gte(0) ? '+' : ''}{formatINR(totalPnL.toString())}
               </p>
               {pnlPct != null && (
