@@ -132,11 +132,11 @@ export function SignedCopyForm({
         {!ctx.requireFile && <p className="text-xs text-muted-foreground">Leave empty to keep the copy you stored.</p>}
       </div>
       {shown.length > 0 && (
-        <ul role="alert" className="list-disc space-y-1 rounded-md bg-warning/10 p-3 pl-6 text-sm text-foreground">
+        <ul role="alert" className="list-disc space-y-1 rounded-xl bg-warning/10 p-3.5 pl-7 text-sm text-foreground">
           {shown.map((p) => <li key={p}>{p}</li>)}
         </ul>
       )}
-      <p className="text-xs text-muted-foreground">Witness names are stored encrypted and shown only to you.</p>
+      <p className="rounded-lg bg-muted/40 px-3 py-2 text-[12.5px] text-muted-foreground">Witness names are stored encrypted and shown only to you.</p>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>Store signed copy</Button>
         {onCancel && <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>}

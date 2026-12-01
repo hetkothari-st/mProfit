@@ -112,7 +112,7 @@ export function AllocationStep({ payload, update, findings, wide }: WillStepProp
                   </Button>
                 )}
               </div>
-              <p data-testid="residuary-total" className={cn('text-sm font-medium tabular-nums', total.equals(100) ? 'text-positive' : 'text-negative')}>
+              <p data-testid="residuary-total" className={cn('rounded-xl px-3.5 py-2.5 text-sm font-medium tabular-nums', total.equals(100) ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative')}>
                 Total {total.toFixed(2)}%
                 {!total.equals(100) && ` - ${remaining.abs().toFixed(2)}% ${remaining.isNegative() ? 'too much' : 'left to share'}`}
               </p>
@@ -145,7 +145,7 @@ export function AllocationStep({ payload, update, findings, wide }: WillStepProp
           <Card className="min-w-0 space-y-3 p-4 sm:p-5">
             <ul className="space-y-2">
               {a.specificGifts.map((g, i) => (
-                <li key={`${g.itemId}|${g.personId}`} className="flex flex-wrap items-start gap-2 rounded-md border border-border/60 p-2">
+                <li key={`${g.itemId}|${g.personId}`} className="flex flex-wrap items-start gap-2 rounded-xl border border-border/70 p-3">
                   <span className="min-w-0 flex-1 break-words pt-2 text-sm text-foreground">
                     {itemOf(g.itemId)?.label ?? 'Item no longer in your list'} - {nameOf(g.personId)}
                   </span>
@@ -199,7 +199,7 @@ export function AllocationStep({ payload, update, findings, wide }: WillStepProp
           <Card className="min-w-0 space-y-3 p-4 sm:p-5">
             <ul className="space-y-2">
               {a.fixedGifts.map((g, i) => (
-                <li key={`${g.personId}-${i}`} className="flex flex-wrap items-start gap-2 rounded-md border border-border/60 p-2">
+                <li key={`${g.personId}-${i}`} className="flex flex-wrap items-start gap-2 rounded-xl border border-border/70 p-3">
                   <span className="min-w-0 flex-1 break-words pt-2 text-sm text-foreground">{nameOf(g.personId)}</span>
                   <DecimalField
                     className="w-36"
@@ -238,7 +238,7 @@ export function AllocationStep({ payload, update, findings, wide }: WillStepProp
           </Card>
         </TabsContent>
       </Tabs>
-      <Card className="min-w-0 space-y-2 p-4 sm:p-5">
+      <Card className="min-w-0 space-y-2 rounded-2xl p-5">
         <Field
           id="will-survival-days"
           label="How long must someone outlive you to inherit?"

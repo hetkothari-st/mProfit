@@ -91,7 +91,7 @@ function ReviewControl({ item, actions }: { item: WillAssetItem; actions: RowAct
   const [editing, setEditing] = useState(false);
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-      <span className={cn('text-xs font-medium', REVIEW_TONE[item.review])}>{REVIEW_LABEL[item.review]}</span>
+      <span className={cn('rounded-full bg-muted/70 px-2.5 py-0.5 text-[12px] font-medium', REVIEW_TONE[item.review])}>{REVIEW_LABEL[item.review]}</span>
       {(item.review === 'NEEDS_REVIEW' || item.review === 'STALE') && (
         <Button size="sm" variant="ghost" onClick={() => actions.patch(item.sourceKey, { review: 'CONFIRMED' })}>Confirm</Button>
       )}
@@ -160,7 +160,7 @@ function ItemCards({ items, actions }: { items: WillAssetItem[]; actions: RowAct
   return (
     <ul className="space-y-2">
       {items.map((i) => (
-        <li key={i.sourceKey} data-testid={`estate-item-${i.sourceKey}`} className="space-y-2 rounded-md border border-border/60 p-3">
+        <li key={i.sourceKey} data-testid={`estate-item-${i.sourceKey}`} className="space-y-2.5 rounded-xl border border-border/70 p-3.5">
           <div className="flex items-start justify-between gap-2">
             <Describe item={i} />
             <div className="max-w-[50%] shrink-0 text-sm"><ValueCell item={i} align="right" /></div>
@@ -264,7 +264,7 @@ export function EstateStep({ payload, update, refreshEstate, findings, wide, tod
 
   return (
     <div className="min-w-0 space-y-4">
-      <Card className="space-y-3 p-4 sm:p-5">
+      <Card className="space-y-3 rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
             {estate.asOf
@@ -276,10 +276,10 @@ export function EstateStep({ payload, update, refreshEstate, findings, wide, tod
           </Button>
           {failed && !estate.asOf && <Button size="sm" disabled={refreshing} onClick={() => void refresh()}>Retry</Button>}
         </div>
-        <div className={cn('grid grid-cols-1 gap-3', wide && 'grid-cols-3')}>
-          <div className="min-w-0 rounded-md border border-border/60 p-3"><p className="text-xs text-muted-foreground">Assets</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.assets)}</p></div>
-          <div className="min-w-0 rounded-md border border-border/60 p-3"><p className="text-xs text-muted-foreground">Liabilities</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.liabilities)}</p></div>
-          <div className="min-w-0 rounded-md border border-border/60 p-3"><p className="text-xs text-muted-foreground">Net</p><p className="break-words text-lg font-semibold tabular-nums text-foreground" data-testid="estate-net">{money(totals.net)}</p></div>
+        <div className={cn('grid grid-cols-2 gap-2.5', wide && 'grid-cols-3')}>
+          <div className="min-w-0 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Assets</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.assets)}</p></div>
+          <div className="min-w-0 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Liabilities</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.liabilities)}</p></div>
+          <div className={cn('min-w-0 rounded-xl bg-muted/40 px-3.5 py-3', !wide && 'col-span-2')}><p className="text-[12px] text-muted-foreground">Net</p><p className="break-words text-lg font-semibold tabular-nums text-foreground" data-testid="estate-net">{money(totals.net)}</p></div>
         </div>
         {totals.nomineeOnly.greaterThan(0) && (
           <p className="text-xs text-muted-foreground">Paid to nominees and not counted: {money(totals.nomineeOnly)}.</p>
@@ -295,13 +295,13 @@ export function EstateStep({ payload, update, refreshEstate, findings, wide, tod
         <FindingList findings={findings.filter((f) => f.step === 4)} />
       </Card>
 
-      <Card className="min-w-0 space-y-3 p-4 sm:p-5">
-        <div className="flex items-center gap-2"><h2 className="text-base font-semibold text-foreground">Assets</h2><Badge variant="secondary">{assets.length}</Badge></div>
+      <Card className="min-w-0 space-y-3 rounded-2xl p-5">
+        <div className="flex items-center gap-2"><h2 className="font-display text-2xl text-foreground">Assets</h2><Badge variant="secondary">{assets.length}</Badge></div>
         {assets.length ? <List items={assets} actions={actions} /> : <p className="text-sm text-muted-foreground">No assets yet.</p>}
       </Card>
 
-      <Card className="min-w-0 space-y-3 p-4 sm:p-5">
-        <div className="flex items-center gap-2"><h2 className="text-base font-semibold text-foreground">Liabilities</h2><Badge variant="secondary">{liabilities.length}</Badge></div>
+      <Card className="min-w-0 space-y-3 rounded-2xl p-5">
+        <div className="flex items-center gap-2"><h2 className="font-display text-2xl text-foreground">Liabilities</h2><Badge variant="secondary">{liabilities.length}</Badge></div>
         {liabilities.length ? <List items={liabilities} actions={actions} /> : <p className="text-sm text-muted-foreground">No liabilities.</p>}
       </Card>
 

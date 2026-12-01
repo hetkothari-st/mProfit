@@ -42,7 +42,7 @@ export function Notice({ tone, children }: { tone: 'warning' | 'info'; children:
     <div
       role={tone === 'warning' ? 'alert' : undefined}
       className={cn(
-        'rounded-md border p-3 text-sm text-foreground',
+        'rounded-xl border p-3.5 text-sm leading-snug text-foreground',
         tone === 'warning' ? 'border-warning/40 bg-warning/10' : 'border-border/60 bg-muted/40',
       )}
     >

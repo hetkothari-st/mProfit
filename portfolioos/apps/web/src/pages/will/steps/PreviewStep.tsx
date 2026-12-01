@@ -61,8 +61,8 @@ export function PreviewStep({ willId, findings, flush, getRevision, reload, goTo
 
   if (done) {
     return (
-      <Card className="space-y-3 p-4 sm:p-5">
-        <p className="flex items-center gap-2 text-base font-semibold text-foreground">
+      <Card className="space-y-3 rounded-2xl p-5">
+        <p className="flex items-center gap-2 font-display text-2xl text-foreground">
           <CheckCircle2 className="h-5 w-5 text-positive" />Version {done.versionNo} is ready
         </p>
         <p className="text-sm text-muted-foreground">Generated on {formatDateOnly(done.generatedOn)}.</p>
@@ -123,8 +123,8 @@ export function PreviewStep({ willId, findings, flush, getRevision, reload, goTo
       <Card className="bg-card p-4 sm:p-8">
         <BlocksView testId="will-document" blocks={preview.data.document} />
       </Card>
-      <Card className="space-y-3 p-4 sm:p-5">
-        <label className="flex items-start gap-2 text-sm text-foreground">
+      <Card className="space-y-3 rounded-2xl p-5">
+        <label className="flex items-start gap-2.5 rounded-xl border p-3.5 text-sm text-foreground">
           <input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           <span>{WILL_ACKNOWLEDGEMENT}</span>
         </label>
