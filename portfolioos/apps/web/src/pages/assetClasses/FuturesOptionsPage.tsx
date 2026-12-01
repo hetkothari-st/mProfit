@@ -449,8 +449,8 @@ export function FuturesOptionsPage() {
         </Card>
       )}
 
-      <div className="border-b overflow-x-auto">
-        <nav className="flex gap-4 sm:gap-6 -mb-px min-w-max">
+      <div className="border-b">
+        <nav className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-x-6 -mb-px">
           {(['open', 'closed', 'trades', 'pnl', 'expiry'] as const).map((t) => (
             <button
               key={t}
