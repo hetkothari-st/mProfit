@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -46,7 +47,7 @@ export function HealthScore() {
         <HealthScoreGauge score={data.overallScore} grade={data.grade} size={84} />
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <p className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85">
-            Financial Health Score
+            Financial Health Score <FeatureInfo id="dash.health" className="ml-1 -my-1" />
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {data.grade === UNGRADED

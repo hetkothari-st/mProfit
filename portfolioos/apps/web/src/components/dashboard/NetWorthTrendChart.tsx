@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { TrendingUp, TrendingDown, Minus, CircleAlert } from 'lucide-react';
@@ -84,7 +85,7 @@ export function NetWorthTrendChart() {
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div>
           <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trend</p>
-          <CardTitle className="text-[16px]">Net worth over time</CardTitle>
+          <CardTitle className="text-[16px]">Net worth over time <FeatureInfo id="dash.trend" className="ml-1.5" /></CardTitle>
         </div>
         <div className="flex gap-0.5 rounded-md border border-border/70 bg-background/40 p-0.5">
           {PERIOD_OPTIONS.map((opt) => (

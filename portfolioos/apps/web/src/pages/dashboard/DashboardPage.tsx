@@ -1,3 +1,4 @@
+import { FeatureInfo } from '@/components/ui/FeatureInfo';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
@@ -538,7 +539,7 @@ export function DashboardPage() {
                     className="text-[11px] font-medium uppercase tracking-kerned text-accent-ink/85"
                     title="Gross: investments + real estate + vehicles, before loans & credit-card liabilities."
                   >
-                    Total Net Worth · Consolidated
+                    Total Net Worth · Consolidated <FeatureInfo id="dash.networth" className="ml-1 -my-1" />
                   </p>
                   <button
                     type="button"
@@ -712,7 +713,7 @@ export function DashboardPage() {
                 Liabilities · FY {nw.liabilities.financialYear}
               </p>
               <CardTitle className="text-[20px] sm:text-[22px] font-semibold tracking-tight">
-                Loans &amp; credit cards
+                Loans &amp; credit cards <FeatureInfo id="dash.liabilities" className="ml-1.5" />
               </CardTitle>
             </div>
             <Link
@@ -928,7 +929,7 @@ export function DashboardPage() {
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 pb-2">
             <div>
               <p className="text-[11px] uppercase tracking-kerned text-accent-ink/80 mb-1">Trajectory</p>
-              <CardTitle className="text-[16px]">Portfolio value over time</CardTitle>
+              <CardTitle className="text-[16px]">Portfolio value over time <FeatureInfo id="dash.value" className="ml-1.5" /></CardTitle>
             </div>
             <div className="flex gap-0.5 rounded-md border border-border/70 bg-background/40 p-0.5">
               {PERIOD_OPTIONS.map((opt) => (
@@ -1012,7 +1013,7 @@ export function DashboardPage() {
         {/* Full net-worth allocation pie */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle>Net worth breakdown</CardTitle>
+            <CardTitle>Net worth breakdown <FeatureInfo id="dash.breakdown" className="ml-1.5" /></CardTitle>
           </CardHeader>
           <CardContent>
             {netWorthQuery.isLoading ? (
@@ -1063,7 +1064,7 @@ export function DashboardPage() {
       <Card className="overflow-hidden">
         <CardHeader className="flex-row items-end justify-between gap-4 pb-3 border-b border-dashed border-border/60">
           <div className="space-y-0.5">
-            <CardTitle>Top holdings</CardTitle>
+            <CardTitle>Top holdings <FeatureInfo id="dash.topholdings" className="ml-1.5" /></CardTitle>
             <p className="text-xs text-muted-foreground">
               Ranked by current value{topHoldings.length > 0 ? ` · ${topHoldings.length} position${topHoldings.length === 1 ? '' : 's'}` : ''}
             </p>
@@ -1262,7 +1263,7 @@ export function DashboardPage() {
             <CardHeader className="flex-row items-center justify-between pb-2">
               <div className="flex items-center gap-2">
                 <Home className="h-4 w-4 text-muted-foreground" />
-                <CardTitle>Real Estate</CardTitle>
+                <CardTitle>Real Estate <FeatureInfo id="page.realestate" className="ml-1.5" /></CardTitle>
               </div>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/rental">Manage <ArrowRight className="h-3 w-3 ml-1" /></Link>
@@ -1322,7 +1323,7 @@ export function DashboardPage() {
             <CardHeader className="flex-row items-center justify-between pb-2">
               <div className="flex items-center gap-2">
                 <Car className="h-4 w-4 text-muted-foreground" />
-                <CardTitle>Vehicles</CardTitle>
+                <CardTitle>Vehicles <FeatureInfo id="page.vehicles" className="ml-1.5" /></CardTitle>
               </div>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/vehicles">Manage <ArrowRight className="h-3 w-3 ml-1" /></Link>
@@ -1378,7 +1379,7 @@ export function DashboardPage() {
             <CardHeader className="flex-row items-center justify-between pb-2">
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-muted-foreground" />
-                <CardTitle>Insurance</CardTitle>
+                <CardTitle>Insurance <FeatureInfo id="page.insurance" className="ml-1.5" /></CardTitle>
               </div>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/insurance">Manage <ArrowRight className="h-3 w-3 ml-1" /></Link>
@@ -1468,7 +1469,7 @@ export function DashboardPage() {
       {/* Recent transactions */}
       <Card>
         <CardHeader className="flex-row items-center justify-between pb-2">
-          <CardTitle>Recent transactions</CardTitle>
+          <CardTitle>Recent transactions <FeatureInfo id="dash.recent" className="ml-1.5" /></CardTitle>
           <Button asChild variant="ghost" size="sm">
             <Link to="/transactions">View all <ArrowRight className="h-3 w-3 ml-1" /></Link>
           </Button>
