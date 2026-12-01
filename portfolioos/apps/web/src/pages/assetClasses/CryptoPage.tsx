@@ -9,6 +9,7 @@ import { Decimal, formatINR, type HoldingRow, type TransactionDTO, formatDateOnl
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
 import { Button } from '@/components/ui/button';
+import { AutoFitText } from '@/components/ui/AutoFitText';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { portfoliosApi } from '@/api/portfolios.api';
@@ -299,7 +300,7 @@ export function CryptoPage() {
           <Card>
             <CardContent className="px-4 py-3">
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Invested</p>
-              <p className="text-lg sm:text-xl font-semibold tabular-nums mt-1 break-words">{formatINR(totalInvested.toString())}</p>
+              <AutoFitText className="mt-1"><p className="text-lg sm:text-xl font-semibold tabular-nums">{formatINR(totalInvested.toString())}</p></AutoFitText>
             </CardContent>
           </Card>
           <Card>
@@ -313,7 +314,7 @@ export function CryptoPage() {
                   live
                 </span>
               </div>
-              <p className="text-lg sm:text-xl font-semibold tabular-nums mt-1 break-words">{formatINR(totalValue.toString())}</p>
+              <AutoFitText className="mt-1"><p className="text-lg sm:text-xl font-semibold tabular-nums">{formatINR(totalValue.toString())}</p></AutoFitText>
               {!totalUsd.isZero() && (
                 <p className="text-[11px] text-muted-foreground tabular-nums mt-0.5">
                   {formatUSD(totalUsd)}
@@ -324,9 +325,11 @@ export function CryptoPage() {
           <Card>
             <CardContent className="px-4 py-3">
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Unrealised P&L</p>
-              <p className={`text-[17px] sm:text-xl font-semibold tabular-nums mt-1 whitespace-nowrap ${totalPnL.gte(0) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                {totalPnL.gte(0) ? '+' : ''}{formatINR(totalPnL.toString())}
-              </p>
+              <AutoFitText className="mt-1">
+                <p className={`text-lg sm:text-xl font-semibold tabular-nums ${totalPnL.gte(0) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                  {totalPnL.gte(0) ? '+' : ''}{formatINR(totalPnL.toString())}
+                </p>
+              </AutoFitText>
               {pnlPct != null && (
                 <p className={`text-[11px] tabular-nums mt-0.5 ${totalPnL.gte(0) ? 'text-emerald-600/80 dark:text-emerald-400/80' : 'text-rose-600/80 dark:text-rose-400/80'}`}>
                   {pnlPct >= 0 ? '+' : ''}{pnlPct.toFixed(2)}%

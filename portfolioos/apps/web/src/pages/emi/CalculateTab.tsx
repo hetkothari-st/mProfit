@@ -45,7 +45,7 @@ export function CalculateTab({ state, onChange, onOutcome }: { state: CalcState;
   const tenureRange = state.tenureUnit === 'Y' ? { min: 1, max: 30 } : { min: 12, max: 360 };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <Card>
         <CardContent className="space-y-4 pt-6">
           <div role="radiogroup" aria-label="Calculate" className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1">

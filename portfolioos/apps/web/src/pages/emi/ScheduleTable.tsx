@@ -47,7 +47,7 @@ export function ScheduleTable({ summary }: { summary: LoanSummary }) {
         ) : (
           <ul data-testid="schedule-cards" className="divide-y text-sm tabular-nums">
             {groups.map((g) => (
-              <FyCards key={g.fy} group={g} open={open.has(g.fy)} onToggle={() => toggle(g.fy)} hasPrepay={hasPrepay} />
+              <FyCards key={g.fy} group={g} open={open.has(g.fy)} onToggle={() => toggle(g.fy)} hasPrepay={hasPrepay} narrow={cardWidth < 300} />
             ))}
           </ul>
         )}
@@ -93,17 +93,24 @@ function FyRows({ group: g, open, onToggle, hasPrepay }: { group: Group; open: b
 interface Figures { emi: Decimal; interest: Decimal; principal: Decimal; prepayment: Decimal; closing: Decimal }
 
 /** One stacked card: period + balance on the first line, the rest in a 2-column grid. */
-function StackedRow({ period, figures, hasPrepay, group }: { period: ReactNode; figures: Figures; hasPrepay: boolean; group?: boolean }) {
+function StackedRow({ period, figures, hasPrepay, group, narrow }: { period: ReactNode; figures: Figures; hasPrepay: boolean; group?: boolean; narrow: boolean }) {
   const cell = (k: string, v: Decimal) => (
-    <div className="flex min-w-0 justify-between gap-2"><span className="text-muted-foreground">{k}</span><span>{moneyWhole(v)}</span></div>
+    <div className="min-w-0">
+      <div className="text-[11px] text-muted-foreground">{k}</div>
+      <div className={`whitespace-nowrap ${group ? 'text-[13px] font-medium' : 'text-[12.5px]'}`}>{moneyWhole(v)}</div>
+    </div>
   );
+  const cols = hasPrepay || narrow ? 'grid-cols-2' : 'grid-cols-3';
   return (
-    <div className={`space-y-1 px-3 py-2 ${group ? 'bg-muted/40' : 'text-xs'}`}>
+    <div className={`px-3 py-2.5 ${group ? 'bg-muted/40' : ''}`}>
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <div className="min-w-0">{period}</div>
-        <div className="whitespace-nowrap"><span className="mr-1 text-xs text-muted-foreground">Balance</span>{moneyWhole(figures.closing)}</div>
+        <div className={`min-w-0 ${group ? '' : 'text-[13px]'}`}>{period}</div>
+        <div className="whitespace-nowrap rounded-full bg-muted px-2.5 py-0.5 text-[12px]">
+          <span className="mr-1 text-muted-foreground">Balance</span>
+          <span className="font-medium">{moneyWhole(figures.closing)}</span>
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
+      <div className={`mt-2 grid gap-x-3 gap-y-2 ${cols}`}>
         {cell('EMI', figures.emi)}
         {cell('Interest', figures.interest)}
         {cell('Principal', figures.principal)}
@@ -113,15 +120,15 @@ function StackedRow({ period, figures, hasPrepay, group }: { period: ReactNode; 
   );
 }
 
-function FyCards({ group: g, open, onToggle, hasPrepay }: { group: Group; open: boolean; onToggle: () => void; hasPrepay: boolean }) {
+function FyCards({ group: g, open, onToggle, hasPrepay, narrow }: { group: Group; open: boolean; onToggle: () => void; hasPrepay: boolean; narrow: boolean }) {
   return (
     <li>
-      <StackedRow period={<FyToggle fy={g.fy} open={open} onToggle={onToggle} />} figures={g} hasPrepay={hasPrepay} group />
+      <StackedRow period={<FyToggle fy={g.fy} open={open} onToggle={onToggle} />} figures={g} hasPrepay={hasPrepay} narrow={narrow} group />
       {open && (
         <ul className="divide-y border-t">
           {g.rows.map((r) => (
             <li key={r.month}>
-              <StackedRow period={<span className="pl-5">{formatDateOnly(r.date)}</span>} figures={r} hasPrepay={hasPrepay} />
+              <StackedRow period={<span className="pl-5">{formatDateOnly(r.date)}</span>} figures={r} hasPrepay={hasPrepay} narrow={narrow} />
             </li>
           ))}
         </ul>

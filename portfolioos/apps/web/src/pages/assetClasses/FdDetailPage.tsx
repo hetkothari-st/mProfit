@@ -102,18 +102,22 @@ function Stat({
     : highlight === 'accent' ? 'text-accent'
     : '';
   return (
-    <Card className="border-t-2 border-t-accent/70 dark:border-t-accent/60">
-      <CardContent className="px-4 py-3">
-        <div className="flex items-center gap-1.5">
-          {Icon && <Icon className="h-3.5 w-3.5 text-muted-foreground" />}
-          <p className="text-[11px] uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground font-medium">
+    <Card className="h-full rounded-2xl bg-gradient-to-b from-card to-muted/20">
+      <CardContent className="flex h-full flex-col px-4 py-3.5">
+        <div className="flex items-center gap-2">
+          {Icon && (
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink" aria-hidden>
+              <Icon className="h-3.5 w-3.5" />
+            </span>
+          )}
+          <p className="text-[11px] font-medium uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground">
             {label}
           </p>
         </div>
-        <AutoFitText className="mt-1">
-          <p className={`text-xl font-semibold tabular-nums ${valCls}`}>{value}</p>
+        <AutoFitText className="mt-2.5">
+          <p className={`text-[22px] font-semibold leading-none tabular-nums ${valCls}`}>{value}</p>
         </AutoFitText>
-        {sub && <p className="text-[11px] text-muted-foreground mt-0.5">{sub}</p>}
+        <p className="mt-1.5 min-h-[16px] text-[11.5px] text-muted-foreground">{sub ?? '\u00a0'}</p>
       </CardContent>
     </Card>
   );
@@ -826,7 +830,7 @@ export function FdDetailPage() {
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={260}>
-                  <AreaChart data={chartData} margin={{ top: 20, right: 12, left: 0, bottom: 4 }}>
+                  <AreaChart data={chartData} margin={{ top: 26, right: 12, left: 0, bottom: 4 }}>
                     <defs>
                       <linearGradient id="gradValue" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor={CHART_GROWTH} stopOpacity={0.22} />
