@@ -276,10 +276,10 @@ export function EstateStep({ payload, update, refreshEstate, findings, wide, tod
           </Button>
           {failed && !estate.asOf && <Button size="sm" disabled={refreshing} onClick={() => void refresh()}>Retry</Button>}
         </div>
-        <div className={cn('grid grid-cols-2 gap-2.5', wide && 'grid-cols-3')}>
-          <div className="min-w-0 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Assets</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.assets)}</p></div>
-          <div className="min-w-0 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Liabilities</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.liabilities)}</p></div>
-          <div className={cn('min-w-0 rounded-xl bg-muted/40 px-3.5 py-3', !wide && 'col-span-2')}><p className="text-[12px] text-muted-foreground">Net</p><p className="break-words text-lg font-semibold tabular-nums text-foreground" data-testid="estate-net">{money(totals.net)}</p></div>
+        <div className={cn('grid grid-cols-1 gap-2.5', wide && 'grid-cols-3')}>
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Assets</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.assets)}</p></div>
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Liabilities</p><p className="break-words text-lg font-semibold tabular-nums text-foreground">{money(totals.liabilities)}</p></div>
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-muted/40 px-3.5 py-3"><p className="text-[12px] text-muted-foreground">Net</p><p className="break-words text-lg font-semibold tabular-nums text-foreground" data-testid="estate-net">{money(totals.net)}</p></div>
         </div>
         {totals.nomineeOnly.greaterThan(0) && (
           <p className="text-xs text-muted-foreground">Paid to nominees and not counted: {money(totals.nomineeOnly)}.</p>
