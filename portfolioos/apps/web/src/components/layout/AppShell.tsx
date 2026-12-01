@@ -8,6 +8,7 @@ import { MobileNavDrawer } from './MobileNavDrawer';
 import { MobileTabBar } from './MobileTabBar';
 import { GmailAutoConnectBanner } from './GmailAutoConnectBanner';
 import { AdvicePopup } from '@/components/actOnIt/AdvicePopup';
+import { IncomeReceivedPrompt } from '@/components/income/IncomeReceivedPrompt';
 import { ActingAsBanner } from '@/components/family/ActingAsBanner';
 import { useActingAsStore } from '@/stores/actingAs.store';
 import { ScanProvider } from '@/context/ScanContext';
@@ -117,6 +118,7 @@ export function AppShell() {
         <MobileTabBar onOpenMenu={() => setDrawerOpen(true)} />
         <AssistantButton />
         <AdvicePopup />
+        {!actingId && <IncomeReceivedPrompt />}
       </div>
     </ScanProvider>
   );

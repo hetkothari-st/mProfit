@@ -12,6 +12,8 @@ import { prisma } from '../../lib/prisma.js';
 import { BadRequestError, NotFoundError } from '../../lib/errors.js';
 import { serializeMoney } from '@everypaisa/shared';
 import { computeUserFoPnl } from '../fo/foPnl.service.js';
+import { firstOfNextMonth } from './incomeReceipts.service.js';
+import { istCalendarDate } from '@everypaisa/shared';
 
 export const INCOME_TYPES = [
   'SALARY', 'BUSINESS', 'TRADING', 'FREELANCE', 'RENTAL', 'INTEREST_DIVIDEND', 'CAPITAL_GAINS', 'OTHER',
@@ -24,6 +26,8 @@ export interface IncomeInput {
   payDay?: number;
   isActive?: boolean;
   notes?: string | null;
+  /** Account the money lands in (pre-fills the monthly received prompt). */
+  bankAccountId?: string | null;
 }
 
 const ZERO = new Decimal(0);
@@ -41,7 +45,7 @@ function validateInput(input: IncomeInput) {
 
 function serialize(row: {
   id: string; userId: string; type: IncomeType; sourceName: string; monthlyAmount: { toString(): string };
-  payDay: number; isActive: boolean; notes: string | null; createdAt: Date; updatedAt: Date;
+  payDay: number; isActive: boolean; notes: string | null; bankAccountId: string | null; createdAt: Date; updatedAt: Date;
 }) {
   return {
     id: row.id,
@@ -51,6 +55,7 @@ function serialize(row: {
     payDay: row.payDay,
     isActive: row.isActive,
     notes: row.notes,
+    bankAccountId: row.bankAccountId,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -67,8 +72,15 @@ export async function getIncome(userId: string, id: string) {
   return serialize(row);
 }
 
+async function assertOwnBankAccount(userId: string, id: string | null | undefined) {
+  if (!id) return;
+  const acct = await prisma.bankAccount.findFirst({ where: { id, userId }, select: { id: true } });
+  if (!acct) throw new BadRequestError('That bank account was not found');
+}
+
 export async function createIncome(userId: string, input: IncomeInput) {
   validateInput(input);
+  await assertOwnBankAccount(userId, input.bankAccountId);
   const row = await prisma.income.create({
     data: {
       userId,
@@ -78,6 +90,10 @@ export async function createIncome(userId: string, input: IncomeInput) {
       payDay: input.payDay ?? 1,
       isActive: input.isActive ?? true,
       notes: input.notes ?? null,
+      bankAccountId: input.bankAccountId ?? null,
+      // Prompts start next month, so adding a salary mid-month does not
+      // immediately ask whether it arrived.
+      promptsFrom: new Date(`${firstOfNextMonth(istCalendarDate(new Date()))}T00:00:00Z`),
     },
   });
   return serialize(row);
@@ -86,6 +102,7 @@ export async function createIncome(userId: string, input: IncomeInput) {
 export async function updateIncome(userId: string, id: string, input: Partial<IncomeInput>) {
   const existing = await prisma.income.findFirst({ where: { id, userId } });
   if (!existing) throw new NotFoundError('Income entry not found');
+  if (input.bankAccountId !== undefined) await assertOwnBankAccount(userId, input.bankAccountId);
   if (input.sourceName !== undefined || input.monthlyAmount !== undefined || input.payDay !== undefined) {
     validateInput({ ...existing, ...input } as IncomeInput);
   }
@@ -98,6 +115,7 @@ export async function updateIncome(userId: string, id: string, input: Partial<In
       ...(input.payDay !== undefined ? { payDay: input.payDay } : {}),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
+      ...(input.bankAccountId !== undefined ? { bankAccountId: input.bankAccountId } : {}),
     },
   });
   return serialize(row);

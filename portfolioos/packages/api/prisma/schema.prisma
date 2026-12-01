@@ -184,6 +184,8 @@ model User {
   // that needs "monthly income" (Gmail-estimated NEFT/UPI credits are the
   // fallback when empty).
   incomes Income[]
+  incomeReceipts    IncomeReceipt[]
+  pushSubscriptions PushSubscription[]
 
   // UI preferences — sidebar asset class order + visibility per user.
   preferences    Json?
@@ -3521,6 +3523,7 @@ model BankAccount {
   snapshots BankBalanceSnapshot[]
   cashFlows CashFlow[]
   tenancies Tenancy[]
+  incomes   Income[]
 
   @@unique([userId, bankName, last4])
   @@index([userId, status])
@@ -3968,10 +3971,67 @@ model Income {
   isActive      Boolean    @default(true)
   notes         String?
 
+  /// Account the money lands in. Pre-fills the "received?" prompt.
+  bankAccountId String?
+  bankAccount   BankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  /// First month (1st of month) the monthly "did it arrive?" prompt may be
+  /// raised for. Set to the month after the entry is created.
+  promptsFrom   DateTime?    @db.Date
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  receipts IncomeReceipt[]
+
   @@index([userId, isActive])
+}
+
+enum IncomeReceiptStatus {
+  PENDING
+  RECEIVED
+  SKIPPED
+}
+
+/// One row per (income, month): the monthly "did your salary arrive?" prompt
+/// and its answer. RECEIVED rows link to the cash flow and voucher they made.
+model IncomeReceipt {
+  id             String              @id @default(cuid())
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  incomeId       String
+  income         Income              @relation(fields: [incomeId], references: [id], onDelete: Cascade)
+  /// "YYYY-MM"
+  forMonth       String
+  dueDate        DateTime            @db.Date
+  expectedAmount Decimal             @db.Decimal(12, 2)
+  receivedAmount Decimal?            @db.Decimal(12, 2)
+  receivedOn     DateTime?           @db.Date
+  status         IncomeReceiptStatus @default(PENDING)
+  bankAccountId  String?
+  cashFlowId     String?
+  voucherId      String?
+  alertId        String?
+  /// When the push/alert for this prompt went out (null = not yet).
+  notifiedAt     DateTime?
+  createdAt      DateTime            @default(now())
+
+  @@unique([incomeId, forMonth])
+  @@index([userId, status])
+}
+
+/// A browser/phone that agreed to receive web push for this user.
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
 }
 
 model HealthScoreSnapshot {
