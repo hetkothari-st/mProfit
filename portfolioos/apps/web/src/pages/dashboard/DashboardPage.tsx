@@ -750,7 +750,7 @@ export function DashboardPage() {
                   <div className="h-7 w-7 rounded-md grid place-items-center bg-negative/10 text-negative">
                     <Receipt className="h-3.5 w-3.5" strokeWidth={1.9} />
                   </div>
-                  <div className="text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
+                  <div className="min-w-0 break-words text-[11.5px] uppercase tracking-kerned text-muted-foreground font-medium">
                     Total outstanding
                   </div>
                 </div>

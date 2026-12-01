@@ -15,6 +15,7 @@ import {
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
+import { AutoFitText } from '@/components/ui/AutoFitText';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -258,9 +259,11 @@ export function StocksPage() {
               <Card key={m.label} className="overflow-hidden">
                 <CardContent className="p-4 sm:p-5">
                   <div className="text-xs text-muted-foreground">{m.label}</div>
-                  <div className={`mt-1.5 text-xl sm:text-2xl font-semibold tabular-nums tracking-tight break-words ${m.cls ?? ''}`}>
-                    {m.value}
-                  </div>
+                  <AutoFitText className="mt-1.5">
+                    <div className={`text-xl sm:text-2xl font-semibold tabular-nums tracking-tight ${m.cls ?? ''}`}>
+                      {m.value}
+                    </div>
+                  </AutoFitText>
                   {m.hint && <div className="text-xs text-muted-foreground mt-1">{m.hint}</div>}
                 </CardContent>
               </Card>

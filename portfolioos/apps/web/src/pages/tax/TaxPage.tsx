@@ -1,3 +1,4 @@
+import { AutoFitText } from '@/components/ui/AutoFitText';
 import { useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { ScrollTabs } from '@/components/ui/scroll-tabs';
@@ -580,7 +581,7 @@ function SummaryView({ data, loading }: { data: TaxSummary | undefined; loading:
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">
             <p className="text-[12px] text-muted-foreground">Estimated tax</p>
-            <p className="mt-1 break-words text-[19px] font-semibold tabular-nums">{inr(data.totalEstimatedTax)}</p>
+            <AutoFitText className="mt-1"><p className="text-[19px] font-semibold tabular-nums">{inr(data.totalEstimatedTax)}</p></AutoFitText>
             <p className="mt-0.5 text-[11.5px] text-muted-foreground">Excludes surcharge & cess</p>
           </div>
           <div className="rounded-xl bg-muted/40 px-3.5 py-3">

@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { AutoFitText } from '@/components/ui/AutoFitText';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -421,7 +422,7 @@ function Stat({ icon: StatIcon, label, value, hint }: { icon: LucideIcon; label:
         <StatIcon className="h-3.5 w-3.5" aria-hidden />
         {label}
       </dt>
-      <dd className="mt-1 text-[14.5px] font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1"><AutoFitText><span className="text-[14.5px] font-semibold tabular-nums">{value}</span></AutoFitText></dd>
     </div>
   );
 }

@@ -119,7 +119,7 @@ function MetalPrice({
   const options = puritiesFor(metal);
 
   return (
-    <div className="flex items-center justify-between sm:justify-start gap-3 py-1.5 sm:py-0">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 sm:justify-start sm:py-0">
       <div className="flex items-center gap-2 sm:gap-2.5">
         <MetalIngot metal={metal} />
         <p className="text-[11px] font-medium uppercase tracking-kerned text-muted-foreground">{name}</p>
@@ -138,7 +138,7 @@ function MetalPrice({
       </div>
       <p
         data-testid={`${metal.toLowerCase()}-price`}
-        className={`text-[15px] sm:text-xl font-semibold tabular-nums leading-tight ${priceClass}`}
+        className={`ml-auto whitespace-nowrap text-[15px] sm:ml-0 sm:text-xl font-semibold tabular-nums leading-tight ${priceClass}`}
       >
         {formatPrice(pricePerGram(metal, base, purity))}
         <span className="text-xs font-normal text-muted-foreground ml-1">/g</span>
