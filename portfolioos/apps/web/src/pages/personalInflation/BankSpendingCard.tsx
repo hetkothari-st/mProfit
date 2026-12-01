@@ -53,39 +53,41 @@ function ConsentNotice({ data, onFresh }: { data: PersonalInflationSummary; onFr
     onError: (e) => toast.error(apiErrorMessage(e)),
   });
   return (
-    <section className="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="pi-consent">
+    <section className="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="pi-consent">
       <div className="flex items-start gap-3">
-        <Landmark className="h-5 w-5 mt-1 shrink-0 text-muted-foreground" aria-hidden />
-        <div className="min-w-0 space-y-3 text-sm leading-relaxed">
-          <h2 id="pi-consent" className="font-display text-xl">Use your bank spending to work out your own inflation</h2>
-          <p>
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted" aria-hidden>
+          <Landmark className="h-[18px] w-[18px] text-muted-foreground" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-3 text-sm leading-relaxed">
+          <h2 id="pi-consent" className="font-display text-xl leading-snug">Use your bank spending to work out your own inflation</h2>
+          <p className="text-muted-foreground">
             To show how fast <em>your</em> costs are rising, EveryPaisa can read the transactions in the bank alert
             emails from senders you&apos;ve chosen in Email ingestion, and in statements you upload.
           </p>
-          <p>
+          <p className="rounded-xl bg-muted/40 px-3.5 py-3 text-[13.5px]">
             <strong>What we use:</strong> the date, amount, payee and description of each transaction, only to sort
             your spending into categories, work out your personal inflation rate and Safe to Invest amount, and plan
             your goals.
           </p>
-          <p>
+          <p className="rounded-xl bg-muted/40 px-3.5 py-3 text-[13.5px]">
             <strong>What we keep:</strong> the categorised transactions and monthly totals, until you turn this off or
             delete your account. Uploaded files are deleted once they are read. A statement password is kept only if you choose to save it, and is stored encrypted.
           </p>
-          <p>
+          <p className="rounded-xl bg-muted/40 px-3.5 py-3 text-[13.5px]">
             <strong>Automated reading:</strong> payees we can&apos;t place ourselves are sorted by an AI model
             (Anthropic), with your name, PAN, account and card numbers masked first.
             {c.aiZeroRetention && ' The provider does not keep or train on this data.'}
           </p>
-          <p>
+          <p className="rounded-xl bg-muted/40 px-3.5 py-3 text-[13.5px]">
             <strong>Your choices:</strong> correct any category, or turn this off here at any time. Turning it off stops
             the reading and deletes what was worked out from it. Your typed expenses are never changed.
             {c.grievanceContact && <> Questions or complaints: {c.grievanceContact}, under the Digital Personal Data Protection Act, 2023.</>}
           </p>
-          <label className="flex items-start gap-2 pt-1 cursor-pointer">
-            <input type="checkbox" className="mt-1 h-4 w-4" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5">
+            <input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             <span>I agree to EveryPaisa using my bank alert emails and statements for these purposes.</span>
           </label>
-          <Button disabled={!agree || mut.isPending} onClick={() => mut.mutate()}>
+          <Button className="w-full sm:w-auto" disabled={!agree || mut.isPending} onClick={() => mut.mutate()}>
             {mut.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />} Agree and continue
           </Button>
         </div>
@@ -113,17 +115,17 @@ function BankPicture({ data, bank, onFresh }: { data: PersonalInflationSummary; 
 
   const ready = bank?.state === 'ready';
   return (
-    <section className="rounded-xl border bg-card" aria-labelledby="pi-bank">
+    <section className="rounded-2xl border bg-card" aria-labelledby="pi-bank">
       <div className="px-5 pt-5 sm:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="pi-bank" className="font-display text-2xl">{ready ? 'From your bank spending' : 'Building your picture'}</h2>
           {bank && (
-            <p className="text-xs text-muted-foreground">
-              Confidence <span className="numeric">{pct(bank.confidence)}</span> · needs {pct(bank.minConfidence)}
+            <p className="rounded-full bg-muted px-3 py-1 text-[12px] text-muted-foreground">
+              Confidence <span className="numeric font-medium text-foreground">{pct(bank.confidence)}</span> · needs {pct(bank.minConfidence)}
             </p>
           )}
         </div>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="mt-1.5 text-[13.5px] leading-snug text-muted-foreground">
           {!bank
             ? 'No bank spending in the last 12 months yet. New alerts are read every night.'
             : ready
@@ -139,12 +141,12 @@ function BankPicture({ data, bank, onFresh }: { data: PersonalInflationSummary; 
       {bank && bank.stepChanges.length > 0 && (
         <div className="mx-5 mt-4 space-y-2 sm:mx-6">
           {bank.stepChanges.map((s) => (
-            <div key={s.seriesId} className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm">
+            <div key={s.seriesId} className="rounded-xl border border-warning/40 bg-warning/5 p-3.5 text-sm">
               <p>
                 Your <strong>{label(s.category).toLowerCase()}</strong> payment to <strong>{payeeName(s.payeeKey)}</strong> changed by{' '}
                 <span className="numeric">{formatRatePct(s.rate)}</span> from last year. Did you move home or change school?
               </p>
-              <p className="text-xs text-muted-foreground mt-1">Until you answer, this uses the official rate instead of your own.</p>
+              <p className="mt-1.5 text-[12.5px] text-muted-foreground">Until you answer, this uses the official rate instead of your own.</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" disabled={stepMut.isPending}
                   onClick={() => stepMut.mutate({ seriesId: s.seriesId, realRise: false })}>
@@ -163,35 +165,38 @@ function BankPicture({ data, bank, onFresh }: { data: PersonalInflationSummary; 
       {ready && bank && (
         <ul className="mt-4 divide-y border-t">
           {bank.categories.map((c) => (
-            <li key={c.category} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm sm:px-6">
-              <span className="min-w-0">
-                <span className="font-medium">{label(c.category)}</span>
-                <span className="text-muted-foreground"> · {pct(c.share)} of spending</span>
-              </span>
-              <span className="flex items-center gap-2 whitespace-nowrap">
+            <li key={c.category} className="px-5 py-3 text-sm sm:px-6">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 break-words font-medium">{label(c.category)}</span>
+                <span className="numeric shrink-0 text-[15px] font-semibold">{formatRatePct(c.rate)}</span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
+                <span>{pct(c.share)} of spending</span>
                 <SourceChip method={c.method} />
-                <span className="numeric font-semibold w-14 text-right">{formatRatePct(c.rate)}</span>
-              </span>
+              </div>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div className="h-full rounded-full bg-primary/70" style={{ width: pct(c.share) }} />
+              </div>
             </li>
           ))}
         </ul>
       )}
 
       {bank?.cashHeavy && (
-        <p className="mx-5 mt-3 text-xs text-muted-foreground sm:mx-6">
+        <p className="mx-5 mt-3 rounded-xl bg-muted/40 px-3.5 py-2.5 text-[12.5px] leading-snug text-muted-foreground sm:mx-6">
           A lot of your spending is cash withdrawals, which the bank can&apos;t break down, so your rate may miss some costs.
           Add big cash costs (a cook, rent paid in cash) as expenses.
         </p>
       )}
       {bank?.cardBillsCounted && (
-        <p className="mx-5 mt-2 text-xs text-muted-foreground sm:mx-6">
+        <p className="mx-5 mt-2 rounded-xl bg-muted/40 px-3.5 py-2.5 text-[12.5px] leading-snug text-muted-foreground sm:mx-6">
           Card bills count as &ldquo;Other spending&rdquo; because we can&apos;t see what the card was used for.
         </p>
       )}
 
       <PayeePrompt onFresh={onFresh} />
 
-      <div className="mt-4 border-t px-5 py-3 sm:px-6 text-xs text-muted-foreground flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t px-5 py-3.5 text-[12.5px] text-muted-foreground sm:px-6">
         {confirmOff ? (
           <>
             <span>Stop reading bank spending and delete what was worked out from it?</span>
@@ -229,9 +234,9 @@ function Missing({ bank }: { bank: PirBankView }) {
     { ok: new Decimal(bank.accountCoverage).greaterThanOrEqualTo(1), text: new Decimal(bank.accountCoverage).greaterThanOrEqualTo(1) ? 'Salary account seen' : 'No salary credits seen yet: add the bank your salary comes into in Email ingestion' },
   ];
   return (
-    <ul className="mx-5 mt-3 space-y-1.5 text-sm sm:mx-6">
+    <ul className="mx-5 mt-3.5 space-y-2 text-sm sm:mx-6">
       {rows.map((r) => (
-        <li key={r.text} className="flex items-start gap-2">
+        <li key={r.text} className="flex items-start gap-2.5 rounded-xl bg-muted/40 px-3.5 py-2.5">
           {r.ok
             ? <Check className="h-4 w-4 mt-0.5 shrink-0 text-positive" aria-label="Done" />
             : <X className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" aria-label="Missing" />}
@@ -262,18 +267,18 @@ function PayeePrompt({ onFresh }: { onFresh: (s: PersonalInflationSummary) => vo
   });
   if (!payees || payees.length === 0) return null;
   return (
-    <div className="mx-5 mt-4 sm:mx-6">
-      <h3 className="text-sm font-medium">Help sort these payees</h3>
-      <p className="text-xs text-muted-foreground">Your biggest unsorted payments this year. Each answer applies to every payment to that payee.</p>
-      <ul className="mt-2 divide-y">
+    <div className="mx-5 mt-5 sm:mx-6">
+      <h3 className="font-display text-lg">Help sort these payees</h3>
+      <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">Your biggest unsorted payments this year. Each answer applies to every payment to that payee.</p>
+      <ul className="mt-3 space-y-2.5">
         {payees.map((p) => (
-          <li key={p.payeeKey} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+          <li key={p.payeeKey} className="flex flex-col gap-2.5 rounded-xl border border-border/70 p-3.5 text-sm sm:flex-row sm:items-center sm:justify-between">
             <span className="min-w-0">
-              <span className="font-medium break-words">{p.label}</span>
-              <span className="text-muted-foreground"> · {p.count} {p.count === 1 ? 'payment' : 'payments'}, <span className="numeric">{formatINR(p.total, { fractionDigits: 0 })}</span></span>
+              <span className="block break-words font-medium">{p.label}</span>
+              <span className="text-[12.5px] text-muted-foreground">{p.count} {p.count === 1 ? 'payment' : 'payments'}, <span className="numeric">{formatINR(p.total, { fractionDigits: 0 })}</span></span>
             </span>
             <span className="flex items-center gap-2">
-              <Select aria-label={`Category for ${p.label}`} className="h-9 w-48 py-1" value={picked[p.payeeKey] ?? ''}
+              <Select aria-label={`Category for ${p.label}`} className="h-9 min-w-0 flex-1 py-1 sm:w-48 sm:flex-none" value={picked[p.payeeKey] ?? ''}
                 onChange={(e) => setPicked((s) => ({ ...s, [p.payeeKey]: e.target.value }))}>
                 <option value="" disabled>Pick a category</option>
                 {TAG_CHOICES.map((c) => <option key={c} value={c}>{label(c)}</option>)}
