@@ -103,14 +103,14 @@ function Stat({
     : '';
   return (
     <Card className="h-full rounded-2xl bg-gradient-to-b from-card to-muted/20">
-      <CardContent className="flex h-full flex-col px-4 py-3.5">
-        <div className="flex items-center gap-2">
+      <CardContent className="flex h-full flex-col px-3.5 py-3.5">
+        <div className="flex min-w-0 items-center gap-1.5">
           {Icon && (
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink" aria-hidden>
-              <Icon className="h-3.5 w-3.5" />
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink" aria-hidden>
+              <Icon className="h-3 w-3" />
             </span>
           )}
-          <p className="text-[11px] font-medium uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground">
+          <p className="text-[11px] font-medium uppercase tracking-[0.02em] whitespace-nowrap text-muted-foreground">
             {label}
           </p>
         </div>
