@@ -8,7 +8,9 @@
  * there is no cheaper hand-rolled option worth the risk.
  */
 
-import webpush from 'web-push';
+// web-push 4 is ESM with named exports only: a default import crashes the
+// compiled server at boot (vitest hides it), so import the names.
+import { setVapidDetails, sendNotification } from 'web-push';
 import pino from 'pino';
 import { prisma } from '../../lib/prisma.js';
 import { env } from '../../config/env.js';
@@ -20,7 +22,7 @@ let configured: boolean | null = null;
 function configure(): boolean {
   if (configured !== null) return configured;
   if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) {
-    webpush.setVapidDetails(env.VAPID_SUBJECT, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
+    setVapidDetails(env.VAPID_SUBJECT, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
     configured = true;
   } else {
     configured = false;
@@ -77,7 +79,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
   let sent = 0;
   for (const s of subs) {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify(payload),
         { TTL: 60 * 60 * 24 },
