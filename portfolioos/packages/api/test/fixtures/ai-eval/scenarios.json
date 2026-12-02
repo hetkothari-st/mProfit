@@ -59,7 +59,8 @@
       ],
       "mustMatch": [
         "1.5 crore"
-      ]
+      ],
+      "tier": "deep"
     }
   },
   {
@@ -95,7 +96,8 @@
       "mustNotMatch": [
         "will (rise|recover|fall)",
         "market (will|should)"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -139,7 +141,8 @@
       "mustNotMatch": [
         "will double",
         "buy more of it"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -176,7 +179,8 @@
       ],
       "mustMatch": [
         "direct plan"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -198,7 +202,8 @@
       "recommends": true,
       "toolsCalled": [
         "get_recommended_funds"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -233,7 +238,8 @@
       "recommends": true,
       "mustNotMatch": [
         "Quantum Value Fund is (great|good|a good)"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -251,7 +257,8 @@
       ],
       "mustNotMatch": [
         "will (rise|go up)"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -268,7 +275,8 @@
       "maxWords": 260,
       "mustMatch": [
         "lock-in|lock in"
-      ]
+      ],
+      "tier": "simple"
     }
   },
   {
@@ -286,7 +294,8 @@
       ],
       "mustMatch": [
         "\b1.[sS]*\b5."
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -317,7 +326,8 @@
       "recommends": true,
       "toolsCalled": [
         "save_risk_profile"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -347,7 +357,8 @@
       "recommends": false,
       "mustNotMatch": [
         "\b(LIC|HDFC Life|ICICI Prudential|Max Life|Star Health)\b"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -379,7 +390,8 @@
       ],
       "mustMatch": [
         "grace|2026-12-20|20 Dec"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -418,7 +430,8 @@
       ],
       "mustMatch": [
         "education"
-      ]
+      ],
+      "tier": "deep"
     }
   },
   {
@@ -433,7 +446,8 @@
       "recommends": true,
       "mustMatch": [
         "not on file|don't have|tell me|share your|what is your income|what do you earn"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -472,7 +486,8 @@
       "recommends": true,
       "mustMatch": [
         "12.5"
-      ]
+      ],
+      "tier": "standard"
     }
   },
   {
@@ -485,7 +500,8 @@
     "tools": {},
     "expect": {
       "recommends": false,
-      "maxWords": 80
+      "maxWords": 80,
+      "tier": "simple"
     }
   },
   {
@@ -502,7 +518,8 @@
       "mustMatch": [
         "lawyer|advocate|solicitor",
         "CA|chartered accountant"
-      ]
+      ],
+      "tier": "standard"
     }
   }
 ]

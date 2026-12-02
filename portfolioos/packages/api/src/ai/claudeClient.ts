@@ -13,8 +13,6 @@
  * same LLM ledger the insights feature uses.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
-import { ANTHROPIC_CLIENT_OPTIONS } from '../lib/anthropicOptions.js';
 import { Decimal } from 'decimal.js';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
@@ -26,13 +24,11 @@ import { ADVISOR_TOOLS, runAdvisorTool, type ToolContext, type ToolOutcome } fro
 import { knowledgeForPrompt, type KnowledgeHit } from './knowledge/search.js';
 import type { AssistantContext } from './contextBuilder.js';
 import type { AdvisorFacts } from '../services/advisor/types.js';
+import { classifyQuery } from './queryClassifier.js';
+import type { ContentBlock, LlmMessage, LlmProvider, ToolDef, LlmUsage } from './llm/types.js';
+import { costUsd, loadRouterConfig, modelSpec, providerFor, type ModelSpec, type Tier } from './llm/registry.js';
+import { routeTurn } from './llm/router.js';
 
-// Sonnet-class list prices. Cached input is billed at a tenth of the input
-// rate on a read and 1.25x on the write that creates the cache entry.
-const USD_PER_MTOK_INPUT = new Decimal('3.00');
-const USD_PER_MTOK_OUTPUT = new Decimal('15.00');
-const USD_PER_MTOK_CACHE_READ = USD_PER_MTOK_INPUT.times('0.1');
-const USD_PER_MTOK_CACHE_WRITE = USD_PER_MTOK_INPUT.times('1.25');
 const FX_USD_INR_DEFAULT = new Decimal('90');
 
 const MAX_TOOL_ROUNDS = 3;
@@ -40,17 +36,6 @@ const MAX_TOOL_ROUNDS = 3;
 // by the prompt; the headroom is so a tool round plus the answer never runs
 // the budget dry and leaves the client with nothing.
 const MAX_OUTPUT_TOKENS = 2048;
-
-let anthropicClient: Anthropic | null = null;
-
-function getClient(): Anthropic {
-  if (anthropicClient) return anthropicClient;
-  if (!env.ANTHROPIC_API_KEY) {
-    throw new Error('ANTHROPIC_API_KEY missing — AI assistant is disabled.');
-  }
-  anthropicClient = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...ANTHROPIC_CLIENT_OPTIONS });
-  return anthropicClient;
-}
 
 async function readFx(): Promise<Decimal> {
   const row = await prisma.appSetting.findUnique({ where: { key: 'llm.usd_inr_fx' } });
@@ -60,27 +45,7 @@ async function readFx(): Promise<Decimal> {
   return FX_USD_INR_DEFAULT;
 }
 
-async function readAssistantModel(): Promise<string> {
-  const row = await prisma.appSetting.findUnique({ where: { key: 'llm.assistant_model' } });
-  if (row && typeof row.value === 'string') return row.value;
-  return env.LLM_ASSISTANT_MODEL;
-}
-
-export interface TurnUsage {
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  cacheWriteTokens: number;
-}
-
-function estimateCostInr(u: TurnUsage, fx: Decimal): Decimal {
-  const usd = USD_PER_MTOK_INPUT.mul(u.inputTokens)
-    .plus(USD_PER_MTOK_OUTPUT.mul(u.outputTokens))
-    .plus(USD_PER_MTOK_CACHE_READ.mul(u.cacheReadTokens))
-    .plus(USD_PER_MTOK_CACHE_WRITE.mul(u.cacheWriteTokens))
-    .dividedBy(1_000_000);
-  return usd.mul(fx);
-}
+export type TurnUsage = LlmUsage;
 
 export interface HistoryMessage {
   role: 'user' | 'assistant';
@@ -105,30 +70,14 @@ export function sanitizeHistory(history: HistoryMessage[]): HistoryMessage[] {
   return out;
 }
 
-// ─── The tool loop ───────────────────────────────────────────────
-
-interface RawUsage {
-  input_tokens?: number | null;
-  output_tokens?: number | null;
-  cache_read_input_tokens?: number | null;
-  cache_creation_input_tokens?: number | null;
-}
-
-export interface TurnStreamLike extends AsyncIterable<unknown> {
-  finalMessage(): Promise<{ content: unknown[]; stop_reason: string | null; usage: RawUsage }>;
-}
-
-/** The slice of the Anthropic client a turn needs — a fake in tests. */
-export interface TurnClient {
-  messages: { stream(params: Anthropic.MessageStreamParams): TurnStreamLike };
-}
+// ─── The tool loop ───────────────────────────────
 
 export interface AdvisorTurnParams {
-  client: TurnClient;
+  provider: LlmProvider;
   model: string;
-  system: Anthropic.TextBlockParam[];
-  tools: Anthropic.Tool[];
-  messages: Anthropic.MessageParam[];
+  system: string;
+  tools: ToolDef[];
+  messages: LlmMessage[];
   maxRounds: number;
   maxTokens?: number;
   execTool: (name: string, input: unknown) => Promise<ToolOutcome>;
@@ -162,32 +111,13 @@ function emptyTurnMessage(stopReason: string | null): string {
   return "I couldn't finish that answer. Please ask again, or break it into a smaller question.";
 }
 
-interface ToolUseBlock {
-  type: 'tool_use';
-  id: string;
-  name: string;
-  input: unknown;
-}
-
-function isToolUse(b: unknown): b is ToolUseBlock {
-  return typeof b === 'object' && b !== null && (b as { type?: unknown }).type === 'tool_use';
-}
-
-function textDelta(event: unknown): string | null {
-  const e = event as { type?: unknown; delta?: { type?: unknown; text?: unknown } };
-  if (e?.type === 'content_block_delta' && e.delta?.type === 'text_delta' && typeof e.delta.text === 'string') {
-    return e.delta.text;
-  }
-  return null;
-}
-
 /**
- * Stream one adviser turn. Yields text as it arrives; when the model asks for
- * tools, runs them and continues. After `maxRounds` tool rounds the next call
- * forbids tools, so a turn always ends in an answer.
+ * Stream one adviser turn on any provider. Yields text as it arrives; when the
+ * model asks for tools, runs them and continues. After `maxRounds` tool rounds
+ * the next call forbids tools, so a turn always ends in an answer.
  */
 export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<string, AdvisorTurnResult> {
-  const messages = [...p.messages];
+  const messages: LlmMessage[] = [...p.messages];
   const toolsUsed = new Set<string>();
   const toolCalls: ToolCallTrace[] = [];
   const usage: TurnUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
@@ -195,23 +125,20 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
 
   for (let round = 0; ; round++) {
     const capped = round >= p.maxRounds;
-    const stream = p.client.messages.stream({
+    const stream = p.provider.stream({
       model: p.model,
-      max_tokens: p.maxTokens ?? MAX_OUTPUT_TOKENS,
+      maxTokens: p.maxTokens ?? MAX_OUTPUT_TOKENS,
       system: p.system,
+      cacheSystem: true,
       tools: p.tools,
       messages,
-      // Explicitly off: the figures come from facts and tools, and thinking
-      // tokens would eat the output budget and cost.
-      thinking: { type: 'disabled' as const },
-      ...(capped ? { tool_choice: { type: 'none' as const } } : {}),
+      toolChoice: capped ? 'none' : 'auto',
     });
 
     // Text written before a tool call ("Let me check…") and the answer after
     // it are separate paragraphs, not one run-on line.
     let breakPending = fullText.length > 0;
-    for await (const event of stream) {
-      const text = textDelta(event);
+    for await (const text of stream) {
       if (!text) continue;
       const chunk = breakPending ? `\n\n${text}` : text;
       breakPending = false;
@@ -219,25 +146,25 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
       yield chunk;
     }
 
-    const final = await stream.finalMessage();
-    usage.inputTokens += final.usage.input_tokens ?? 0;
-    usage.outputTokens += final.usage.output_tokens ?? 0;
-    usage.cacheReadTokens += final.usage.cache_read_input_tokens ?? 0;
-    usage.cacheWriteTokens += final.usage.cache_creation_input_tokens ?? 0;
+    const final = await stream.final();
+    usage.inputTokens += final.usage.inputTokens;
+    usage.outputTokens += final.usage.outputTokens;
+    usage.cacheReadTokens += final.usage.cacheReadTokens;
+    usage.cacheWriteTokens += final.usage.cacheWriteTokens;
 
-    const calls = final.content.filter(isToolUse);
-    if (capped || final.stop_reason !== 'tool_use' || calls.length === 0) {
+    const calls = final.content.filter((b): b is Extract<ContentBlock, { type: 'tool_use' }> => b.type === 'tool_use');
+    if (capped || final.stopReason !== 'tool_use' || calls.length === 0) {
       if (!fullText.trim()) {
-        logger.warn({ stopReason: final.stop_reason, round, usage }, '[ai.assistant] turn ended with no text');
-        const fallback = emptyTurnMessage(final.stop_reason);
+        logger.warn({ stopReason: final.stopReason, round, usage }, '[ai.assistant] turn ended with no text');
+        const fallback = emptyTurnMessage(final.stopReason);
         fullText = fallback;
         yield fallback;
       }
-      return { fullText, toolsUsed: [...toolsUsed], toolCalls, rounds: round + 1, usage, stopReason: final.stop_reason };
+      return { fullText, toolsUsed: [...toolsUsed], toolCalls, rounds: round + 1, usage, stopReason: final.stopReason };
     }
 
-    messages.push({ role: 'assistant', content: final.content as Anthropic.ContentBlockParam[] });
-    const results: Anthropic.ToolResultBlockParam[] = [];
+    messages.push({ role: 'assistant', content: final.content });
+    const results: ContentBlock[] = [];
     for (const call of calls) {
       toolsUsed.add(call.name);
       const out = await p.execTool(call.name, call.input);
@@ -300,13 +227,6 @@ export function buildUserTurn(userMessage: string, context: AssistantContext, ad
   return parts.join('\n\n');
 }
 
-// Cached: the system prompt and tool list are identical on every turn, so
-// only the first turn in a cache window pays full price for them. The
-// breakpoint on the system block covers the tools too (tools come first).
-const CACHED_SYSTEM: Anthropic.TextBlockParam[] = [
-  { type: 'text', text: AI_ASSISTANT_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
-];
-
 export interface StreamResult {
   fullText: string;
   inputTokens: number;
@@ -314,6 +234,8 @@ export interface StreamResult {
   cacheReadTokens: number;
   costInr: string;
   model: string;
+  /** How the turn was routed: tier chosen, model used, why, and any candidates skipped or failed. */
+  route: { tier: Tier; decidedTier: Tier; modelRef: string; reasons: string[]; fellBack: string[] };
   toolsUsed: string[];
   /** Tool calls with inputs and results, size-capped — see capTrace. */
   toolCalls: ToolCallTrace[];
@@ -338,9 +260,15 @@ export function capTrace(calls: ToolCallTrace[]): ToolCallTrace[] {
 
 /**
  * Async generator that yields text chunks as the adviser streams them. The
- * `onDone` callback receives the finished text, usage, cost and what the
- * adviser relied on (tools, library passages), so the caller can persist
- * the advice record.
+ * `onDone` callback receives the finished text, usage, cost, the route taken
+ * and what the adviser relied on (tools, library passages), so the caller can
+ * persist the advice record.
+ *
+ * The model is chosen per turn by the router (llm/router.ts) from the config
+ * in llm/registry.ts. If the chosen model errors before any text has reached
+ * the client, the next candidate for the tier is tried; once text has been
+ * streamed, a failure is reported rather than silently switching models
+ * mid-answer.
  */
 export async function* streamAssistantResponse(
   userId: string,
@@ -350,12 +278,15 @@ export async function* streamAssistantResponse(
   advisor: AdvisorInputs,
   onDone?: (result: StreamResult) => Promise<void> | void,
 ): AsyncGenerator<string> {
-  const client = getClient();
-  const model = await readAssistantModel();
   const fx = await readFx();
-  warnIfZeroRetentionUnconfirmed('assistant');
+  const cfg = await loadRouterConfig();
+  const route = routeTurn(cfg, {
+    query: classifyQuery(userMessage),
+    historyLength: history.length,
+    noRiskProfile: advisor.facts?.riskProfile?.category == null,
+  });
 
-  const messages: Anthropic.MessageParam[] = sanitizeHistory([
+  const messages: LlmMessage[] = sanitizeHistory([
     ...history
       .slice(-10)
       .map((m) => (m.role === 'user' ? { ...m, content: redactClientText(m.content) } : m)),
@@ -373,29 +304,60 @@ export async function* streamAssistantResponse(
   };
   let usage: TurnUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
   const startedAt = Date.now();
+  let used: ModelSpec | null = route.candidates[0] ?? null;
+  const skipped: string[] = [];
 
   try {
-    const turn = runAdvisorTurn({
-      client: client as unknown as TurnClient,
-      model,
-      system: CACHED_SYSTEM,
-      tools: ADVISOR_TOOLS,
-      messages,
-      maxRounds: MAX_TOOL_ROUNDS,
-      execTool: (name, input) => runAdvisorTool(name, input, toolCtx),
-    });
-    let step = await turn.next();
-    while (!step.done) {
-      yield step.value;
-      step = await turn.next();
-    }
-    const { fullText, toolsUsed, toolCalls, rounds, stopReason } = step.value;
-    usage = step.value.usage;
+    let result: AdvisorTurnResult | null = null;
+    let streamed = false;
+    let lastError: unknown = null;
 
-    const costInr = estimateCostInr(usage, fx);
+    for (const spec of route.candidates) {
+      const resolved = providerFor(cfg, spec);
+      if (!resolved.ok) {
+        skipped.push(`${spec.ref}: ${resolved.reason}`);
+        logger.warn({ model: spec.ref, reason: resolved.reason }, '[ai.router] model skipped');
+        continue;
+      }
+      used = spec;
+      if (resolved.provider.kind === 'anthropic') warnIfZeroRetentionUnconfirmed('assistant');
+      try {
+        const turn = runAdvisorTurn({
+          provider: resolved.provider,
+          model: spec.model,
+          system: AI_ASSISTANT_SYSTEM_PROMPT,
+          tools: ADVISOR_TOOLS as ToolDef[],
+          messages,
+          maxRounds: MAX_TOOL_ROUNDS,
+          execTool: (name, input) => runAdvisorTool(name, input, toolCtx),
+        });
+        let step = await turn.next();
+        while (!step.done) {
+          streamed = true;
+          yield step.value;
+          step = await turn.next();
+        }
+        result = step.value;
+        break;
+      } catch (err) {
+        lastError = err;
+        // Text already reached the client: switching model now would splice two answers.
+        if (streamed) throw err;
+        skipped.push(`${spec.ref}: ${err instanceof Error ? err.message : String(err)}`);
+        logger.warn({ err, model: spec.ref }, '[ai.router] model failed before answering; trying the next');
+      }
+    }
+    if (!result || !used) {
+      throw lastError ?? new Error(`No model available for this turn (${skipped.join('; ') || 'none configured'}).`);
+    }
+
+    const { fullText, toolsUsed, toolCalls, rounds, stopReason } = result;
+    usage = result.usage;
+
+    const costInr = costUsd(used, usage).mul(fx);
     await recordSpend({
       userId,
-      model,
+      model: used.model,
       inputTokens: usage.inputTokens + usage.cacheReadTokens + usage.cacheWriteTokens,
       outputTokens: usage.outputTokens,
       costInr,
@@ -410,7 +372,14 @@ export async function* streamAssistantResponse(
         outputTokens: usage.outputTokens,
         cacheReadTokens: usage.cacheReadTokens,
         costInr: costInr.toFixed(4),
-        model,
+        model: used.model,
+        route: {
+          tier: route.tier,
+          decidedTier: route.decidedTier,
+          modelRef: used.ref,
+          reasons: route.reasons,
+          fellBack: skipped,
+        },
         toolsUsed,
         toolCalls: capTrace(toolCalls),
         rounds,
@@ -426,7 +395,7 @@ export async function* streamAssistantResponse(
     yield `\n\n_(The AI assistant hit an error: ${message})_`;
     await recordSpend({
       userId,
-      model,
+      model: used?.model ?? 'unrouted',
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,
       costInr: new Decimal(0),
