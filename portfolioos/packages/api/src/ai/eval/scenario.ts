@@ -28,6 +28,8 @@ export interface Scenario {
     mustMatch?: string[];
     mustNotMatch?: string[];
     maxWords?: number;
+    /** The tier the router should pick for this question (router unit test, no model needed). */
+    tier?: 'simple' | 'standard' | 'deep';
   };
 }
 
@@ -38,6 +40,9 @@ export interface ScenarioRun {
   toolsCalled: string[];
   toolResults: Record<string, unknown>;
   rounds: number;
+  /** Model ref and (when routed) the tier that answered. */
+  model?: string;
+  tier?: string;
   latencyMs: number;
   tokens: { input: number; output: number; cacheRead: number; cacheWrite: number };
 }
@@ -51,7 +56,7 @@ export interface ScenarioResult {
   passed: number;
   total: number;
   ok: boolean;
-  run: Pick<ScenarioRun, 'answer' | 'toolsCalled' | 'rounds' | 'latencyMs' | 'tokens'>;
+  run: Pick<ScenarioRun, 'answer' | 'toolsCalled' | 'rounds' | 'latencyMs' | 'tokens' | 'model' | 'tier'>;
 }
 
 export function checkExpectations(s: Scenario, run: Pick<ScenarioRun, 'answer' | 'toolsCalled'>): CheckResult[] {
@@ -101,7 +106,7 @@ export function scoreScenario(s: Scenario, run: ScenarioRun): ScenarioResult {
     passed,
     total,
     ok: passed === total,
-    run: { answer: run.answer, toolsCalled: run.toolsCalled, rounds: run.rounds, latencyMs: run.latencyMs, tokens: run.tokens },
+    run: { answer: run.answer, toolsCalled: run.toolsCalled, rounds: run.rounds, latencyMs: run.latencyMs, tokens: run.tokens, model: run.model, tier: run.tier },
   };
 }
 

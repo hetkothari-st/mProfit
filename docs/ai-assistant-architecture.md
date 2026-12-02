@@ -95,6 +95,10 @@ Rule/figure ownership: tax rates, IRDAI rules and fund picks come from the servi
 - Cost: priced per token (Sonnet-class: $3 in / $15 out per MTok; cache read 0.1×, write 1.25×), converted at `llm.usd_inr_fx` (default 90), recorded via `recordSpend(purpose: 'ai_assistant')` into the same ledger as insight generation (budget warn/cap config lives there).
 - `warnIfZeroRetentionUnconfirmed('assistant')` logs when zero-retention isn't confirmed.
 
+### 8.1 Provider-neutral runtime and model router (added 2026-12-02)
+
+`claudeClient.ts` no longer touches the Anthropic SDK. The tool loop speaks a neutral interface (`ai/llm/types.ts`); `anthropicProvider.ts` and `openaiCompatProvider.ts` (GPT, Gemini, DeepSeek, Qwen, Kimi, Groq, OpenRouter, local) are the only vendor-aware code. `ai/llm/router.ts` picks a tier (simple / standard / deep) per question by rules, and only `adviceApproved` models may answer advice. Models, prices, tiers and fallbacks are one AppSetting (`llm.assistant_router`); with it unset behaviour is unchanged. See [ai-model-routing.md](ai-model-routing.md).
+
 ## 9. Tools (`advisorTools.ts`)
 
 All read-only **except** `save_risk_profile`. Tools do the arithmetic so the model doesn't.

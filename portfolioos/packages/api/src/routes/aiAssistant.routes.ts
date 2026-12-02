@@ -410,6 +410,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
               toolsUsed: result.toolsUsed,
               knowledgeIds: result.knowledgeIds,
               trace: {
+                route: result.route,
                 toolCalls: result.toolCalls,
                 rounds: result.rounds,
                 latencyMs: result.latencyMs,

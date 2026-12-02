@@ -191,18 +191,16 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   // Loaded only after the spend guard, so the estimate needs no API key or database.
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
   const { env } = await import('../src/config/env.js');
-  const { ANTHROPIC_CLIENT_OPTIONS } = await import('../src/lib/anthropicOptions.js');
+  const { pickScriptModel } = await import('./lib/aiModel.js');
   const { AI_ASSISTANT_SYSTEM_PROMPT } = await import('../src/ai/systemPrompt.js');
   const { ADVISOR_TOOLS, runAdvisorTool } = await import('../src/ai/advisorTools.js');
   const { buildUserTurn, runAdvisorTurn } = await import('../src/ai/claudeClient.js');
   const { knowledgeForTurn } = await import('../src/ai/knowledge/search.js');
 
-  if (!env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set.');
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...ANTHROPIC_CLIENT_OPTIONS });
-  const model = arg(argv, 'model') ?? env.LLM_ASSISTANT_MODEL;
-  const system = [{ type: 'text' as const, text: AI_ASSISTANT_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' as const } }];
+  const { provider, spec } = await pickScriptModel(argv);
+  const model = spec.model;
+  const system = AI_ASSISTANT_SYSTEM_PROMPT;
   const tools = ADVISOR_TOOLS.filter((t) => t.name === 'search_knowledge');
   const financialYear = '2025-26';
   const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -227,7 +225,7 @@ export async function main(argv: string[]): Promise<number> {
       },
     );
     const turn = runAdvisorTurn({
-      client: client as unknown as Parameters<typeof runAdvisorTurn>[0]['client'],
+      provider,
       model,
       system,
       tools,

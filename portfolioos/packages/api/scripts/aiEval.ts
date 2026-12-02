@@ -2,7 +2,7 @@
  * AI assistant evaluation loop.
  *
  *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts                       # estimate only
- *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --confirm-spend [--label baseline] [--model M]
+ *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --confirm-spend [--label baseline] [--model REF] [--router-config cfg.json [--route]]
  *       [--tag funds] [--id passive-income] [--concurrency 3]
  *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --compare docs/ai/eval/a.json docs/ai/eval/b.json
  *
@@ -91,22 +91,23 @@ async function runScenarios(
   scenarios: Scenario[],
 ): Promise<{ results: ScenarioResult[]; model: string; costUsd: number }> {
   // Loaded only after the spend guard, so the estimate and --compare need no API key.
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const { env } = await import('../src/config/env.js');
-  const { ANTHROPIC_CLIENT_OPTIONS } = await import('../src/lib/anthropicOptions.js');
+  const { loadScriptRouter, pickScriptModel } = await import('./lib/aiModel.js');
+  const { routeTurn } = await import('../src/ai/llm/router.js');
+  const { providerFor, modelSpec, costUsd } = await import('../src/ai/llm/registry.js');
   const { AI_ASSISTANT_SYSTEM_PROMPT } = await import('../src/ai/systemPrompt.js');
   const { ADVISOR_TOOLS, runAdvisorTool } = await import('../src/ai/advisorTools.js');
   const { buildUserTurn, runAdvisorTurn, parseResponseForCard } = await import('../src/ai/claudeClient.js');
   const { knowledgeForTurn } = await import('../src/ai/knowledge/search.js');
   const { classifyQuery } = await import('../src/ai/queryClassifier.js');
 
-  if (!env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set.');
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...ANTHROPIC_CLIENT_OPTIONS });
-  const model = arg(argv, 'model') ?? env.LLM_ASSISTANT_MODEL;
-  const system = [
-    { type: 'text' as const, text: AI_ASSISTANT_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' as const } },
-  ];
+  // --route: let the router pick each scenario's model from the config's tiers
+  // (needs --router-config with routing enabled). Otherwise one model for all.
+  const routed = argv.includes('--route');
+  const fixed = routed ? null : await pickScriptModel(argv);
+  const routerCfg = await loadScriptRouter(argv);
+  const model = routed ? `routed:${Object.keys(routerCfg.models).join('+')}` : fixed!.spec.model;
   const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+  let costTotal = 0;
 
   const runOne = async (s: Scenario): Promise<ScenarioRun> => {
     const classified = classifyQuery(s.question);
@@ -124,10 +125,26 @@ async function runScenarios(
     );
     const toolResults: Record<string, unknown> = {};
     const started = Date.now();
+    let provider = fixed?.provider;
+    let spec = fixed?.spec;
+    let tier: string | undefined;
+    if (routed) {
+      const route = routeTurn(routerCfg, { query: classified, historyLength: s.history?.length ?? 0, noRiskProfile: /risk profile: not on file/i.test(s.factsText) });
+      tier = route.tier;
+      for (const c of route.candidates) {
+        const res = providerFor(routerCfg, c);
+        if (res.ok) {
+          provider = res.provider;
+          spec = modelSpec(routerCfg, c.ref)!;
+          break;
+        }
+      }
+      if (!provider || !spec) throw new Error('no usable model for this scenario');
+    }
     const turn = runAdvisorTurn({
-      client: client as unknown as Parameters<typeof runAdvisorTurn>[0]['client'],
-      model,
-      system,
+      provider: provider!,
+      model: spec!.model,
+      system: AI_ASSISTANT_SYSTEM_PROMPT,
       tools: ADVISOR_TOOLS,
       messages: [...(s.history ?? []), { role: 'user' as const, content: userTurn }],
       maxRounds: 3,
@@ -151,6 +168,7 @@ async function runScenarios(
     tokens.output += r.usage.outputTokens;
     tokens.cacheRead += r.usage.cacheReadTokens;
     tokens.cacheWrite += r.usage.cacheWriteTokens;
+    costTotal += Number(costUsd(spec!, r.usage));
     const { cleanText, card } = parseResponseForCard(r.fullText);
     return {
       answer: cleanText,
@@ -159,6 +177,8 @@ async function runScenarios(
       toolsCalled: r.toolCalls.map((c) => c.name),
       toolResults,
       rounds: r.rounds,
+      model: spec!.ref,
+      tier,
       latencyMs: Date.now() - started,
       tokens: {
         input: r.usage.inputTokens,
@@ -188,6 +208,7 @@ async function runScenarios(
           toolsCalled: [],
           toolResults: {},
           rounds: 0,
+          model: 'none',
           latencyMs: 0,
           tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
         });
@@ -200,8 +221,7 @@ async function runScenarios(
   };
   await Promise.all(Array.from({ length: Math.max(1, Number(arg(argv, 'concurrency') ?? 3)) }, worker));
   results.sort((a, b) => scenarios.findIndex((s) => s.id === a.id) - scenarios.findIndex((s) => s.id === b.id));
-  const costUsd = (tokens.input * 3 + tokens.output * 15 + tokens.cacheRead * 0.3 + tokens.cacheWrite * 3.75) / 1_000_000;
-  return { results, model, costUsd };
+  return { results, model, costUsd: costTotal };
 }
 
 /** Returns the process exit code: 0 done, 2 refused (no --confirm-spend), 1 bad input, 3 regressions found. */
