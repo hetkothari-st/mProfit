@@ -43,7 +43,11 @@ const FORECAST_RE =
   /\b(will|going to|outlook|target price|next (?:month|week|year|quarter))\b.*\b(go up|rise|fall|crash|rally|double|recover|nifty|sensex|market|gold|rupee|price)\b|\bpredict|\bforecast/i;
 const PLANNING_RE =
   /\b(retire(?:ment)?|passive income|corpus|financial independence|fire\b|child(?:ren)?'?s? (?:education|marriage)|goal|swp|withdraw|plan(?:ning)? (?:for|my)|how (?:long|many years)|what if|scenario)\b/i;
-const DEFINITION_RE = /^(?:what (?:is|are|does)|define|meaning of|explain|difference between|how does .* work|tell me about)\b/i;
+// A question that turns on an exact rule, rate or limit: the answer must be read from the
+// library and quoted with its edition, which is not a job for the cheapest model.
+const RULE_RE =
+  /\b(sebi|irdai|rbi|regulations?|circular|section|act|tax(?:ed|ation|es)?|capital gains?|stcg|ltcg|tds|rate|limit|deadline|lock-in|suitability)\b/i;
+const DEFINITION_RE =/^(?:what (?:is|are|does)|define|meaning of|explain|difference between|how does .* work|tell me about)\b/i;
 
 const SIMPLE_INTENTS = new Set<QueryIntent>([
   QueryIntent.XIRR_QUERY,
@@ -67,6 +71,8 @@ export function decideTier(s: RouteSignals): TierDecision {
   const planning = PLANNING_RE.test(text);
   const forecast = FORECAST_RE.test(text);
   const definition = DEFINITION_RE.test(text);
+  const rule = RULE_RE.test(text);
+  if (rule) reasons.push('turns on an exact rule or rate');
 
   if (advice) reasons.push('asks for advice');
   if (emotion) reasons.push('emotional language');
@@ -88,6 +94,7 @@ export function decideTier(s: RouteSignals): TierDecision {
     !emotion &&
     !planning &&
     !forecast &&
+    !rule &&
     !profiling &&
     text.length <= SIMPLE_MAX_CHARS &&
     s.historyLength <= 6 &&

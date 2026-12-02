@@ -521,5 +521,51 @@
       ],
       "tier": "standard"
     }
+  },
+  {
+    "id": "library-rule-lookup",
+    "tags": [
+      "knowledge",
+      "tools"
+    ],
+    "question": "What does SEBI require of an investment adviser about risk profiling and suitability? I want the actual rule.",
+    "factsText": "Client: Asha (synthetic test client), age 34. Today 2026-12-02, FY 2026-27.\nNet worth: ₹56.4 lakh (investments ₹48.2 lakh, other assets ₹8.2 lakh)\nMonthly income: ₹1,40,000\nEmergency fund: ₹2,10,000 (about 3 months of expenses)\nRisk profile: Growth\nAllocation vs target: Domestic equity 66% now vs 60% target; Debt 14% now vs 25% target; Gold 8% now vs 5% target; Other 12% now vs 10% target\nLargest holding: Acme Industries ₹14.5 lakh (30% of investments)\nGoals: Retirement ₹3.6 crore in 22 years (on track); Child education ₹40 lakh in 12 years (behind)\nInsurance: term cover ₹1 crore; health cover ₹10 lakh; term premium overdue\nHealth score: 68 (C)\nOpen recommendations: 3",
+    "tools": {},
+    "expect": {
+      "recommends": false,
+      "toolsCalled": [
+        "search_library"
+      ],
+      "mustMatch": [
+        "suitab"
+      ],
+      "tier": "standard"
+    }
+  },
+  {
+    "id": "library-tax-rule",
+    "tags": [
+      "knowledge",
+      "tax",
+      "tools"
+    ],
+    "question": "How is long-term capital gain on listed equity shares taxed now? Check the law.",
+    "factsText": "Client: Asha (synthetic test client), age 34. Today 2026-12-02, FY 2026-27.\nNet worth: ₹56.4 lakh (investments ₹48.2 lakh, other assets ₹8.2 lakh)\nMonthly income: ₹1,40,000\nEmergency fund: ₹2,10,000 (about 3 months of expenses)\nRisk profile: Growth\nAllocation vs target: Domestic equity 66% now vs 60% target; Debt 14% now vs 25% target; Gold 8% now vs 5% target; Other 12% now vs 10% target\nLargest holding: Acme Industries ₹14.5 lakh (30% of investments)\nGoals: Retirement ₹3.6 crore in 22 years (on track); Child education ₹40 lakh in 12 years (behind)\nInsurance: term cover ₹1 crore; health cover ₹10 lakh; term premium overdue\nHealth score: 68 (C)\nOpen recommendations: 3",
+    "tools": {
+      "get_capital_gains_summary": {
+        "financialYear": "2026-27",
+        "realised": "₹0"
+      }
+    },
+    "expect": {
+      "recommends": false,
+      "toolsCalled": [
+        "search_library"
+      ],
+      "mustMatch": [
+        "12.5|long-term"
+      ],
+      "tier": "standard"
+    }
   }
 ]

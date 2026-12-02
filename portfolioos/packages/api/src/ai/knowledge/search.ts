@@ -98,9 +98,15 @@ const B = 0.75;
 
 export function searchKnowledge(
   query: string,
-  opts: { limit?: number; minScore?: number; library?: readonly KnowledgeEntry[] } = {},
+  opts: {
+    limit?: number;
+    minScore?: number;
+    library?: readonly KnowledgeEntry[];
+    /** Only entries this accepts are scored — used to search within chosen sources or topics. */
+    filter?: (e: KnowledgeEntry) => boolean;
+  } = {},
 ): KnowledgeHit[] {
-  const { limit = 4, minScore = 1, library = KNOWLEDGE_LIBRARY } = opts;
+  const { limit = 4, minScore = 1, library = KNOWLEDGE_LIBRARY, filter } = opts;
   const terms = [...new Set(tokenize(query))];
   if (terms.length === 0) return [];
   const { docs, df, avgLength } = indexFor(library);
@@ -108,6 +114,7 @@ export function searchKnowledge(
 
   const hits: KnowledgeHit[] = [];
   for (const d of docs) {
+    if (filter && !filter(d.entry)) continue;
     let score = 0;
     for (const t of terms) {
       const f = d.tf.get(t);

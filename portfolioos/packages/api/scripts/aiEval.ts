@@ -149,7 +149,9 @@ async function runScenarios(
       messages: [...(s.history ?? []), { role: 'user' as const, content: userTurn }],
       maxRounds: 3,
       execTool: async (name, input) => {
-        if (name === 'search_knowledge') {
+        // The library needs no database, so its tools run for real: the eval then
+        // exercises the same catalogue → search → read path production uses.
+        if (['search_knowledge', 'list_library', 'search_library', 'read_library'].includes(name)) {
           const out = await runAdvisorTool(name, input, { userId: 'ai-eval', facts: null, financialYear: '2026-27' });
           toolResults[name] = out.result;
           return out;
