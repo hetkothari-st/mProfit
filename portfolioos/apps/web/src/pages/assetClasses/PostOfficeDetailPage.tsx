@@ -78,7 +78,7 @@ function Stat({
     : highlight === 'accent' ? 'text-accent'
     : '';
   return (
-    <Card className="h-full rounded-2xl bg-gradient-to-b from-card to-muted/20">
+    <Card className="h-full rounded-2xl">
       <CardContent className="flex h-full flex-col px-3.5 py-3.5">
         <div className="flex min-w-0 items-center gap-1.5">
           {Icon && (
@@ -678,10 +678,7 @@ export function PostOfficeDetailPage() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Hero */}
-        <div className="relative paper rounded-2xl border border-accent/30 shadow-elev-lg overflow-hidden">
-          <div className="h-[3px] w-full bg-gradient-to-r from-accent/40 via-accent/85 to-accent/40" />
-          <div className="h-px w-full bg-accent/30" />
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_90%_15%,hsl(var(--accent)/0.10),transparent_55%)]" />
+        <div className="relative paper rounded-2xl border shadow-elev overflow-hidden">
           <div className="relative px-6 sm:px-8 py-7">
             <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">

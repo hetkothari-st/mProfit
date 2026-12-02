@@ -879,7 +879,7 @@ function FuturesLedger({
             backgroundSize: '16px 16px',
           }}
         />
-        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-muted/40 via-card to-muted/40 dark:from-muted/30 dark:via-card dark:to-muted/30">
+        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/30">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center justify-center h-9 w-10 rounded-md bg-accent/10 dark:bg-accent/15 ring-1 ring-accent/30 dark:ring-accent/40">
               <FuturesGlyph className="h-5 w-5" />
@@ -1081,7 +1081,7 @@ function OptionsChain({
             backgroundSize: '16px 16px',
           }}
         />
-        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-muted/40 via-card to-muted/40 dark:from-muted/30 dark:via-card dark:to-muted/30">
+        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/30">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center justify-center h-9 w-10 rounded-md bg-accent/10 dark:bg-accent/15 ring-1 ring-accent/30 dark:ring-accent/40">
               <OptionsGlyph className="h-5 w-7" />
@@ -1241,7 +1241,7 @@ function TapeSection({ trades, limit }: { trades: FoTrade[]; limit?: number }) {
   }, [trades, limit]);
   return (
     <Card className="overflow-hidden border-border">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border bg-gradient-to-r from-muted/40 via-card to-muted/40 dark:from-muted/30 dark:via-card dark:to-muted/30">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border bg-muted/30">
         <div className="flex items-center gap-2">
           <span className="relative inline-flex h-2.5 w-2.5">
             <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-60" />
@@ -1336,7 +1336,7 @@ function PnlStatement({
         {Object.entries(data.summaryByFy).map(([fy, s]) => (
           <Card
             key={fy}
-            className="overflow-hidden border-t-2 border-t-accent/70 dark:border-t-accent/60"
+            className="overflow-hidden"
           >
             <CardContent className="p-3">
               <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">

@@ -149,7 +149,7 @@ export function CryptoDetailPage() {
             </div>
 
             {/* Current value card */}
-            <div className="rounded-2xl p-5 bg-gradient-to-br from-amber-50 via-background to-violet-50 dark:from-amber-950/30 dark:via-background dark:to-violet-950/20 border">
+            <div className="rounded-2xl p-5 bg-card border">
               <div className="flex items-center gap-2 mb-1">
                 <p className="text-sm text-muted-foreground font-medium uppercase tracking-wide">Current Value</p>
                 {liveCoin && (

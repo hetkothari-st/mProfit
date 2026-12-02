@@ -243,7 +243,7 @@ function GoalCard({ goal, portfolios, onEdit, onDelete }: CardProps) {
     <Card
       className={`group flex flex-col gap-5 p-5 transition-shadow hover:shadow-md sm:p-6 ${
         achieved
-          ? 'border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.08] via-transparent to-transparent'
+          ? 'border-emerald-500/40'
           : inactive
             ? 'border-dashed bg-muted/20'
             : ''

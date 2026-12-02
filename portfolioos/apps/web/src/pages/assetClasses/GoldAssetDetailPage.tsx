@@ -591,7 +591,7 @@ export function GoldAssetDetailPage() {
                 )}
 
                 {pnl && (
-                  <div className={`flex flex-col justify-center gap-0.5 border-l-2 pl-5 ${isGain ? 'border-emerald-500/60' : 'border-rose-500/60'}`}>
+                  <div className="flex flex-col justify-center gap-0.5">
                     <span className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground/70 whitespace-nowrap">Unrealised</span>
                     <span className={`text-base sm:text-lg font-semibold tabular-nums whitespace-nowrap ${isGain ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
                       {isGain ? '+' : ''}{formatINR(pnl.toString())}
