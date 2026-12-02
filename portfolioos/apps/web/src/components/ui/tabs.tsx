@@ -45,7 +45,7 @@ export function TabsList({ children, className }: { children: React.ReactNode; c
       ref={ref}
       role="tablist"
       className={cn(
-        'inline-flex h-10 max-w-full items-center justify-start overflow-x-auto overflow-y-hidden rounded-md bg-muted p-1 text-muted-foreground gap-0.5',
+        'inline-flex h-10 max-w-full items-center justify-start overflow-x-auto overflow-y-hidden max-md:h-auto max-md:flex-wrap max-md:overflow-visible rounded-md bg-muted p-1 text-muted-foreground gap-0.5',
         className,
       )}
     >

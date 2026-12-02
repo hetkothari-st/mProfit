@@ -48,7 +48,7 @@ export function DashboardFxStrip() {
 
       <div
         ref={stripRef}
-        className="flex min-w-0 flex-1 snap-x snap-proximity items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center"
+        className="flex min-w-0 flex-1 snap-x snap-proximity items-center gap-2 overflow-x-auto max-md:flex-wrap max-md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center"
       >
         {rows.map((r) => (
           <span

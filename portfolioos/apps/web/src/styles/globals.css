@@ -779,3 +779,25 @@
 .h-dvh { height: calc(100dvh / var(--ds, 1)); }
 .h-screen { height: calc(100vh / var(--ds, 1)); }
 .min-h-screen { min-height: calc(100vh / var(--ds, 1)); }
+
+/* Phones: wide tables become stacked cards (lib/stackedTables.ts adds the
+   m-stack class and the data-label on each cell). */
+@media (max-width: 767px) {
+  table.m-stack { display: block; width: 100%; min-width: 0 !important; }
+  table.m-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.m-stack tbody, table.m-stack tfoot { display: block; }
+  table.m-stack tr { display: block; padding: 0.5rem 0.25rem; border-bottom: 1px solid hsl(var(--border) / 0.5); }
+  table.m-stack tr:last-child { border-bottom: 0; }
+  table.m-stack td, table.m-stack th {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+    padding: 0.125rem 0 !important; text-align: right !important; white-space: normal !important; border: 0 !important;
+    min-width: 0; overflow-wrap: anywhere;
+  }
+  table.m-stack td::before {
+    content: attr(data-label); flex: none; max-width: 45%; text-align: left;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: hsl(var(--muted-foreground));
+  }
+  table.m-stack td:first-child { justify-content: flex-start; font-weight: 600; text-align: left !important; }
+  table.m-stack td:first-child::before, table.m-stack td[data-label=""]::before { display: none; }
+  table.m-stack td[colspan] { display: block; text-align: left !important; }
+}

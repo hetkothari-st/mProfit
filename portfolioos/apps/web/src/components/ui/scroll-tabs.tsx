@@ -80,7 +80,7 @@ export function ScrollTabs({ children, activeKey, className, ...navProps }: Scro
     <div className={cn('relative', className)}>
       <nav
         ref={ref}
-        className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border/70 bg-muted/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex items-center gap-1 overflow-x-auto max-md:flex-wrap max-md:overflow-visible rounded-xl border border-border/70 bg-muted/30 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         {...navProps}
       >
         {children}

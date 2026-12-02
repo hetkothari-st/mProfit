@@ -245,13 +245,13 @@ export function InsuranceDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm">
           <Link to="/insurance">
             <ArrowLeft className="h-4 w-4" /> All policies
           </Link>
         </Button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {/* Policy check - health, term life, endowment, whole life, ULIP, motor and home policies; PLUS and above */}
           {['HEALTH', 'TERM', 'ENDOWMENT', 'WHOLE_LIFE', 'ULIP', 'MOTOR', 'HOME', 'PERSONAL_ACCIDENT'].includes(policy.type) && (
             healthCheckEntitlement.allowed ? (
