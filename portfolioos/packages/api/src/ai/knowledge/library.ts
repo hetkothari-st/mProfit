@@ -16,6 +16,7 @@
  */
 import { NISM_LIBRARY } from './nism/index.js';
 import { LAW_LIBRARY } from './law/index.js';
+import { BOOKS_INDIA } from './books-india.js';
 
 export type KnowledgeTopic =
   | 'planning'
@@ -92,6 +93,9 @@ export const KNOWLEDGE_BOOKS: readonly KnowledgeBook[] = [
   { title: 'A Random Walk Down Wall Street', author: 'Burton G. Malkiel', year: 1973, enabled: false },
   { title: 'The Psychology of Money', author: 'Morgan Housel', year: 2020, enabled: false },
   { title: "Let's Talk Money", author: 'Monika Halan', year: 2018, enabled: true },
+  { title: 'Value Investing and Behavioral Finance', author: 'Parag Parikh', year: 2011, enabled: true },
+  { title: 'Stocks to Riches', author: 'Parag Parikh', year: 2012, enabled: true },
+  { title: 'The Indian Mutual Funds Handbook', author: 'Sundar Sankaran', year: 2012, enabled: true },
 ];
 
 const [, , , , HALAN] = KNOWLEDGE_BOOKS.map(
@@ -655,4 +659,4 @@ const CORE_LIBRARY: readonly KnowledgeEntry[] = [
 ];
 
 /** Everything the adviser can search: the core reading, the NISM X-A/X-B syllabus and current law. */
-export const KNOWLEDGE_LIBRARY: readonly KnowledgeEntry[] = [...CORE_LIBRARY, ...NISM_LIBRARY, ...LAW_LIBRARY];
+export const KNOWLEDGE_LIBRARY: readonly KnowledgeEntry[] = [...CORE_LIBRARY, ...NISM_LIBRARY, ...LAW_LIBRARY, ...BOOKS_INDIA];
