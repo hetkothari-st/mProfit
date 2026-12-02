@@ -80,7 +80,7 @@ export function CaWorkspacePage() {
         description="The books you keep for your clients. Each client chooses what you can see and do, and can withdraw access at any time."
         actions={
           staffOnly ? undefined : (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild size="sm" variant="outline">
               <Link to="/ca/staff">
                 <Users className="h-4 w-4" /> Staff
