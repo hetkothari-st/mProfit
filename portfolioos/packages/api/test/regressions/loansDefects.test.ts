@@ -81,9 +81,11 @@ describe('pickEmiAlert', () => {
 
   it('does not flag EMIs due before the loan was added to the app', () => {
     // Loan added mid-tenure on 1 Jun: Feb–May unpaid history is not overdue.
-    const a = pickEmiAlert(schedule, date('2026-06-04'), date('2026-06-01'));
-    expect(a).toMatchObject({ isOverdue: false, daysLeft: 1 });
+    const a = pickEmiAlert(schedule, date('2026-06-05'), date('2026-06-01'));
+    expect(a).toMatchObject({ isOverdue: false, daysLeft: 0 });
     expect(a!.row.date).toBe('2026-06-05');
+    // And the days before the due date stay quiet: only 7 days out and the day itself remind.
+    expect(pickEmiAlert(schedule, date('2026-06-04'), date('2026-06-01'))).toBeNull();
   });
 
   it('does not flag an EMI missed more than 30 days ago', () => {

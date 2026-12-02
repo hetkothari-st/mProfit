@@ -65,12 +65,38 @@ describe('generateLoanEmiAlerts — retires alerts that are no longer true', () 
     expect(now[0]!.title).toMatch(/Test Bank EMI overdue by 10 days/);
     expect((now[0]!.metadata as { loanId: string }).loanId).toBe(loanId);
     // Dates in alert text follow the app-wide dd/mm/yyyy, never a raw ISO date.
-    expect(now[0]!.description).toMatch(/was due on \d{2}\/\d{2}\/\d{4}$/);
+    expect(now[0]!.description).toMatch(/was due \d{2}\/\d{2}\/\d{4}$/);
   });
 
   it('is idempotent: a second scan creates nothing and closes nothing', async () => {
     const created = await scope.runAs(() => generateLoanEmiAlerts(scope.userId));
     expect(created).toBe(0);
     expect(await open()).toHaveLength(1);
+  });
+});
+
+describe('generateLoanEmiAlerts — one rolled-up overdue alert per user', () => {
+  it('keeps a single overdue alert when a second loan also misses its EMI, and does not re-create it on the next scan', async () => {
+    await runAsSystem(() =>
+      prisma.loan.create({
+        data: {
+          userId: scope.userId, lenderName: 'Other Bank', loanType: 'CAR', borrowerName: 'Test Borrower',
+          principalAmount: '500000', interestRate: '9', tenureMonths: 36, emiAmount: '15900',
+          emiDueDay: daysAgo(10).getUTCDate(), disbursementDate: daysAgo(70), firstEmiDate: daysAgo(10),
+          createdAt: daysAgo(60),
+        },
+      }),
+    );
+    await runAsSystem(() => generateLoanEmiAlerts(scope.userId));
+    const rows = await runAsSystem(() =>
+      prisma.alert.findMany({ where: { userId: scope.userId, type: 'LOAN_EMI_DUE', isActive: true } }),
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.title).toBe('2 EMIs overdue');
+    expect(rows[0]!.description).toMatch(/Test Bank/);
+    expect(rows[0]!.description).toMatch(/Other Bank/);
+
+    const again = await runAsSystem(() => generateLoanEmiAlerts(scope.userId));
+    expect(again).toBe(0);
   });
 });
