@@ -62,6 +62,11 @@ export function monthsDue(promptsFrom: string | null, payDay: number, today: str
   return out;
 }
 
+/** First day of the month `day` falls in. */
+export function firstOfMonth(day: string): string {
+  return `${monthOf(day)}-01`;
+}
+
 /** First day of the month after `day`. */
 export function firstOfNextMonth(day: string): string {
   return `${addMonths(monthOf(day), 1)}-01`;
@@ -136,9 +141,16 @@ export async function ensureDueReceipts(userId: string, now: Date = new Date()):
   return created;
 }
 
-/** What the popup shows: every unanswered prompt, oldest first. */
+/**
+ * What the popup shows: every unanswered prompt, oldest first.
+ *
+ * Also announces any prompt that has not been announced yet (alert + push), so
+ * one that comes due while the person is using the app, or is switched on
+ * mid-month, does not wait for the next 09:00 run. Each prompt is announced
+ * once (notifiedAt).
+ */
 export async function listPendingReceipts(userId: string) {
-  await ensureDueReceipts(userId);
+  await notifyPendingReceipts(userId);
   const types = await promptedTypesFor(userId);
   const rows = await prisma.incomeReceipt.findMany({
     where: { userId, status: 'PENDING', income: { isActive: true, type: { in: types } } },

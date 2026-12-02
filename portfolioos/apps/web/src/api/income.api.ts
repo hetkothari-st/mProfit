@@ -25,6 +25,8 @@ export interface IncomeDTO {
   isActive: boolean;
   notes: string | null;
   bankAccountId: string | null;
+  /** First month (YYYY-MM-01) the monthly prompt may appear; null for entries that never prompt. */
+  promptsFrom: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,6 +39,8 @@ export interface IncomeInput {
   isActive?: boolean;
   notes?: string | null;
   bankAccountId?: string | null;
+  /** Start the monthly prompts this month instead of next. */
+  startThisMonth?: boolean;
 }
 
 export interface IncomeSuggestion {
