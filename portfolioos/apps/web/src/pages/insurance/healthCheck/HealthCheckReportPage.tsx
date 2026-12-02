@@ -150,7 +150,7 @@ function FindingCard({ finding }: { finding: PolicyFindingDTO }) {
   const st = SEVERITY_STYLE[sev];
   const evidence = Array.isArray(finding.evidence) ? (finding.evidence as Array<{ docId: string; page: number; clauseHeading: string | null; extractedText: string }>) : [];
   return (
-    <div className={`rounded-lg border border-l-4 ${st.border} ${st.tint}`}>
+    <div className="rounded-lg border bg-card">
       <button className="flex w-full items-start gap-3 p-3 text-left" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
         <st.Icon className={`mt-0.5 h-4 w-4 shrink-0 ${st.text}`} />
         <span className="flex-1 text-sm font-medium">{finding.headline}</span>
@@ -169,7 +169,7 @@ function FindingCard({ finding }: { finding: PolicyFindingDTO }) {
             <div className="space-y-2">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">From your documents</p>
               {evidence.map((e, i) => (
-                <blockquote key={i} className="rounded border-l-2 border-muted-foreground/40 bg-background/70 p-2 text-xs">
+                <blockquote key={i} className="rounded-md bg-muted/40 p-2.5 text-xs">
                   <p className="font-medium">
                     {e.clauseHeading ?? 'Unnamed clause'} · page {e.page}
                   </p>

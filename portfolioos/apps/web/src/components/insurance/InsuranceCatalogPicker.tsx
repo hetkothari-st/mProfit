@@ -156,7 +156,7 @@ export function CatalogBrief({ product, compact = false }: BriefProps) {
     TYPE_PILL_COLORS[product.type] ?? 'bg-muted text-muted-foreground';
 
   return (
-    <div className="rounded-lg border bg-gradient-to-br from-card to-muted/30 overflow-hidden">
+    <div className="rounded-lg border bg-card overflow-hidden">
       <div className="px-4 py-3 border-b bg-card flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">

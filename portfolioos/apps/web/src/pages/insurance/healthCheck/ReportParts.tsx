@@ -12,37 +12,29 @@ export type Severity = 'CRITICAL' | 'WARNING' | 'NOTICE' | 'INFO';
 
 export const SEVERITY_STYLE: Record<
   Severity,
-  { label: string; chip: string; border: string; tint: string; text: string; Icon: typeof Info }
+  { label: string; chip: string; text: string; Icon: typeof Info }
 > = {
   CRITICAL: {
     label: 'Critical',
     chip: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
-    border: 'border-l-red-500',
-    tint: 'bg-red-50/60 dark:bg-red-950/20',
     text: 'text-red-600 dark:text-red-400',
     Icon: AlertCircle,
   },
   WARNING: {
     label: 'Attention',
     chip: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-    border: 'border-l-amber-500',
-    tint: 'bg-amber-50/60 dark:bg-amber-950/20',
     text: 'text-amber-600 dark:text-amber-400',
     Icon: AlertTriangle,
   },
   NOTICE: {
     label: 'Note',
     chip: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
-    border: 'border-l-blue-500',
-    tint: 'bg-blue-50/60 dark:bg-blue-950/20',
     text: 'text-blue-600 dark:text-blue-400',
     Icon: Info,
   },
   INFO: {
     label: 'Good',
     chip: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300',
-    border: 'border-l-green-500',
-    tint: 'bg-green-50/60 dark:bg-green-950/20',
     text: 'text-green-600 dark:text-green-400',
     Icon: CheckCircle2,
   },
