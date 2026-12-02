@@ -27,6 +27,8 @@ interface Props {
   onReopen: () => void;
   /** Team only: send the reply and resolve in one step. */
   onReplyAndResolve?: (body: string) => Promise<unknown>;
+  /** Hide the subject/status header when the surrounding card already shows it. */
+  hideHeader?: boolean;
 }
 
 function Bubble({ own, label, when, via, children }: { own: boolean; label: string; when: string; via?: string; children: string }) {
@@ -52,7 +54,7 @@ function Bubble({ own, label, when, via, children }: { own: boolean; label: stri
  * One support conversation: the opening request, every reply, a reply box, and resolve / reopen.
  * The same view serves the asker and the team; only the labels and one extra button differ.
  */
-export function SupportThread({ ticket, messages, viewer, askerLabel, busy, onReply, onResolve, onReopen, onReplyAndResolve }: Props) {
+export function SupportThread({ ticket, messages, viewer, askerLabel, busy, onReply, onResolve, onReopen, onReplyAndResolve, hideHeader }: Props) {
   const [text, setText] = useState('');
   const resolved = ticket.status === 'RESOLVED';
   const teamView = viewer === 'TEAM';
@@ -70,6 +72,7 @@ export function SupportThread({ ticket, messages, viewer, askerLabel, busy, onRe
 
   return (
     <div className="space-y-4">
+      {!hideHeader && (
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="break-words text-base font-semibold">{ticket.subject}</h3>
@@ -80,6 +83,7 @@ export function SupportThread({ ticket, messages, viewer, askerLabel, busy, onRe
         </div>
         <Badge variant={resolved ? 'secondary' : 'outline'}>{SUPPORT_STATUS_LABELS[ticket.status]}</Badge>
       </div>
+      )}
 
       {resolved && (
         <p role="status" className="rounded-md border border-positive/30 bg-positive/10 px-3 py-2 text-sm">

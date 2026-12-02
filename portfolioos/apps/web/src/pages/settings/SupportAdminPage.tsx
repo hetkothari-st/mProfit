@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { apiErrorMessage } from '@/api/client';
@@ -51,6 +52,7 @@ function Conversation({ ticket, onChanged }: { ticket: AdminSupportTicketDTO; on
       ticket={thread.data}
       messages={thread.data.messages}
       viewer="TEAM"
+      hideHeader
       askerLabel={ticket.user.name ?? ticket.user.email}
       busy={reply.isPending || setStatus.isPending}
       onReply={(body) => reply.mutateAsync({ body })}
@@ -64,6 +66,7 @@ function Conversation({ ticket, onChanged }: { ticket: AdminSupportTicketDTO; on
 function TicketCard({ ticket, onChanged }: { ticket: AdminSupportTicketDTO; onChanged: () => void }) {
   const [note, setNote] = useState(ticket.adminNote ?? '');
   const [open, setOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const onError = (err: unknown) => toast.error(apiErrorMessage(err, "That didn't work"));
   const setStatus = useMutation({
     mutationFn: (status: SupportStatus) => supportAdminApi.update(ticket.id, { status }),
@@ -107,27 +110,31 @@ function TicketCard({ ticket, onChanged }: { ticket: AdminSupportTicketDTO; onCh
           </div>
         </div>
         {open ? (
-          <Conversation ticket={ticket} onChanged={onChanged} />
-        ) : (
-          <p className="whitespace-pre-wrap break-words text-sm">{ticket.message}</p>
-        )}
-        <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)}>
-          {open ? 'Hide conversation' : ticket.lastAuthor === 'USER' && ticket.lastMessageAt !== ticket.createdAt ? 'Open conversation (new reply from user)' : 'Open conversation & reply'}
-        </Button>
-        <div>
-          <Textarea
-            aria-label="Private note"
-            rows={2}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Private note (the user never sees this)"
-          />
-          <div className="mt-2 flex justify-end">
-            <Button size="sm" variant="outline" disabled={saveNote.isPending || note === (ticket.adminNote ?? '')} onClick={() => saveNote.mutate()}>
-              Save note
-            </Button>
+          <div className="border-t border-border pt-4">
+            <Conversation ticket={ticket} onChanged={onChanged} />
           </div>
+        ) : (
+          <p className="line-clamp-3 whitespace-pre-wrap break-words rounded-md bg-muted/40 px-3 py-2 text-sm">{ticket.message}</p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button size="sm" variant={open ? 'ghost' : 'default'} onClick={() => setOpen((v) => !v)}>
+            {open ? 'Close conversation' : ticket.lastAuthor === 'USER' && ticket.lastMessageAt !== ticket.createdAt ? 'Open (new reply from user)' : 'Open & reply'}
+          </Button>
+          <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setNoteOpen((v) => !v)}>
+            {noteOpen ? 'Hide private note' : note ? 'Private note ●' : 'Add private note'}
+          </Button>
         </div>
+        {noteOpen && (
+          <div className="rounded-md border border-dashed border-border p-3">
+            <Label htmlFor={`note-${ticket.id}`} className="text-xs text-muted-foreground">Private note, the user never sees this</Label>
+            <Textarea id={`note-${ticket.id}`} className="mt-1" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+            <div className="mt-2 flex justify-end">
+              <Button size="sm" variant="outline" disabled={saveNote.isPending || note === (ticket.adminNote ?? '')} onClick={() => saveNote.mutate()}>
+                Save note
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
