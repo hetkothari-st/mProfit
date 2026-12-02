@@ -253,7 +253,7 @@ export function ImportPage() {
                   ];
                   return (
                     <li key={j.id} className={`px-5 py-4 transition-colors hover:bg-muted/30 ${isSelected ? 'bg-accent/15' : ''}`}>
-                      <div className="flex items-start gap-3.5">
+                      <div className="flex items-start gap-3.5 max-md:flex-wrap">
                         <button
                           type="button"
                           onClick={() => toggleOne(j.id)}
@@ -319,7 +319,7 @@ export function ImportPage() {
                           ))}
                         </dl>
 
-                        <div className="flex shrink-0 items-center gap-0.5">
+                        <div className="flex shrink-0 items-center gap-0.5 max-md:basis-full max-md:flex-wrap max-md:pl-[3.375rem]">
                           {!pwErr && issueLabel && (
                             <Button variant="ghost" size="sm" onClick={() => setViewError(j)} className="mr-1 h-8 gap-1.5 rounded-full px-3 text-amber-700 dark:text-amber-300">
                               <AlertTriangle className="h-3.5 w-3.5" />
