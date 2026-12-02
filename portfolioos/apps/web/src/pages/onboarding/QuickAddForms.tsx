@@ -5,7 +5,7 @@
  * so nothing here is a separate data path, and every record can be refined
  * later from its own page.
  */
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Decimal } from 'decimal.js';
 import { Loader2, Plus, X } from 'lucide-react';
@@ -37,6 +37,18 @@ export interface QuickFormProps {
   /** Called after a save with a one-line description of what was added. */
   onSaved: (summary: string) => void;
 }
+
+/** What an asset form reports on save: the summary line, and what it is worth. */
+interface Saved {
+  summary: string;
+  value: Decimal;
+}
+
+/**
+ * Lets a form report the amount it just saved without every `onDone` having to
+ * thread it through. Set by `QuickAddForm`, read by `QuickForm`.
+ */
+const ValueSink = createContext<(value: Decimal | undefined) => void>(() => undefined);
 
 // ── helpers ──────────────────────────────────────────────────────────
 
@@ -94,15 +106,21 @@ function QuickForm({
   onDone,
 }: {
   children: ReactNode;
-  /** Returns the summary line, or throws a user-facing Error for bad input. */
-  save: () => Promise<string>;
+  /**
+   * Returns the summary line (or the summary plus what the entry is worth, for
+   * assets), or throws a user-facing Error for bad input.
+   */
+  save: () => Promise<string | Saved>;
   onDone: (summary: string) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const reportValue = useContext(ValueSink);
   const mutation = useMutation({
     mutationFn: save,
-    onSuccess: (summary) => {
+    onSuccess: (saved) => {
       setError(null);
+      const summary = typeof saved === 'string' ? saved : saved.summary;
+      reportValue(typeof saved === 'string' ? undefined : saved.value);
       onDone(summary);
     },
     onError: (err) => setError(apiErrorMessage(err, 'Could not save this entry')),
@@ -190,7 +208,7 @@ function MutualFundForm({ portfolioId, onSaved }: QuickFormProps) {
       quantity: invested.dividedBy(nav).toDecimalPlaces(4, Decimal.ROUND_DOWN).toString(),
       price: nav.toString(),
     });
-    return `${hit.name} — ${money(invested)}`;
+    return { summary: `${hit.name} — ${money(invested)}`, value: invested };
   };
 
   return (
@@ -249,7 +267,7 @@ function StockForm({ portfolioId, onSaved }: QuickFormProps) {
       quantity: quantity.toString(),
       price: avg.toString(),
     });
-    return `${quantity.toString()} × ${hit.symbol}`;
+    return { summary: `${quantity.toString()} × ${hit.symbol}`, value: quantity.mul(avg) };
   };
 
   return (
@@ -312,7 +330,7 @@ function FixedDepositForm({ portfolioId, onSaved }: QuickFormProps) {
       maturityDate: maturity,
       interestRate: interest ? interest.toString() : undefined,
     });
-    return `${bank.trim()} FD — ${money(principal)}`;
+    return { summary: `${bank.trim()} FD — ${money(principal)}`, value: principal };
   };
 
   return (
@@ -376,7 +394,7 @@ function RetirementForm({ portfolioId, onSaved }: QuickFormProps) {
       quantity: '1',
       price: amount.toString(),
     });
-    return `${kind} — ${money(amount)}`;
+    return { summary: `${kind} — ${money(amount)}`, value: amount };
   };
 
   return (
@@ -428,7 +446,7 @@ function GoldForm({ portfolioId, onSaved }: QuickFormProps) {
       quantity: weight.toString(),
       price: total.dividedBy(weight).toDecimalPlaces(4).toString(),
     });
-    return `${weight.toString()} g of ${carat} gold`;
+    return { summary: `${weight.toString()} g of ${carat} gold`, value: total };
   };
 
   return (
@@ -480,7 +498,7 @@ function VehicleForm({ onSaved }: QuickFormProps) {
       currentValue: worth.toString(),
       currentValueSource: 'manual',
     });
-    return `${name.trim() || reg} — ${money(worth)}`;
+    return { summary: `${name.trim() || reg} — ${money(worth)}`, value: worth };
   };
 
   return (
@@ -813,7 +831,31 @@ const QUICK_FORMS: Record<OnboardingItemId, (props: QuickFormProps) => JSX.Eleme
   insurance: InsuranceForm,
 };
 
-export function QuickAddForm({ item, ...props }: QuickFormProps & { item: OnboardingItemId }) {
+export function QuickAddForm({
+  item,
+  onSaved,
+  ...props
+}: Omit<QuickFormProps, 'onSaved'> & {
+  item: OnboardingItemId;
+  /** `value` is set for assets (not loans, cards or insurance). */
+  onSaved: (summary: string, value?: Decimal) => void;
+}) {
   const Form = QUICK_FORMS[item];
-  return <Form {...props} />;
+  const pending = useRef<Decimal | undefined>(undefined);
+  return (
+    <ValueSink.Provider
+      value={(v) => {
+        pending.current = v;
+      }}
+    >
+      <Form
+        {...props}
+        onSaved={(summary) => {
+          const value = pending.current;
+          pending.current = undefined;
+          onSaved(summary, value);
+        }}
+      />
+    </ValueSink.Provider>
+  );
 }

@@ -1,11 +1,11 @@
 import {
   Car,
+  Coins,
   CreditCard,
-  Gem,
-  Landmark,
+  HandCoins,
   LineChart,
   PiggyBank,
-  ShieldCheck,
+  Shield,
   TrendingUp,
   Wallet,
   type LucideIcon,
@@ -46,32 +46,32 @@ export const ONBOARDING_GROUPS: Array<{ heading: string; items: OnboardingItem[]
         id: 'mutualFunds',
         label: 'Mutual funds',
         prompt: 'Add each fund with roughly how much you have invested.',
-        icon: TrendingUp,
+        icon: LineChart,
       },
       {
         id: 'stocks',
         label: 'Stocks',
         prompt: 'Add the shares you hold and your average buy price.',
-        icon: LineChart,
+        icon: TrendingUp,
       },
       {
         id: 'fixedDeposits',
         label: 'Fixed deposits',
         prompt: 'Add each FD with its amount and maturity date.',
-        icon: Landmark,
+        icon: PiggyBank,
       },
       {
         id: 'retirement',
         label: 'PPF / EPF / NPS',
         prompt: 'Enter the current balance of each account.',
-        icon: PiggyBank,
+        icon: Wallet,
       },
     ],
   },
   {
     heading: 'Physical assets',
     items: [
-      { id: 'gold', label: 'Gold', prompt: 'Add the gold you own by weight.', icon: Gem },
+      { id: 'gold', label: 'Gold', prompt: 'Add the gold you own by weight.', icon: Coins },
       {
         id: 'vehicles',
         label: 'Vehicles',
@@ -87,7 +87,7 @@ export const ONBOARDING_GROUPS: Array<{ heading: string; items: OnboardingItem[]
         id: 'loans',
         label: 'Loans',
         prompt: 'Add each loan with what you still owe and your EMI.',
-        icon: Wallet,
+        icon: HandCoins,
       },
       {
         id: 'creditCards',
@@ -104,7 +104,7 @@ export const ONBOARDING_GROUPS: Array<{ heading: string; items: OnboardingItem[]
         id: 'insurance',
         label: 'Insurance',
         prompt: 'Add each policy with its cover and yearly premium.',
-        icon: ShieldCheck,
+        icon: Shield,
       },
     ],
   },
@@ -115,3 +115,29 @@ export const ONBOARDING_ITEMS: OnboardingItem[] = ONBOARDING_GROUPS.flatMap((g) 
 export function onboardingItem(id: OnboardingItemId): OnboardingItem {
   return ONBOARDING_ITEMS.find((i) => i.id === id)!;
 }
+
+/** Accent colour per item: tile glow, chart slice. */
+export const ITEM_COLOR: Record<OnboardingItemId, string> = {
+  mutualFunds: '#34d399',
+  stocks: '#38bdf8',
+  fixedDeposits: '#6366f1',
+  retirement: '#c084fc',
+  gold: '#facc15',
+  vehicles: '#fb923c',
+  loans: '#fb7185',
+  creditCards: '#94a3b8',
+  insurance: '#e879f9',
+};
+
+/**
+ * Items that count towards "what you own". Loans, card dues and insurance are
+ * recorded, but they are not assets, so they stay out of the total and chart.
+ */
+export const ASSET_ITEM_IDS: ReadonlySet<OnboardingItemId> = new Set([
+  'mutualFunds',
+  'stocks',
+  'fixedDeposits',
+  'retirement',
+  'gold',
+  'vehicles',
+]);
