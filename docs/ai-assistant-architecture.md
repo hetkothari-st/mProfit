@@ -85,6 +85,10 @@ Access paths: (a) `knowledgeForTurn(message)` injects top passages as `<library>
 
 Rule/figure ownership: tax rates, IRDAI rules and fund picks come from the services that own them, not the library.
 
+### 7.1 Browsable library tools (added 2026-12-02)
+
+The library is no longer only pushed into the prompt. `ai/knowledge/store.ts` exposes a `KnowledgeStore` (catalogue, filtered search, read entry / table of contents) and three tools sit on it: `list_library` (sources with id, kind, edition, topics, summary), `search_library` (BM25 inside chosen sources, kind or topic; returns snippets) and `read_library` (one entry in full with credit, as-of date and neighbours, or a source's table of contents). The lookup is catalogue → search → read → answer, crediting the source and edition; the prompt tells the model to read an entry before quoting a rate, limit or rule. `search_knowledge` stays as the one-shot lookup. The store is an interface: a file-backed implementation (parsed books, ripgrep over chapter files) can replace the in-memory one in `getKnowledgeStore()` without touching the assistant. Questions that turn on an exact rule or rate are kept off the simple model tier.
+
 ## 8. LLM runtime (`claudeClient.ts`)
 
 - Anthropic SDK, streaming. Model from `AppSetting llm.assistant_model` else `env.LLM_ASSISTANT_MODEL` (default `claude-sonnet-5`) — swappable at runtime.

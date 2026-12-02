@@ -18,6 +18,7 @@ import type { AdvisorAssetBucketValue, AdvisorFacts } from '../services/advisor/
 import { buildInsuranceData } from './contextBuilder.js';
 import { QueryIntent } from './queryClassifier.js';
 import { credit, searchKnowledge } from './knowledge/search.js';
+import { getKnowledgeStore, suggestSourceIds, type SourceKind } from './knowledge/store.js';
 import { resolveProduct } from '../services/advisor/productResolution.js';
 import { env } from '../config/env.js';
 
@@ -75,6 +76,8 @@ const BUCKETS: AdvisorAssetBucketValue[] = [
   'CASH_EQUIVALENT',
   'OTHER_ALT',
 ];
+
+const LIBRARY_KINDS: SourceKind[] = ['NISM', 'LAW', 'BOOK', 'FRAMEWORK'];
 
 export const ADVISOR_TOOLS: Anthropic.Tool[] = [
   {
@@ -204,6 +207,41 @@ export const ADVISOR_TOOLS: Anthropic.Tool[] = [
     description:
       'Search the adviser library: current law (Income-tax Act 2025 as amended by the Finance Act 2026; SEBI rules for advisers, mutual funds, PMS, AIFs and research analysts), the NISM investment adviser syllabus (Series X-A and X-B: planning, markets, products, tax, retirement, insurance, estate, regulation, behavioural finance), Let’s Talk Money, and the planning framework.',
     input_schema: obj({ query: { type: 'string' } }, ['query']),
+  },
+  {
+    name: 'list_library',
+    description:
+      'The catalogue of the adviser library: each source with its id, kind (NISM syllabus chapter, law, book, planning framework), edition, main topics and what it covers. Use it to find WHICH sources to search before searching, e.g. kind "LAW" for tax and SEBI rules, or a topic like "retirement". Narrow with kind, topic or a word in query.',
+    input_schema: obj({
+      kind: { type: 'string', enum: LIBRARY_KINDS, description: 'Only this kind of source.' },
+      topic: { type: 'string', description: 'Only sources with this topic, e.g. tax, retirement, insurance.' },
+      query: { type: 'string', description: 'A word to look for in source titles and summaries.' },
+    }),
+  },
+  {
+    name: 'search_library',
+    description:
+      'Search inside the adviser library, optionally limited to sources from list_library. Returns the best passages with id, credit (source and edition) and the start of the text. It does not return full text: call read_library on the ones you will rely on.',
+    input_schema: obj(
+      {
+        query: { type: 'string' },
+        sourceIds: { type: 'array', items: { type: 'string' }, description: 'Source ids from list_library to search within.' },
+        kind: { type: 'string', enum: LIBRARY_KINDS },
+        topic: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 8, description: 'Default 5.' },
+      },
+      ['query'],
+    ),
+  },
+  {
+    name: 'read_library',
+    description:
+      'Read one library entry in full (give entryId, from search_library), or the table of contents of a source (give sourceId, from list_library; use offset to page). An entry comes with its credit, the date it was true as of, and the entries before and after it.',
+    input_schema: obj({
+      entryId: { type: 'string' },
+      sourceId: { type: 'string' },
+      offset: { type: 'integer', minimum: 0, description: 'Table-of-contents paging.' },
+    }),
   },
 ];
 
@@ -545,6 +583,64 @@ const EXECUTORS: Record<string, Executor> = {
         inPractice: e.inPractice ?? null,
       })),
     };
+  },
+  async list_library(input) {
+    const store = getKnowledgeStore();
+    const kind = typeof input['kind'] === 'string' ? (input['kind'] as SourceKind) : undefined;
+    const topic = typeof input['topic'] === 'string' ? input['topic'] : undefined;
+    const query = typeof input['query'] === 'string' ? input['query'] : undefined;
+    const sources = store.catalog({ kind, topic, query });
+    return {
+      total: sources.length,
+      sources: sources.slice(0, 40).map((x) => ({
+        id: x.id,
+        kind: x.kind,
+        title: x.title,
+        edition: x.edition,
+        topics: x.topics,
+        entries: x.entryCount,
+        summary: x.summary,
+      })),
+    };
+  },
+
+  async search_library(input) {
+    const query = typeof input['query'] === 'string' ? input['query'] : '';
+    const sourceIds = Array.isArray(input['sourceIds']) ? input['sourceIds'].filter((x): x is string => typeof x === 'string') : undefined;
+    const store = getKnowledgeStore();
+    if (sourceIds?.length) {
+      const known = new Set(store.catalog().map((x) => x.id));
+      const unknown = sourceIds.filter((id) => !known.has(id));
+      if (unknown.length) {
+        throw new Error(`Unknown source id(s): ${unknown.join(', ')}. Try: ${suggestSourceIds(unknown[0]!, store.catalog()).join(', ')}.`);
+      }
+    }
+    const results = store.search(query, {
+      sourceIds,
+      kind: typeof input['kind'] === 'string' ? (input['kind'] as SourceKind) : undefined,
+      topic: typeof input['topic'] === 'string' ? input['topic'] : undefined,
+      limit: typeof input['limit'] === 'number' ? input['limit'] : undefined,
+    });
+    return results.length
+      ? { results }
+      : { results, note: 'Nothing matched. Try other words, drop the source filter, or use list_library to see what is covered.' };
+  },
+
+  async read_library(input) {
+    const store = getKnowledgeStore();
+    if (typeof input['entryId'] === 'string') {
+      const e = store.readEntry(input['entryId']);
+      if (!e) throw new Error(`No library entry "${input['entryId']}". Use an id from search_library.`);
+      return e;
+    }
+    if (typeof input['sourceId'] === 'string') {
+      const toc = store.readSource(input['sourceId'], { offset: typeof input['offset'] === 'number' ? input['offset'] : 0 });
+      if (!toc) {
+        throw new Error(`No source "${input['sourceId']}". Try: ${suggestSourceIds(input['sourceId'], store.catalog()).join(', ')}.`);
+      }
+      return toc;
+    }
+    throw new Error('Give entryId (from search_library) or sourceId (from list_library).');
   },
 };
 

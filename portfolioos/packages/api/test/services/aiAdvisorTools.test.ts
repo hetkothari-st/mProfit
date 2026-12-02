@@ -86,6 +86,9 @@ describe('advisor tools', () => {
         'plan_passive_income',
         'save_risk_profile',
         'search_knowledge',
+        'list_library',
+        'search_library',
+        'read_library',
       ].sort(),
     );
   });
