@@ -721,7 +721,6 @@ export function GoldAssetDetailPage() {
               {transactions.map((t) => {
                 const amount = new Decimal(t.quantity).times(new Decimal(t.price));
                 const isBuy = ['BUY', 'INTEREST_RECEIVED', 'MATURITY', 'OPENING_BALANCE'].includes(t.transactionType);
-                const txnPhotos = (t.photos ?? []);
                 return (
                   <li key={t.id} className="relative pl-10 sm:pl-12 py-3">
                     {/* timeline dot */}
@@ -730,16 +729,12 @@ export function GoldAssetDetailPage() {
 
                     <div className="group rounded-xl border bg-[hsl(var(--card))]/60 hover:bg-[hsl(var(--card))] transition-colors px-4 sm:px-5 py-4 flex items-center gap-4">
                       {/* Thumb */}
-                      {txnPhotos.length > 0 ? (
-                        <TxnThumb txnId={t.id} photoId={txnPhotos[0]!.id} />
-                      ) : (
-                        <div className={`h-12 w-12 rounded-lg flex items-center justify-center shrink-0 text-xl
-                          ${accent === 'gold'
-                            ? 'bg-gradient-to-br from-amber-100 to-amber-50 dark:from-amber-900/40 dark:to-amber-950/30'
-                            : 'bg-gradient-to-br from-slate-100 to-slate-50 dark:from-slate-800/40 dark:to-slate-900/30'}`}>
-                          <MetalIngot metal={accent === 'silver' ? 'SILVER' : 'GOLD'} />
-                        </div>
-                      )}
+                      <div className={`h-12 w-12 rounded-lg flex items-center justify-center shrink-0 text-xl
+                        ${accent === 'gold'
+                          ? 'bg-gradient-to-br from-amber-100 to-amber-50 dark:from-amber-900/40 dark:to-amber-950/30'
+                          : 'bg-gradient-to-br from-slate-100 to-slate-50 dark:from-slate-800/40 dark:to-slate-900/30'}`}>
+                        <MetalIngot metal={accent === 'silver' ? 'SILVER' : 'GOLD'} />
+                      </div>
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
@@ -771,9 +766,6 @@ export function GoldAssetDetailPage() {
                       <div className="text-right shrink-0 flex items-center gap-2">
                         <div>
                           <p className="text-base sm:text-lg font-semibold tabular-nums leading-tight break-words">{formatINR(amount.toString())}</p>
-                          {txnPhotos.length > 1 && (
-                            <p className="text-[11px] tracking-wider uppercase text-muted-foreground/60 mt-0.5">{txnPhotos.length} photos</p>
-                          )}
                         </div>
                         {confirmDeleteId === t.id ? (
                           <div className="flex items-center gap-1">
@@ -835,21 +827,3 @@ export function GoldAssetDetailPage() {
   );
 }
 
-function TxnThumb({ txnId, photoId }: { txnId: string; photoId: string }) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    let url: string | null = null;
-    api.get(`/api/transactions/${txnId}/photos/${photoId}`, { responseType: 'blob' })
-      .then(({ data }) => { url = URL.createObjectURL(data); setSrc(url); })
-      .catch(() => {});
-    return () => { if (url) URL.revokeObjectURL(url); };
-  }, [txnId, photoId]);
-  return (
-    <div className="h-12 w-12 rounded-lg border overflow-hidden bg-muted/30 shrink-0 ring-1 ring-black/5 dark:ring-white/5">
-      {src
-        ? <img src={src} alt="" className="h-full w-full object-cover" />
-        : <div className="h-full w-full flex items-center justify-center"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>
-      }
-    </div>
-  );
-}
