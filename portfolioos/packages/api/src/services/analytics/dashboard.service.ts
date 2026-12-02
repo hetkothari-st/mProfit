@@ -525,8 +525,10 @@ export async function getDashboardNetWorth(
     });
   }
 
-  // Loan EMI alerts
-  for (const emi of overdueEmis) {
+  // Loan EMI alerts: at most one overdue line and one "due this week" line, however many loans or months.
+  // Anything due further out than a week is on the Loans page, not an alert.
+  if (overdueEmis.length === 1) {
+    const emi = overdueEmis[0]!;
     alerts.push({
       type: 'LOAN_EMI_OVERDUE',
       title: `${emi.lenderName} EMI overdue`,
@@ -534,15 +536,34 @@ export async function getDashboardNetWorth(
       urgency: 'HIGH',
       daysUntil: -emi.daysOverdue,
     });
+  } else if (overdueEmis.length > 1) {
+    const worst = Math.max(...overdueEmis.map((e) => e.daysOverdue));
+    alerts.push({
+      type: 'LOAN_EMI_OVERDUE',
+      title: `${overdueEmis.length} EMIs overdue`,
+      description: `${overdueEmis.map((e) => e.lenderName).join(', ')} - the oldest is ${worst} day${worst !== 1 ? 's' : ''} late`,
+      urgency: 'HIGH',
+      daysUntil: -worst,
+    });
   }
 
-  for (const emi of upcomingEmis) {
+  const soonEmis = upcomingEmis.filter((e) => e.daysUntil <= 7);
+  if (soonEmis.length === 1) {
+    const emi = soonEmis[0]!;
     alerts.push({
       type: 'LOAN_EMI_DUE',
       title: `${emi.lenderName} EMI due in ${emi.daysUntil} day${emi.daysUntil !== 1 ? 's' : ''}`,
       description: `EMI of ₹${new Decimal(emi.emiAmount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} due on ${formatDateOnly(emi.emiDate)}`,
-      urgency: emi.daysUntil <= 7 ? 'HIGH' : emi.daysUntil <= 15 ? 'MEDIUM' : 'LOW',
+      urgency: 'HIGH',
       daysUntil: emi.daysUntil,
+    });
+  } else if (soonEmis.length > 1) {
+    alerts.push({
+      type: 'LOAN_EMI_DUE',
+      title: `${soonEmis.length} EMIs due this week`,
+      description: soonEmis.map((e) => `${e.lenderName} ${formatDateOnly(e.emiDate)}`).join(', '),
+      urgency: 'HIGH',
+      daysUntil: soonEmis[0]!.daysUntil,
     });
   }
 

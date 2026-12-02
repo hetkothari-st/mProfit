@@ -51,7 +51,8 @@ export const LOAN_STATUSES = ['ACTIVE', 'CLOSED', 'FORECLOSED', 'DEFAULT'] as co
 export const OUTSTANDING_LOAN_STATUSES = ['ACTIVE', 'DEFAULT'];
 
 /** Days before an EMI on which a reminder is raised; 0 is the due date itself. */
-const ALERT_THRESHOLDS = [30, 15, 7, 1, 0] as const;
+// Only the reminders that matter: a week before, and the day itself.
+const ALERT_THRESHOLDS = [7, 0] as const;
 
 /**
  * A missed EMI is reported as overdue only while it is this recent. Loans are
@@ -1055,9 +1056,78 @@ async function retireStaleLoanEmiAlerts(
   }
 }
 
+interface EmiPick {
+  loanId: string;
+  userId: string;
+  lenderName: string;
+  emiDate: string;
+  emiAmount: string;
+  daysLeft: number;
+}
+
+const inrAmount = (v: string) => new Decimal(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+/**
+ * Turn one user's picks into at most ONE alert per kind. A user with three loans, or a loan that missed
+ * several months, used to get a notification each; now there is a single "N EMIs overdue" (kept up to
+ * date in place) and a single "N EMIs due soon" reminder.
+ */
+async function writeRolledUpEmiAlert(
+  userId: string,
+  picks: EmiPick[],
+  kind: 'overdue' | 'upcoming',
+  todayIso: string,
+  currentKeys: Set<string>,
+): Promise<number> {
+  if (picks.length === 0) return 0;
+  const sorted = [...picks].sort((a, b) => a.daysLeft - b.daysLeft);
+  const overdue = kind === 'overdue';
+  const key = overdue ? `loan_emi:user:${userId}:overdue` : `loan_emi:user:${userId}:upcoming:${todayIso}`;
+  currentKeys.add(key);
+
+  const first = sorted[0]!;
+  const late = (p: EmiPick) => Math.abs(p.daysLeft);
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  let title: string;
+  if (sorted.length === 1) {
+    title = overdue
+      ? `${first.lenderName} EMI overdue by ${plural(late(first), 'day')}`
+      : first.daysLeft === 0
+        ? `${first.lenderName} EMI due today`
+        : `${first.lenderName} EMI due in ${plural(first.daysLeft, 'day')}`;
+  } else {
+    title = overdue ? `${sorted.length} EMIs overdue` : `${sorted.length} EMIs due soon`;
+  }
+  const description = sorted
+    .map((p) => `${p.lenderName} ₹${inrAmount(p.emiAmount)} ${overdue ? 'was due' : 'due'} ${formatDateOnly(p.emiDate)}`)
+    .join(' · ');
+  const metadata = {
+    key,
+    ...(sorted.length === 1 ? { loanId: first.loanId } : {}),
+    loans: sorted.map((p) => ({ loanId: p.loanId, lenderName: p.lenderName, emiDate: p.emiDate, emiAmount: p.emiAmount, daysLeft: p.daysLeft })),
+    isOverdue: overdue,
+  };
+
+  const existing = await prisma.alert.findFirst({
+    where: { userId, type: 'LOAN_EMI_DUE', metadata: { path: ['key'], equals: key } },
+  });
+  if (existing) {
+    // Keep the one overdue alert current (days late, which loans) without piling up a new row or re-notifying.
+    if (existing.title !== title || existing.description !== description) {
+      await prisma.alert.update({ where: { id: existing.id }, data: { title, description, metadata, isActive: true } });
+    }
+    return 0;
+  }
+  await prisma.alert.create({
+    data: { userId, type: 'LOAN_EMI_DUE', title, description, triggerDate: new Date(), metadata },
+  });
+  return 1;
+}
+
 export async function generateLoanEmiAlerts(userId?: string): Promise<number> {
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
+  const todayIso = today.toISOString().slice(0, 10);
 
   const loans = await prisma.loan.findMany({
     where: {
@@ -1070,9 +1140,11 @@ export async function generateLoanEmiAlerts(userId?: string): Promise<number> {
   });
 
   let created = 0;
-  // Keys of the alerts that still describe a loan's current situation; every other open EMI alert is stale.
+  // Keys of the alerts that still describe a user's current situation; every other open EMI alert is stale.
   const currentKeys = new Set<string>();
   const unscannable = new Set<string>(); // schedule failed to build: leave their alerts alone
+  const overduePicks = new Map<string, EmiPick[]>();
+  const upcomingPicks = new Map<string, EmiPick[]>();
 
   for (const loan of loans) {
     let schedule: AmortizationRow[];
@@ -1089,50 +1161,20 @@ export async function generateLoanEmiAlerts(userId?: string): Promise<number> {
 
     const pick = pickEmiAlert(schedule, today, loan.createdAt);
     if (!pick) continue;
-    const { row: nextUnpaid, daysLeft, isOverdue } = pick;
-    const daysLabel = Math.abs(daysLeft);
-
-    const metaKey = `loan_emi:${loan.id}:${nextUnpaid.date}:${isOverdue ? 'overdue' : `${daysLeft}d`}`;
-    currentKeys.add(metaKey);
-
-    const existing = await prisma.alert.findFirst({
-      where: {
-        userId: loan.userId,
-        type: 'LOAN_EMI_DUE',
-        metadata: { path: ['key'], equals: metaKey },
-      },
-    });
-    if (existing) continue;
-
-    const title = isOverdue
-      ? `${loan.lenderName} EMI overdue by ${daysLabel} day${daysLabel !== 1 ? 's' : ''}`
-      : daysLeft === 0
-        ? `${loan.lenderName} EMI due today`
-        : `${loan.lenderName} EMI due in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`;
-
-    const emiDisplay = new Decimal(nextUnpaid.emiAmount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const description = `EMI of ₹${emiDisplay} ${isOverdue ? 'was due on' : 'due on'} ${formatDateOnly(nextUnpaid.date)}`;
-
-    await prisma.alert.create({
-      data: {
-        userId: loan.userId,
-        type: 'LOAN_EMI_DUE',
-        title,
-        description,
-        triggerDate: new Date(),
-        metadata: {
-          key: metaKey,
-          loanId: loan.id,
-          lenderName: loan.lenderName,
-          emiDate: nextUnpaid.date,
-          emiAmount: nextUnpaid.emiAmount,
-          daysLeft,
-          isOverdue,
-        },
-      },
-    });
-    created++;
+    const entry: EmiPick = {
+      loanId: loan.id,
+      userId: loan.userId,
+      lenderName: loan.lenderName,
+      emiDate: pick.row.date,
+      emiAmount: pick.row.emiAmount,
+      daysLeft: pick.daysLeft,
+    };
+    const bucket = pick.isOverdue ? overduePicks : upcomingPicks;
+    bucket.set(loan.userId, [...(bucket.get(loan.userId) ?? []), entry]);
   }
+
+  for (const [uid, picks] of overduePicks) created += await writeRolledUpEmiAlert(uid, picks, 'overdue', todayIso, currentKeys);
+  for (const [uid, picks] of upcomingPicks) created += await writeRolledUpEmiAlert(uid, picks, 'upcoming', todayIso, currentKeys);
 
   await retireStaleLoanEmiAlerts(currentKeys, unscannable, userId);
 
