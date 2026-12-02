@@ -13,6 +13,7 @@
  * same LLM ledger the insights feature uses.
  */
 
+import { guardAnswer, type GuardVerdict } from './guard.js';
 import { Decimal } from 'decimal.js';
 import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
@@ -244,6 +245,8 @@ export interface StreamResult {
   latencyMs: number;
   stopReason: string | null;
   knowledgeIds: string[];
+  /** Grounding-guard verdict for this answer (see guard.ts). */
+  guard: { ok: boolean; failed: GuardVerdict['failed'] };
 }
 
 const TRACE_RESULT_CHARS = 6000;
@@ -354,6 +357,26 @@ export async function* streamAssistantResponse(
     const { fullText, toolsUsed, toolCalls, rounds, stopReason } = result;
     usage = result.usage;
 
+    // Everything the model was shown, earlier turns included, so a follow-up may repeat a figure it gave before.
+    const shown = messages.map((m) => (typeof m.content === 'string' ? m.content : JSON.stringify(m.content))).join(' ');
+    const parsed = parseResponseForCard(fullText);
+    const verdict = guardAnswer({
+      fullText,
+      cleanText: parsed.cleanText,
+      card: parsed.card,
+      prompt: shown,
+      toolCalls,
+    });
+    let answerText = fullText;
+    if (!verdict.ok) {
+      logger.warn({ userId, failed: verdict.failed.map((f) => f.id) }, '[ai.guard] answer failed grounding checks');
+      if (verdict.caution) {
+        // Appended after the answer so the client sees it and the stored message matches.
+        yield verdict.caution;
+        answerText = `${fullText}${verdict.caution}`;
+      }
+    }
+
     const costInr = costUsd(used, usage).mul(fx);
     await recordSpend({
       userId,
@@ -367,7 +390,7 @@ export async function* streamAssistantResponse(
     });
     if (onDone) {
       await onDone({
-        fullText,
+        fullText: answerText,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
         cacheReadTokens: usage.cacheReadTokens,
@@ -386,6 +409,7 @@ export async function* streamAssistantResponse(
         latencyMs: Date.now() - startedAt,
         stopReason,
         knowledgeIds,
+        guard: { ok: verdict.ok, failed: verdict.failed },
       });
     }
   } catch (err) {
