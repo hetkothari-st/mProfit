@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Download, Search } from 'lucide-react';
+import { BookOpen, Download, Search, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -150,9 +150,9 @@ export function ClientListTable({
           {q || status ? 'No client matches that.' : 'No active clients yet.'}
         </p>
       ) : (
-        <div className="rounded-xl border border-border/70 sm:overflow-x-auto">
+        <div className="rounded-xl border border-border bg-card shadow-sm sm:overflow-x-auto">
           <table className="block w-full text-[13px] sm:table sm:min-w-[760px]">
-            <thead className="hidden bg-muted/30 text-left text-[11.5px] uppercase tracking-wide text-muted-foreground sm:table-header-group">
+            <thead className="hidden border-b border-border bg-muted text-left text-[11.5px] font-semibold uppercase tracking-wide text-foreground/70 sm:table-header-group">
               <tr>
                 <th className="px-3 py-2 font-medium">Client</th>
                 <th className="px-3 py-2 font-medium">PAN</th>
@@ -162,7 +162,7 @@ export function ClientListTable({
                 <th className="px-3 py-2" />
               </tr>
             </thead>
-            <tbody className="block divide-y divide-border/50 sm:table-row-group">
+            <tbody className="block divide-y divide-border sm:table-row-group">
               {data.rows.map((r) => (
                 <ClientRow
                   key={r.clientId}
@@ -229,10 +229,20 @@ function ClientRow({
   const [confirming, setConfirming] = useState(false);
   const late = r.filing.daysLeft !== null && r.filing.daysLeft < 0;
   return (
-    <tr className="block p-3 align-middle sm:table-row sm:p-0">
+    <tr className="block p-3 align-middle transition-colors hover:bg-accent/5 sm:table-row sm:p-0">
       <td className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5">
-        <p className="font-medium text-foreground">{r.name}</p>
-        <p className="text-[12px] text-muted-foreground">{r.email ?? 'No email on record'}</p>
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-ink ring-1 ring-accent/30"
+          >
+            <UserRound className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-foreground">{r.name}</p>
+            <p className="truncate text-[12px] text-muted-foreground">{r.email ?? 'No email on record'}</p>
+          </div>
+        </div>
       </td>
       <td data-label="PAN" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden numeric text-muted-foreground">{r.panMasked ?? '—'}</td>
       <td data-label="Access" className="block px-0 py-1 sm:table-cell sm:px-3 sm:py-2.5 before:mb-0.5 before:block before:text-[11px] before:uppercase before:tracking-wide before:text-muted-foreground before:content-[attr(data-label)] sm:before:hidden text-muted-foreground">
