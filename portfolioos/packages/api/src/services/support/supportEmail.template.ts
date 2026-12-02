@@ -40,11 +40,11 @@ export function buildSupportEmail(input: SupportEmailInput): { subject: string; 
     `<p><strong>From:</strong> ${escapeHtml(who)}${input.pagePath ? `<br><strong>Screen:</strong> ${escapeHtml(input.pagePath)}` : ''}</p>` +
     `<p><strong>${escapeHtml(subjectLine)}</strong></p>` +
     `<p>${escapeHtml(input.message).replace(/\r?\n/g, '<br>')}</p>` +
-    `<p style="color:#64748b;font-size:12px">Reply to this email to answer the user. Update the status in Settings &rarr; Support requests.</p>`;
+    `<p style="color:#64748b;font-size:12px">Reply to this email to answer the user: your reply is added to the ticket in the app and emailed to them. You can also reply in Settings &rarr; Support requests.</p>`;
 
   const text =
     `${topic} - ticket ${ref}\nFrom: ${who}\n${input.pagePath ? `Screen: ${input.pagePath}\n` : ''}\n` +
-    `${subjectLine}\n\n${input.message}\n\nReply to this email to answer the user.`;
+    `${subjectLine}\n\n${input.message}\n\nReply to this email to answer the user (it is added to the ticket and emailed to them).`;
 
   return { subject: `[Support ${ref}] ${subjectLine}`, html, text };
 }

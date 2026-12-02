@@ -37,6 +37,13 @@ const EnvSchema = z.object({
   SMTP_FROM: z.string().default('EveryPaisa <no-reply@portfolioos.in>'),
   // Where new Help & support messages are emailed.
   SUPPORT_EMAIL: z.string().email().default('admin.everypaisa@gmail.com'),
+  // Extra addresses (comma separated) whose emailed replies to a ticket count as the team's.
+  SUPPORT_TEAM_EMAILS: z.string().optional(),
+  // The support inbox is read over IMAP so emailed replies reach the ticket. Falls back to the SMTP login.
+  SUPPORT_IMAP_HOST: z.string().default('imap.gmail.com'),
+  SUPPORT_IMAP_PORT: z.coerce.number().default(993),
+  SUPPORT_IMAP_USER: z.string().optional(),
+  SUPPORT_IMAP_PASS: z.string().optional(),
   // Secure flag: true (port 465 with TLS) vs false (587 with STARTTLS).
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),
 

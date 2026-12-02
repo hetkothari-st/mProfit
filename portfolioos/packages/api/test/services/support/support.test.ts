@@ -76,17 +76,20 @@ describe('support tickets (DB)', () => {
     await b.cleanup();
   });
 
-  it('saves the request, emails the team with Reply-To set to the user, and hides the private note', async () => {
+  it('saves the request, emails the team (replies go to the support inbox so they reach the ticket), confirms to the user, and hides the private note', async () => {
     mail.sendEmail.mockClear();
     const t = await a.runAs(() => createTicket(a.userId, { ...body, pagePath: '/net-worth?x=1' }));
     expect(t).toMatchObject({ topic: 'BUG', subject: 'Chart is blank', status: 'OPEN', pagePath: '/net-worth' });
     expect(t).not.toHaveProperty('adminNote');
 
-    expect(mail.sendEmail).toHaveBeenCalledTimes(1);
+    expect(mail.sendEmail).toHaveBeenCalledTimes(2);
     const sent = mail.sendEmail.mock.calls[0]![0] as { to: string; replyTo: string; subject: string };
     expect(sent.to).toBe(env.SUPPORT_EMAIL);
-    expect(sent.replyTo).toContain('@test.local');
+    expect(sent.replyTo).toBe(env.SUPPORT_EMAIL);
     expect(sent.subject).toContain('Chart is blank');
+    const receipt = mail.sendEmail.mock.calls[1]![0] as { to: string; subject: string };
+    expect(receipt.to).toContain('@test.local');
+    expect(receipt.subject).toContain('We got your request');
 
     const row = await runAsSystem(() => prisma.supportTicket.findUniqueOrThrow({ where: { id: t.id } }));
     expect(row.emailDelivered).toBe(true);

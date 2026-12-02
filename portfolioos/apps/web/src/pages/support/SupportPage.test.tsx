@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import type { AdminSupportTicketDTO, AuthUser, SupportTicketDTO } from '@everypaisa/shared';
+import type { AdminSupportTicketDTO, AuthUser, SupportThreadDTO, SupportTicketDTO } from '@everypaisa/shared';
 import { renderWithProviders } from '@/pages/split/testUtils';
 import { useAuthStore } from '@/stores/auth.store';
 import { supportAdminApi, supportApi } from '@/api/support.api';
@@ -10,8 +10,8 @@ import { SupportAdminPage } from '@/pages/settings/SupportAdminPage';
 
 vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock('@/api/support.api', () => ({
-  supportApi: { create: vi.fn(), mine: vi.fn() },
-  supportAdminApi: { list: vi.fn(), update: vi.fn() },
+  supportApi: { create: vi.fn(), mine: vi.fn(), thread: vi.fn(), reply: vi.fn(), resolve: vi.fn(), reopen: vi.fn(), unread: vi.fn() },
+  supportAdminApi: { list: vi.fn(), update: vi.fn(), thread: vi.fn(), reply: vi.fn() },
 }));
 
 const user = (role: AuthUser['role']): AuthUser => ({
@@ -19,7 +19,7 @@ const user = (role: AuthUser['role']): AuthUser => ({
 });
 
 const ticket = (over: Partial<SupportTicketDTO> = {}): SupportTicketDTO => ({
-  id: 't1', topic: 'BUG', subject: 'Chart is blank', message: 'The chart shows nothing.', status: 'OPEN',
+  id: 't1', ref: 'ABC123', lastMessageAt: '2026-11-19T05:00:00.000Z', lastAuthor: 'USER', unread: false, resolvedBy: null, topic: 'BUG', subject: 'Chart is blank', message: 'The chart shows nothing.', status: 'OPEN',
   pagePath: '/dashboard', createdAt: '2026-11-19T05:00:00.000Z', updatedAt: '2026-11-19T05:00:00.000Z', resolvedAt: null, ...over,
 });
 
@@ -73,7 +73,45 @@ describe('SupportPage', () => {
     expect(await screen.findByText('Chart is blank')).toBeTruthy();
     expect(screen.getByText('Received')).toBeTruthy();
     expect(screen.getByText('Resolved')).toBeTruthy();
-    expect(screen.getByText(/Plans and billing · sent 19\/11\/2026/)).toBeTruthy();
+    expect(screen.getByText(/Plans and billing · sent 19\/11\/2026 · ref ABC123/)).toBeTruthy();
+  });
+
+  it('flags a request with a new team reply', async () => {
+    vi.mocked(supportApi.mine).mockResolvedValue([ticket({ unread: true, lastAuthor: 'TEAM' })]);
+    renderWithProviders(<SupportPage />);
+    expect(await screen.findByText(/new reply from everypaisa support/i)).toBeTruthy();
+  });
+
+  it('opens the conversation, shows the team reply, and lets the user reply and mark it resolved', async () => {
+    const thread = (over: Partial<SupportThreadDTO> = {}): SupportThreadDTO => ({
+      ...ticket({ status: 'IN_PROGRESS' }),
+      messages: [{ id: 'm1', author: 'TEAM', source: 'APP', body: 'Please refresh and retry.', createdAt: '2026-11-19T06:00:00.000Z' }],
+      ...over,
+    });
+    vi.mocked(supportApi.mine).mockResolvedValue([ticket({ status: 'IN_PROGRESS' })]);
+    vi.mocked(supportApi.thread).mockResolvedValue(thread());
+    vi.mocked(supportApi.reply).mockResolvedValue(thread({
+      messages: [
+        { id: 'm1', author: 'TEAM', source: 'APP', body: 'Please refresh and retry.', createdAt: '2026-11-19T06:00:00.000Z' },
+        { id: 'm2', author: 'USER', source: 'APP', body: 'That worked.', createdAt: '2026-11-19T07:00:00.000Z' },
+      ],
+    }));
+    vi.mocked(supportApi.resolve).mockResolvedValue(thread({ status: 'RESOLVED', resolvedBy: 'USER', resolvedAt: '2026-11-19T08:00:00.000Z' }));
+    renderWithProviders(<SupportPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /open request: chart is blank/i }));
+    expect(await screen.findByText('Please refresh and retry.')).toBeTruthy();
+    expect(screen.getByText('The chart shows nothing.')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Your reply'), { target: { value: 'That worked.' } });
+    fireEvent.click(screen.getByRole('button', { name: /send reply/i }));
+    await waitFor(() => expect(supportApi.reply).toHaveBeenCalledWith('t1', 'That worked.'));
+    expect(await screen.findByText('That worked.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /mark resolved/i }));
+    await waitFor(() => expect(supportApi.resolve).toHaveBeenCalledWith('t1'));
+    expect(await screen.findByText(/marked resolved by you/i)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /reopen/i })).toBeTruthy();
   });
 
   it('shows an empty state when nothing was sent yet', async () => {
@@ -109,5 +147,23 @@ describe('SupportAdminPage', () => {
     fireEvent.change(screen.getByLabelText('Private note'), { target: { value: 'Told them to refresh' } });
     fireEvent.click(screen.getByRole('button', { name: /save note/i }));
     await waitFor(() => expect(supportAdminApi.update).toHaveBeenCalledWith('t1', { adminNote: 'Told them to refresh' }));
+  });
+
+  it('lets an admin open the conversation and reply to the user', async () => {
+    useAuthStore.setState({ user: user('ADMIN') });
+    vi.mocked(supportAdminApi.list).mockResolvedValue([adminTicket()]);
+    const base = { ...adminTicket(), messages: [] as SupportThreadDTO['messages'] };
+    vi.mocked(supportAdminApi.thread).mockResolvedValue(base);
+    vi.mocked(supportAdminApi.reply).mockResolvedValue({
+      ...base, status: 'IN_PROGRESS',
+      messages: [{ id: 'm1', author: 'TEAM', source: 'APP', body: 'Fixed, please refresh.', createdAt: '2026-11-19T06:00:00.000Z' }],
+    });
+    renderWithProviders(<SupportAdminPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /open conversation/i }));
+    fireEvent.change(await screen.findByLabelText('Your reply'), { target: { value: 'Fixed, please refresh.' } });
+    fireEvent.click(screen.getByRole('button', { name: /^send reply$/i }));
+    await waitFor(() => expect(supportAdminApi.reply).toHaveBeenCalledWith('t1', 'Fixed, please refresh.', undefined));
+    expect(await screen.findByText('Fixed, please refresh.')).toBeTruthy();
   });
 });

@@ -296,6 +296,7 @@ export const USER_SCOPED_MODELS: ReadonlySet<string> = new Set([
   'PolicyVerdict',
   // In-app support (20261119140000_support_tickets).
   'SupportTicket',
+  'SupportMessage',
 ]);
 
 /**

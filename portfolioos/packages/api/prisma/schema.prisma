@@ -269,6 +269,7 @@ model User {
   @@index([managedById])
   advicePrompts AdvicePrompt[]
   supportTickets SupportTicket[]
+  supportMessages SupportMessage[]
 }
 
 model UserNotificationConfig {
@@ -6754,9 +6755,48 @@ model SupportTicket {
   /// Whether the notification email to the support inbox was accepted by SMTP.
   emailDelivered Boolean  @default(false)
   resolvedAt DateTime?
+  /// Who marked it resolved: the person who asked, or the team.
+  resolvedBy SupportAuthor?
+  /// The latest message in the conversation, and who wrote it. Drives "new reply" badges and sorting.
+  lastMessageAt DateTime    @default(now())
+  lastAuthor    SupportAuthor @default(USER)
+  /// When the asker last opened the conversation; a team reply newer than this is unread.
+  userSeenAt DateTime?
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
+  messages  SupportMessage[]
+
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+enum SupportAuthor {
+  USER
+  TEAM
+}
+
+enum SupportMessageSource {
+  APP
+  EMAIL
+}
+
+/// One reply in a support conversation. The opening message stays on SupportTicket.message; these are the
+/// replies after it, from the user (in the app or by email) and from the team (admin screen or email).
+/// userId is the ticket's owner, so row-level security keeps a conversation private to them.
+model SupportMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  author    SupportAuthor
+  source    SupportMessageSource @default(APP)
+  body      String
+  /// The email's Message-ID when it arrived by email, so the same email is never added twice.
+  emailMessageId String? @unique
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+  @@index([userId])
 }

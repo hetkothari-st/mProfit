@@ -36,8 +36,30 @@ export interface CreateSupportTicketRequest {
   pagePath?: string;
 }
 
+export type SupportAuthor = 'USER' | 'TEAM';
+
+/** One reply in a conversation (the opening message is `SupportTicketDTO.message`). */
+export interface SupportMessageDTO {
+  id: string;
+  author: SupportAuthor;
+  source: 'APP' | 'EMAIL';
+  body: string;
+  createdAt: string;
+}
+
+export const SUPPORT_REPLY_MAX = 5000;
+export const SUPPORT_REPLY_MIN = 1;
+
 export interface SupportTicketDTO {
   id: string;
+  /** Short reference quoted in emails, e.g. "A1B2C3". */
+  ref: string;
+  /** Latest activity, and who wrote it. */
+  lastMessageAt: string;
+  lastAuthor: SupportAuthor;
+  /** True when the team has written something the asker has not opened yet. */
+  unread: boolean;
+  resolvedBy: SupportAuthor | null;
   topic: SupportTopic;
   subject: string;
   message: string;
@@ -53,4 +75,13 @@ export interface AdminSupportTicketDTO extends SupportTicketDTO {
   user: { id: string; name: string | null; email: string };
   adminNote: string | null;
   emailDelivered: boolean;
+}
+
+/** A ticket with its replies, oldest first. */
+export interface SupportThreadDTO extends SupportTicketDTO {
+  messages: SupportMessageDTO[];
+}
+
+export interface AdminSupportThreadDTO extends AdminSupportTicketDTO {
+  messages: SupportMessageDTO[];
 }
