@@ -43,7 +43,7 @@ export function PrivacyPage() {
         <li><code>host_permissions</code> — limited to the financial portal domains listed above. The extension cannot access any other site.</li>
       </ul>
       <h2>Data retention</h2>
-      <p>You can delete your EveryPaisa account at any time from the web app. Account deletion permanently removes all extension-sourced data within 30 days.</p>
+      <p>You can delete your EveryPaisa account at any time from the web app. Account deletion permanently removes all your data, including extension-sourced data, immediately.</p>
       <h2>Contact</h2>
       <p>
         Questions? Email <a href="mailto:admin.everypaisa@gmail.com" className="underline underline-offset-2">admin.everypaisa@gmail.com</a>.

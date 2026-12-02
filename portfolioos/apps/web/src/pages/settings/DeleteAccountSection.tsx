@@ -20,7 +20,6 @@ import { authApi } from '@/api/auth.api';
 import { apiErrorMessage } from '@/api/client';
 import { useAuthStore } from '@/stores/auth.store';
 
-import { formatDateIST } from '@everypaisa/shared';
 type Step = 'warn' | 'verify' | 'final';
 
 const ERASED = [
@@ -31,15 +30,11 @@ const ERASED = [
   'Connected Gmail and broker links',
 ];
 
-function formatDay(iso: string): string {
-  return formatDateIST(iso);
-}
-
 /**
  * Danger zone: delete the account. Three confirmations — a warning listing
  * what goes, typing DELETE plus a password (or emailed code for Google
- * sign-ins), and a last explicit button. The account is then locked and
- * erased after the grace period unless the user signs in and restores it.
+ * sign-ins), and a last explicit button. The account is erased immediately
+ * and cannot be recovered.
  */
 export function DeleteAccountSection() {
   const navigate = useNavigate();
@@ -57,7 +52,6 @@ export function DeleteAccountSection() {
     queryFn: authApi.deletionStatus,
     enabled: open,
   });
-  const graceDays = statusQuery.data?.graceDays ?? 30;
   const blockers = statusQuery.data?.blockers ?? [];
 
   const sendCode = useMutation({
@@ -75,13 +69,10 @@ export function DeleteAccountSection() {
         confirmText,
         ...(useCode ? { code } : { password }),
       }),
-    onSuccess: ({ scheduledFor }) => {
+    onSuccess: () => {
       setOpen(false);
       clearSession();
-      toast.success(
-        `Your account will be deleted on ${formatDay(scheduledFor)}. Sign in before then to restore it.`,
-        { duration: 8000 },
-      );
+      toast.success('Your account and all its data have been deleted.', { duration: 8000 });
       navigate('/login', { replace: true });
     },
     onError: (err) => {
@@ -112,8 +103,7 @@ export function DeleteAccountSection() {
         <div className="text-sm">
           <div className="font-medium">Delete account</div>
           <p className="text-muted-foreground">
-            Permanently erase your account and all its data. You get {graceDays} days to change your
-            mind.
+            Permanently erase your account and all its data, immediately. This cannot be undone.
           </p>
         </div>
         <Button
@@ -143,8 +133,8 @@ export function DeleteAccountSection() {
                   Delete your account?
                 </DialogTitle>
                 <DialogDescription>
-                  Everything below is permanently erased {graceDays} days after you confirm. Until
-                  then your account is locked — signing in lets you restore it.
+                  Everything below is permanently erased the moment you confirm. It cannot be
+                  recovered.
                 </DialogDescription>
               </DialogHeader>
               <ul className="list-disc pl-5 space-y-1 text-sm">
@@ -277,9 +267,8 @@ export function DeleteAccountSection() {
                   Last chance
                 </DialogTitle>
                 <DialogDescription>
-                  You&apos;ll be signed out on every device now. Unless you sign in and restore
-                  within {graceDays} days, your account and all its data are erased for good and
-                  cannot be recovered.
+                  Your account and all its data are erased right now, for good, and cannot be
+                  recovered.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

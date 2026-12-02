@@ -19,7 +19,6 @@ import {
 } from '../services/auth/auth.service.js';
 import { created, noContent, ok } from '../lib/response.js';
 import {
-  DELETION_GRACE_DAYS,
   getDeletionBlockers,
   requestAccountDeletion,
   sendDeletionCode,
@@ -280,7 +279,6 @@ export async function deletionStatus(req: Request, res: Response) {
   if (!req.user) throw new UnauthorizedError();
   ok(res, {
     blockers: await getDeletionBlockers(req.user.id),
-    graceDays: DELETION_GRACE_DAYS,
   });
 }
 
@@ -293,11 +291,11 @@ export async function requestDeletion(req: Request, res: Response) {
   if (!req.user) throw new UnauthorizedError();
   const input = accountDeletionSchema.parse(req.body);
   const result = await requestAccountDeletion(req.user.id, input);
+  // The user row is gone, so the audit entry carries the id in metadata
+  // (AuditLog.userId would be a dangling reference).
   await writeAuditLog({
-    userId: req.user.id,
-    action: 'account_deletion_requested',
-    resource: `User:${req.user.id}`,
-    metadata: { scheduledFor: result.scheduledFor, method: input.password ? 'password' : 'email_code' },
+    action: 'account_purged',
+    metadata: { userId: req.user.id, onRequest: true, method: input.password ? 'password' : 'email_code' },
     req,
   });
   ok(res, result);

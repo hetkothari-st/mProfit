@@ -237,36 +237,11 @@ describe('account deletion', () => {
     ).rejects.toThrow(/other members/i);
   });
 
-  it('schedules deletion, then blocks sign-in until restore is asked for', async () => {
-    const { scheduledFor } = await sys(() =>
+  it('erases the account immediately, completely, and leaves everyone else untouched', async () => {
+    const out = await sys(() =>
       deletion.requestAccountDeletion(target.id, { confirmText: 'DELETE', password: PASSWORD }),
     );
-    const days = (Date.parse(scheduledFor) - Date.now()) / 86_400_000;
-    expect(days).toBeGreaterThan(29.9);
-
-    const email = `del-target-${tag}@example.com`;
-    await expect(sys(() => loginUser(email, PASSWORD))).rejects.toMatchObject({
-      code: 'ACCOUNT_PENDING_DELETION',
-    });
-    // A wrong password must not reveal the pending state.
-    await expect(sys(() => loginUser(email, 'wrong'))).rejects.toThrow(/invalid credentials/i);
-
-    await sys(() => loginUser(email, PASSWORD, { restore: true }));
-    const restored = await sys(() => prisma.user.findUniqueOrThrow({ where: { id: target.id } }));
-    expect(restored.deletionScheduledFor).toBeNull();
-  });
-
-  it('purges a due account completely and leaves everyone else untouched', async () => {
-    await sys(() =>
-      deletion.requestAccountDeletion(target.id, { confirmText: 'DELETE', password: PASSWORD }),
-    );
-    // Not yet due: nothing happens.
-    const early = await deletion.purgeDueAccounts(new Date());
-    expect(await sys(() => prisma.user.findUnique({ where: { id: target.id } }))).not.toBeNull();
-    expect(early.failed).toBe(0);
-
-    const outcome = await deletion.purgeDueAccounts(new Date(Date.now() + 31 * 86_400_000));
-    expect(outcome.failed).toBe(0);
+    expect(out).toEqual({ deleted: true });
 
     await sys(async () => {
       expect(await prisma.user.findUnique({ where: { id: target.id } })).toBeNull();

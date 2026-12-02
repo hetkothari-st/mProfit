@@ -14,7 +14,6 @@ import type {
 
 export interface AccountDeletionStatus {
   blockers: Array<{ familyId: string; familyName: string; otherMembers: number }>;
-  graceDays: number;
 }
 
 export interface AuthResult {
@@ -174,8 +173,8 @@ export const authApi = {
     confirmText: string;
     password?: string;
     code?: string;
-  }): Promise<{ scheduledFor: string }> {
-    const { data } = await api.post<ApiResponse<{ scheduledFor: string }>>('/api/auth/me/deletion', payload);
+  }): Promise<{ deleted: true }> {
+    const { data } = await api.post<ApiResponse<{ deleted: true }>>('/api/auth/me/deletion', payload);
     if (!data.success) throw new Error(data.error);
     return data.data;
   },
