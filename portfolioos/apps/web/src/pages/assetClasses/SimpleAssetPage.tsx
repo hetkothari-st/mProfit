@@ -189,6 +189,15 @@ export function SimpleAssetPage({
     .flatMap((q) => q.data?.items ?? [])
     .sort((a, b) => b.tradeDate.localeCompare(a.tradeDate));
 
+  const photosByHolding = new Map<string, PhotoRef[]>();
+  for (const t of allTransactions) {
+    if (!t.photos?.length) continue;
+    const k = holdingPhotoKey(t);
+    const list = photosByHolding.get(k) ?? [];
+    for (const ph of t.photos) list.push({ txnId: t.id, id: ph.id });
+    photosByHolding.set(k, list);
+  }
+
   // Summary — unpriced holdings (Bonds, NPS, Other… have no price feed)
   // at cost, gain from priced ones only: the dashboard's rule.
   const {
@@ -332,6 +341,7 @@ export function SimpleAssetPage({
                   title={ASSET_CLASS_LABELS[ac] ?? ac}
                   count={rows.length}
                   holdings={rows}
+                  photosByHolding={photosByHolding}
                   onHoldingClick={onHoldingClick}
                 />
               );
@@ -341,6 +351,7 @@ export function SimpleAssetPage({
           <div className="mb-8">
             <HoldingsSection
               holdings={allHoldings}
+              photosByHolding={photosByHolding}
               onHoldingClick={onHoldingClick}
               showTypeColumn
             />
@@ -379,18 +390,6 @@ export function SimpleAssetPage({
                       </td>
                       <td data-label="Name" className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          {txn.photos && txn.photos.length > 0 && (
-                            <div className="flex gap-1.5 shrink-0">
-                              {txn.photos.slice(0, 3).map((p) => (
-                                <PhotoThumb key={p.id} txnId={txn.id} photoId={p.id} />
-                              ))}
-                              {txn.photos.length > 3 && (
-                                <div className="h-14 w-14 rounded-md border bg-muted/40 flex items-center justify-center text-xs text-muted-foreground">
-                                  +{txn.photos.length - 3}
-                                </div>
-                              )}
-                            </div>
-                          )}
                           <div className="min-w-0">
                             <p className="font-medium truncate max-w-[200px]">
                               {txn.assetName ?? txn.symbol ?? '—'}
@@ -491,12 +490,14 @@ function HoldingsSection({
   title,
   count,
   holdings,
+  photosByHolding,
   onHoldingClick,
   showTypeColumn,
 }: {
   title?: string;
   count?: number;
   holdings: Array<HoldingRow & { portfolioName: string }>;
+  photosByHolding?: Map<string, PhotoRef[]>;
   onHoldingClick?: (h: HoldingRow & { portfolioName: string }) => void;
   showTypeColumn?: boolean;
 }) {
@@ -541,8 +542,13 @@ function HoldingsSection({
                   onClick={() => onHoldingClick?.(h)}
                 >
                   <td data-label="Name" className="px-4 py-3">
-                    <p className="font-medium truncate max-w-[180px]">{h.assetName}</p>
-                    {h.isin && <p className="text-xs text-muted-foreground">{h.isin}</p>}
+                    <div className="flex items-center gap-3">
+                      <HoldingPhotos photos={photosByHolding?.get(holdingPhotoKey(h))} />
+                      <div className="min-w-0">
+                        <p className="font-medium truncate max-w-[180px]">{h.assetName}</p>
+                        {h.isin && <p className="text-xs text-muted-foreground">{h.isin}</p>}
+                      </div>
+                    </div>
                   </td>
                   {showTypeColumn && (
                     <td data-label="Type" className="px-4 py-3 hidden sm:table-cell text-muted-foreground text-xs">
@@ -583,6 +589,29 @@ function HoldingsSection({
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+interface PhotoRef { txnId: string; id: string }
+
+function holdingPhotoKey(h: { assetClass: string; assetKey?: string | null; assetName?: string | null }): string {
+  return `${h.assetClass}|${h.assetKey ?? h.assetName ?? ''}`;
+}
+
+/** Photos for a holding live on its transactions; show them on the holding row. */
+function HoldingPhotos({ photos }: { photos?: PhotoRef[] }) {
+  if (!photos || photos.length === 0) return null;
+  return (
+    <div className="flex shrink-0 gap-1.5" onClick={(e) => e.stopPropagation()}>
+      {photos.slice(0, 3).map((p) => (
+        <PhotoThumb key={p.id} txnId={p.txnId} photoId={p.id} />
+      ))}
+      {photos.length > 3 && (
+        <div className="flex h-14 w-14 items-center justify-center rounded-md border bg-muted/40 text-xs text-muted-foreground">
+          +{photos.length - 3}
+        </div>
+      )}
     </div>
   );
 }
