@@ -34,10 +34,7 @@ import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireFeature } from '../middleware/requirePlan.js';
 import { asyncHandler } from '../middleware/validate.js';
-import {
-  getPortfolioAnalysis,
-  getScoringMethodology,
-} from '../controllers/mfPortfolio.controller.js';
+import { getPortfolioAnalysis } from '../controllers/mfPortfolio.controller.js';
 
 export const mfPortfolioRouter = Router();
 
@@ -49,8 +46,3 @@ mfPortfolioRouter.get(
   requireFeature('MF_ANALYTICS'),
   asyncHandler(getPortfolioAnalysis),
 );
-
-// Model tables, direction table, rating buckets and horizon blend, read out of
-// the scorer's own frozen constants. See the controller for why this is not
-// entitlement-gated.
-mfPortfolioRouter.get('/methodology', authenticate, asyncHandler(getScoringMethodology));

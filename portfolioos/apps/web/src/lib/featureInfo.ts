@@ -121,7 +121,6 @@ export const FEATURE_INFO = {
   'sub.support': e('Support requests', 'Your help requests.', 'Shows each request and its status.', 'Lets you follow up without repeating yourself.'),
   'sub.splitsettings': e('Split settings', 'Preferences for shared expenses.', 'Sets defaults like currency and categories.', 'Saves setup time on every new expense.'),
   'sub.pfextension': e('Browser extension', 'Fetches PF data from your browser.', 'Reads your EPFO passbook with your permission.', 'Brings balances in without typing.'),
-  'sub.mfscore': e('Fund score method', 'How funds are scored.', 'Explains each factor and its weight.', 'Shows why a fund got its grade.'),
 
   // ── Tax and Analytics cards ───────────────────────────────────────────
   'tax.realised': e('Total realised gain', 'Profit from assets you sold this year.', 'Adds up gains and losses on every sale in the financial year.', 'Shows the figure your tax is worked out on.'),
@@ -164,5 +163,5 @@ export const ROUTE_INFO: Record<string, FeatureInfoKey> = {
   '/insurance/help': 'sub.inshelp', '/vehicles/value': 'sub.vehvalue', '/import/failures': 'sub.failures',
   '/ingestion/history': 'sub.review', '/ingestion/senders': 'sub.senders', '/settings/corporate-actions': 'sub.corpactions',
   '/settings/loan-rates': 'sub.loanrates', '/settings/professional-access': 'sub.access', '/settings/support': 'sub.support',
-  '/split/settings': 'sub.splitsettings', '/provident-fund/extension': 'sub.pfextension', '/methodology/mf-score': 'sub.mfscore',
+  '/split/settings': 'sub.splitsettings', '/provident-fund/extension': 'sub.pfextension',
 };

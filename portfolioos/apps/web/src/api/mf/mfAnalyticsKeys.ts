@@ -113,16 +113,6 @@ export const mfAnalyticsKeys = {
     ['mf-analytics', 'scheme', schemeCode, 'verdict'] as const,
 
   /**
-   * The scoring methodology tables (`06 §5`, Task 3.3).
-   *
-   * Reference constants with no user dimension at all — the same bytes for
-   * every caller, changing only when a model file changes — so it is keyed
-   * flat and is the one entry here whose scope-prefixed hash is redundant
-   * rather than load-bearing.
-   */
-  methodology: () => ['mf-analytics', 'methodology'] as const,
-
-  /**
    * Admin-curated qualitative facts (`Task 6.2`).
    *
    * Kept OUTSIDE `scheme()` even though every row names a scheme, because the

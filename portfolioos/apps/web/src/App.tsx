@@ -40,7 +40,6 @@ const StocksPage = lazy(() => import('./pages/assetClasses/StocksPage').then((m)
 const MutualFundsPage = lazy(() => import('./pages/assetClasses/MutualFundsPage').then((m) => ({ default: m.MutualFundsPage })));
 const FundDetailPage = lazy(() => import('./pages/mf/FundDetailPage').then((m) => ({ default: m.FundDetailPage })));
 const MfPortfolioPage = lazy(() => import('./pages/mf/MfPortfolioPage').then((m) => ({ default: m.MfPortfolioPage })));
-const MethodologyPage = lazy(() => import('./pages/mf/MethodologyPage').then((m) => ({ default: m.MethodologyPage })));
 const QualitativeFactsAdminPage = lazy(() => import('./pages/mf/QualitativeFactsAdminPage').then((m) => ({ default: m.QualitativeFactsAdminPage })));
 const ImportPage = lazy(() => import('./pages/imports/ImportPage').then((m) => ({ default: m.ImportPage })));
 const FailuresPage = lazy(() => import('./pages/imports/FailuresPage').then((m) => ({ default: m.FailuresPage })));
@@ -226,7 +225,6 @@ export function App() {
             transparency artefact for the scoring layer and is deliberately not
             entitlement-gated: a reader has to be able to judge what a rating
             means before paying for the plan that shows them ratings. */}
-        <Route path="/methodology/mf-score" element={<MethodologyPage />} />
         {/* Admin-only entry surface for MfSchemeQualitativeFact (Task 6.2).
             Under /admin rather than /mutual-funds because it is not a view of
             the caller's book: it writes shared reference data that changes
