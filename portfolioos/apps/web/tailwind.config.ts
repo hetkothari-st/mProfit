@@ -5,6 +5,16 @@ export default {
   darkMode: ['class'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    // Desktop windows (>= 768px) always get the full desktop layout and are scaled
+    // down below 1280px (see lib/desktopScale.ts), so lg/xl switch on at 768 and
+    // the layout never reflows while a window is resized.
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '768px',
+      xl: '768px',
+      '2xl': '1440px',
+    },
     container: { center: true, padding: '1rem', screens: { '2xl': '1440px' } },
     extend: {
       colors: {

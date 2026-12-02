@@ -9,6 +9,7 @@ import { useFamilyScopeStore } from './stores/familyScope.store';
 import { useActingAsStore } from './stores/actingAs.store';
 import { bindSessionBoundary } from './lib/sessionBoundary';
 import { installNoAutoKeyboard } from './lib/noAutoKeyboard';
+import { installDesktopScale } from './lib/desktopScale';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './styles/globals.css';
 import { installZodV3Messages } from '@everypaisa/shared';
@@ -85,6 +86,7 @@ bindSessionBoundary(queryClient);
 
 // Touch devices: no keyboard pop-up from auto-focused dialog fields.
 installNoAutoKeyboard();
+installDesktopScale();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

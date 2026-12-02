@@ -30,7 +30,7 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-// Tailwind's `lg` breakpoint. Above this the full sidebar (with the
-// user's expand/collapse preference) is shown; below it the sidebar is
-// forced to the icon rail so tablet-portrait content isn't crushed.
-export const LG_QUERY = '(min-width: 1024px)';
+// Desktop-layout breakpoint (tailwind lg/xl are 768 too). From here up the
+// full sidebar (with the user's expand/collapse preference) is shown; the
+// page is scaled, not reflowed, when the window is narrower than 1280px.
+export const LG_QUERY = '(min-width: 768px)';

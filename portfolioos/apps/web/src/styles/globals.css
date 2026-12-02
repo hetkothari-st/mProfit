@@ -773,3 +773,9 @@
   color: hsl(var(--foreground)) !important;
   font-weight: 500;
 }
+
+/* desktopScale.ts zooms the page below 1280px wide; viewport units are not
+   zoomed with it, so full-height shells are divided by the zoom factor. */
+.h-dvh { height: calc(100dvh / var(--ds, 1)); }
+.h-screen { height: calc(100vh / var(--ds, 1)); }
+.min-h-screen { min-height: calc(100vh / var(--ds, 1)); }
