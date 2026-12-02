@@ -409,6 +409,18 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
               userFacts: advisorCtx.text,
               toolsUsed: result.toolsUsed,
               knowledgeIds: result.knowledgeIds,
+              trace: {
+                toolCalls: result.toolCalls,
+                rounds: result.rounds,
+                latencyMs: result.latencyMs,
+                stopReason: result.stopReason,
+                tokens: {
+                  input: result.inputTokens,
+                  output: result.outputTokens,
+                  cacheRead: result.cacheReadTokens,
+                },
+                costInr: result.costInr,
+              },
             },
           };
           await saveMessage({
