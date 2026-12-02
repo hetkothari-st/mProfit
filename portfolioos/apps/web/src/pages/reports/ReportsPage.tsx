@@ -364,7 +364,7 @@ export function ReportsPage() {
 
       {portfolioId && tab !== 'inbox-imports' && <DataQualityBanner portfolioId={portfolioId} />}
 
-      <HScroll className="flex gap-1 mb-4 border-b overflow-x-auto scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0">
+      <HScroll className="flex gap-1 mb-4 border-b overflow-x-auto max-md:flex-wrap max-md:overflow-visible scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0">
         {TABS.map((t) => (
           <button
             key={t.key}

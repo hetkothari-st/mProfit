@@ -60,7 +60,7 @@ function LiveTicker({ coins }: { coins: LiveCryptoCoin[] }) {
   if (featured.length === 0) return null;
   return (
     <div className="mb-6 overflow-hidden rounded-xl border bg-gradient-to-r from-amber-50/40 via-background to-violet-50/40 dark:from-amber-950/10 dark:to-violet-950/10">
-      <div ref={tickerRef} className="flex gap-6 px-4 py-3 overflow-x-auto scrollbar-none">
+      <div ref={tickerRef} className="flex gap-6 px-4 py-3 overflow-x-auto max-md:flex-wrap max-md:gap-y-3 max-md:overflow-visible scrollbar-none">
         {featured.map((c) => {
           const up = (c.change24h ?? 0) >= 0;
           return (

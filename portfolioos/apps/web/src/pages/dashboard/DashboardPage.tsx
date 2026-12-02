@@ -1040,7 +1040,7 @@ export function DashboardPage() {
                     />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="mt-1 space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                <div className="mt-1 space-y-1.5 max-h-44 overflow-y-auto pr-1 max-md:max-h-none max-md:overflow-visible">
                   {pieData.map((s, i) => (
                     <div key={`${s.category}:${s.key}`} className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-1.5 min-w-0">
