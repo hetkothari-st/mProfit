@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { Decimal } from 'decimal.js';
+import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { portfoliosApi } from '@/api/portfolios.api';
 import { apiErrorMessage } from '@/api/client';
@@ -10,7 +11,8 @@ import { BrandMark, BrandWordmark } from '@/components/brand/BrandLogo';
 import { useAuthStore } from '@/stores/auth.store';
 import { markOnboardingFinished, markOnboardingStarted } from '@/lib/onboardingProgress';
 import {
-  ONBOARDING_GROUPS,
+  ASSET_ITEM_IDS,
+  ITEM_COLOR,
   ONBOARDING_ITEMS,
   onboardingItem,
   type OnboardingItemId,
@@ -24,13 +26,141 @@ interface Props {
 
 type Phase = 'welcome' | 'pick' | 'add' | 'done';
 const PHASE_ORDER: Phase[] = ['welcome', 'pick', 'add', 'done'];
-const ICON_STROKE = 1.5;
 
-function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
+// Fine strokes read as drawn, not stamped: the tiles carry the colour, the
+// glyph stays light.
+
+const MILESTONES: Array<{ at: number; text: string }> = [
+  { at: 1e7, text: 'Crorepati club' },
+  { at: 1e6, text: '₹10 lakh milestone' },
+  { at: 1e5, text: 'Lakh club' },
+  { at: 1, text: 'Great start' },
+];
+
+const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / 700);
+      const cur = a + (value - a) * (1 - Math.pow(1 - p, 3));
+      from.current = cur;
+      setShown(cur);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{inr(shown)}</>;
+}
+
+interface Seg {
+  id: OnboardingItemId;
+  label: string;
+  color: string;
+  value: number;
+}
+
+/** Donut whose slices grow as holdings are saved. */
+function AllocRing({
+  segs,
+  total,
+  size = 200,
+  label = 'You own',
+}: {
+  segs: Seg[];
+  total: number;
+  size?: number;
+  label?: string;
+}) {
+  const r = 74;
+  const C = 2 * Math.PI * r;
+  const gap = segs.length > 1 ? 3 : 0;
+  let acc = 0;
   return (
-    <p className={cn('text-[11px] uppercase tracking-kerned text-accent-ink/80', className)}>
-      {children}
-    </p>
+    <div className="relative mx-auto" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 180 180" className="h-full w-full -rotate-90">
+        <circle
+          cx="90"
+          cy="90"
+          r={r}
+          fill="none"
+          strokeWidth="14"
+          style={{ stroke: 'hsl(var(--muted) / 0.7)' }}
+        />
+        {total > 0 &&
+          segs.map((s) => {
+            const frac = s.value / total;
+            const len = Math.max(0, frac * C - gap);
+            const off = -acc * C;
+            acc += frac;
+            return (
+              <circle
+                key={s.id}
+                cx="90"
+                cy="90"
+                r={r}
+                fill="none"
+                strokeWidth="14"
+                strokeDasharray={`${len} ${C}`}
+                strokeDashoffset={off}
+                style={{
+                  stroke: s.color,
+                  filter: `drop-shadow(0 0 6px ${s.color}88)`,
+                  transition:
+                    'stroke-dasharray .7s cubic-bezier(.2,.8,.2,1), stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)',
+                }}
+              />
+            );
+          })}
+      </svg>
+      <div className="absolute inset-0 grid place-items-center px-6 text-center">
+        <div>
+          <div className="text-[11px] uppercase tracking-widest text-muted-foreground">{label}</div>
+          <div
+            className={cn(
+              'font-display tabular-nums leading-tight',
+              size > 220 ? 'text-3xl' : 'text-2xl',
+            )}
+          >
+            <CountUp value={total} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 44 }, (_, i) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.9,
+        dur: 2.2 + Math.random() * 1.8,
+        hue: (i * 47) % 360,
+      })),
+    [],
+  );
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className="absolute top-0 h-2.5 w-1.5 rounded-sm"
+          style={{
+            left: `${p.left}%`,
+            background: `hsl(${p.hue} 80% 60%)`,
+            animation: `ob-fall ${p.dur}s ${p.delay}s ease-in both`,
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -46,9 +176,12 @@ export function OnboardingWizard({ onComplete }: Props) {
   const [selected, setSelected] = useState<OnboardingItemId[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
   const [added, setAdded] = useState<Partial<Record<OnboardingItemId, string[]>>>({});
+  // What each asset type has been saved for so far (Decimal, never a float).
+  const [amounts, setAmounts] = useState<Partial<Record<OnboardingItemId, Decimal>>>({});
   const dirRef = useRef<1 | -1>(1);
   const userId = useAuthStore((s) => s.user?.id);
   const userName = useAuthStore((s) => s.user?.name);
+  const firstName = (userName ?? '').trim().split(/\s+/)[0] ?? '';
 
   // Remember that this account is mid-setup, so signing in again resumes it.
   useEffect(() => {
@@ -91,6 +224,37 @@ export function OnboardingWizard({ onComplete }: Props) {
   const currentId = steps[stepIndex];
   const totalAdded = Object.values(added).reduce((n, list) => n + (list?.length ?? 0), 0);
 
+  // Largest slice first, drawn from asset types only.
+  const segs: Seg[] = useMemo(
+    () =>
+      ONBOARDING_ITEMS.filter((i) => ASSET_ITEM_IDS.has(i.id) && amounts[i.id]?.gt(0))
+        .map((i) => ({
+          id: i.id,
+          label: i.label,
+          color: ITEM_COLOR[i.id],
+          value: amounts[i.id]!.toNumber(),
+        }))
+        .sort((a, b) => b.value - a.value),
+    [amounts],
+  );
+  const total = useMemo(
+    () =>
+      ONBOARDING_ITEMS.filter((i) => ASSET_ITEM_IDS.has(i.id))
+        .reduce((sum, i) => sum.plus(amounts[i.id] ?? 0), new Decimal(0))
+        .toNumber(),
+    [amounts],
+  );
+  const top = segs[0];
+  const milestone = MILESTONES.find((m) => total >= m.at);
+
+  // The ambient glow follows what the user is looking at.
+  const glow =
+    phase === 'add' && currentId
+      ? ITEM_COLOR[currentId]
+      : phase === 'done' && top
+        ? top.color
+        : 'hsl(var(--accent))';
+
   const next = () => {
     dirRef.current = 1;
     if (stepIndex + 1 < steps.length) setStepIndex(stepIndex + 1);
@@ -118,8 +282,8 @@ export function OnboardingWizard({ onComplete }: Props) {
     );
   } else if (portfolioQuery.isError || !portfolioQuery.data) {
     body = (
-      <div className="text-center py-8">
-        <p className="text-sm text-negative mb-4">
+      <div className="py-8 text-center">
+        <p className="mb-4 text-sm text-negative">
           {apiErrorMessage(portfolioQuery.error, 'Could not set up your account')}
         </p>
         <Button variant="outline" onClick={() => void portfolioQuery.refetch()}>
@@ -131,57 +295,52 @@ export function OnboardingWizard({ onComplete }: Props) {
     width = 'max-w-3xl';
     body = (
       <div>
-        <Eyebrow>Your accounts</Eyebrow>
-        <h1 className="mt-2 font-display text-3xl sm:text-4xl leading-tight">What do you have?</h1>
-        <p className="mt-2 mb-8 text-sm text-muted-foreground">
+        <h1 className="text-center font-display text-3xl leading-tight sm:text-4xl">
+          What do you have?
+        </h1>
+        <p className="mb-8 mt-2 text-center text-sm text-muted-foreground">
           Tap everything that applies. Rough numbers are fine.
         </p>
-        <div className="space-y-7">
-          {ONBOARDING_GROUPS.map((group) => (
-            <div key={group.heading}>
-              <p className="mb-2.5 text-[11px] uppercase tracking-kerned text-muted-foreground">
-                {group.heading}
-              </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {group.items.map((item, i) => {
-                  const on = selected.includes(item.id);
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => toggle(item.id)}
-                      style={{ animationDelay: `${i * 40}ms` }}
-                      className={cn(
-                        'ob-rise group flex items-center gap-4 rounded-lg border px-4 py-3.5 text-left transition-colors focus-ring',
-                        on
-                          ? 'border-accent bg-card'
-                          : 'border-border bg-transparent hover:border-foreground/30 hover:bg-card/60',
-                      )}
-                    >
-                      <Icon
-                        strokeWidth={ICON_STROKE}
-                        className={cn(
-                          'h-[22px] w-[22px] shrink-0 transition-colors',
-                          on ? 'text-accent-ink' : 'text-muted-foreground group-hover:text-foreground',
-                        )}
-                      />
-                      <span className="flex-1 text-[15px] leading-tight">{item.label}</span>
-                      <span
-                        className={cn(
-                          'grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border transition-colors',
-                          on ? 'border-accent bg-accent text-accent-foreground' : 'border-border',
-                        )}
-                      >
-                        {on && <Check className="h-3 w-3" strokeWidth={3} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          {ONBOARDING_ITEMS.map((item, i) => {
+            const on = selected.includes(item.id);
+            const Icon = item.icon;
+            const color = ITEM_COLOR[item.id];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(item.id)}
+                style={{
+                  animationDelay: `${i * 45}ms`,
+                  borderColor: on ? color : undefined,
+                  background: on ? `${color}1a` : undefined,
+                  boxShadow: on ? `0 0 0 1px ${color}, 0 14px 34px -12px ${color}99` : undefined,
+                }}
+                className="ob-rise relative flex flex-col items-center gap-3 rounded-2xl border bg-card/70 p-5 backdrop-blur transition-all duration-200 hover:-translate-y-1 active:scale-95 sm:p-6 focus-ring"
+              >
+                {on && (
+                  <span
+                    className="ob-pop absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full text-black"
+                    style={{ background: color }}
+                  >
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    'grid h-14 w-14 place-items-center rounded-2xl transition-transform duration-300 sm:h-16 sm:w-16',
+                    on && 'scale-105',
+                  )}
+                  style={{ background: `${color}1f`, color }}
+                >
+                  <Icon strokeWidth={1.75} className="h-7 w-7 sm:h-8 sm:w-8" />
+                </span>
+                <span className="text-center text-sm font-medium sm:text-[15px]">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
         <div className="mt-9 flex items-center justify-between">
           <button
@@ -193,13 +352,14 @@ export function OnboardingWizard({ onComplete }: Props) {
           </button>
           <Button
             size="lg"
+            className="shadow-lg"
             disabled={selected.length === 0}
             onClick={() => {
               setStepIndex(0);
               go('add');
             }}
           >
-            {selected.length ? `Continue · ${selected.length} selected` : 'Continue'}
+            {selected.length ? `Continue · ${selected.length}` : 'Continue'}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
@@ -208,177 +368,207 @@ export function OnboardingWizard({ onComplete }: Props) {
   } else if (phase === 'add' && currentId) {
     width = 'max-w-4xl';
     const item = onboardingItem(currentId);
+    const color = ITEM_COLOR[currentId];
     const addedHere = added[currentId] ?? [];
     const Icon = item.icon;
     body = (
-      <div className="grid gap-10 md:grid-cols-[250px_minmax(0,1fr)]">
-        {/* Your picture so far — fills in as entries are saved. */}
-        <aside className="hidden md:block">
-          <Eyebrow>Your picture</Eyebrow>
-          <ol className="mt-4 space-y-1">
-            {steps.map((id, i) => {
-              const it = onboardingItem(id);
-              const ItIcon = it.icon;
-              const list = added[id] ?? [];
-              const isCurrent = i === stepIndex;
-              return (
-                <li key={id}>
-                  <div
-                    className={cn(
-                      'flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors',
-                      isCurrent && 'bg-card',
-                    )}
-                  >
-                    <ItIcon
-                      strokeWidth={ICON_STROKE}
-                      className={cn(
-                        'h-[18px] w-[18px] shrink-0',
-                        isCurrent || list.length ? 'text-accent-ink' : 'text-muted-foreground',
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        'flex-1 text-[13.5px]',
-                        isCurrent ? 'text-foreground' : 'text-muted-foreground',
-                      )}
-                    >
-                      {it.label}
-                    </span>
-                    {list.length > 0 && (
-                      <span className="ob-pop inline-flex items-center gap-1 text-xs tabular-nums text-accent-ink">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                        {list.length}
-                      </span>
-                    )}
-                  </div>
-                  {list.length > 0 && (
-                    <ul className="ml-[38px] mt-0.5 mb-1.5 space-y-0.5 border-l pl-3">
-                      {list.slice(-3).map((line, j) => (
-                        <li
-                          key={`${j}-${line}`}
-                          className="ob-rise truncate text-xs text-muted-foreground"
-                        >
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
+      <div>
+        <div className="mb-6 flex items-center gap-1.5">
+          {steps.map((id, i) => (
+            <span
+              key={id}
+              className="h-1.5 w-10 rounded-full transition-all duration-500"
+              style={{
+                background: i <= stepIndex ? ITEM_COLOR[id] : 'hsl(var(--border))',
+                opacity: i < stepIndex ? 1 : i === stepIndex ? 0.8 : 0.5,
+              }}
+            />
+          ))}
+          <span className="ml-3 text-xs tabular-nums text-muted-foreground">
+            {stepIndex + 1} of {steps.length}
+          </span>
+        </div>
 
-        <div className="min-w-0">
-          <div className="mb-6 flex items-center justify-between text-xs text-muted-foreground">
-            <button
-              type="button"
-              onClick={back}
-              className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back
-            </button>
-            <div className="flex items-center gap-1.5">
-              {steps.map((id, i) => (
-                <span
-                  key={id}
-                  className={cn(
-                    'h-0.5 w-7 rounded-full transition-colors duration-500',
-                    i <= stepIndex ? 'bg-accent' : 'bg-border',
-                    i < stepIndex && 'opacity-60',
-                  )}
-                />
+        <div className="grid items-start gap-10 md:grid-cols-[230px_minmax(0,1fr)]">
+          {/* Live picture */}
+          <div className="text-center md:sticky md:top-8">
+            <AllocRing segs={segs} total={total} size={210} />
+            {milestone && total > 0 && (
+              <div
+                key={milestone.text}
+                className="ob-pop mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                style={{ background: `${glow}22`, color: glow }}
+              >
+                <Trophy className="h-3.5 w-3.5" /> {milestone.text}
+              </div>
+            )}
+            <div className="mx-auto mt-4 max-w-[210px] space-y-1.5 text-left">
+              {segs.map((s) => (
+                <div key={s.id} className="flex items-center gap-2 text-xs">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
+                  <span className="flex-1 truncate text-muted-foreground">{s.label}</span>
+                  <span className="tabular-nums">{Math.round((s.value / total) * 100)}%</span>
+                </div>
               ))}
-              <span className="ml-2 tabular-nums">
-                {stepIndex + 1} of {steps.length}
-              </span>
             </div>
           </div>
 
-          <div className="mb-1 flex items-center gap-3">
-            <Icon strokeWidth={ICON_STROKE} className="h-6 w-6 text-accent-ink" />
-            <h1 className="font-display text-3xl leading-tight">{item.label}</h1>
-          </div>
-          <p className="mb-6 text-sm text-muted-foreground">{item.prompt}</p>
-
-          {/* Mobile has no side rail, so the saved lines show inline. */}
-          {addedHere.length > 0 && (
-            <ul className="mb-4 space-y-1.5 md:hidden">
-              {addedHere.map((line, i) => (
-                <li
-                  key={i}
-                  className="ob-rise flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
-                >
-                  <Check className="h-4 w-4 shrink-0 text-accent-ink" />
-                  <span className="truncate">{line}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="rounded-xl border bg-card/60 p-5 sm:p-6">
-            {/* Keyed per item so switching steps starts each form clean. */}
-            <QuickAddForm
-              key={currentId}
-              item={currentId}
-              portfolioId={portfolioQuery.data.id}
-              onSaved={(summary) =>
-                setAdded((prev) => ({ ...prev, [currentId]: [...(prev[currentId] ?? []), summary] }))
-              }
-            />
-          </div>
-
-          <div className="mt-6 flex items-center justify-end">
-            <Button
-              size="lg"
-              variant={addedHere.length > 0 ? 'default' : 'ghost'}
-              onClick={next}
+          <div className="min-w-0">
+            <div
+              className="rounded-2xl border bg-card/80 p-5 backdrop-blur sm:p-6"
+              style={{ boxShadow: `0 20px 50px -25px ${color}99` }}
             >
-              {addedHere.length > 0 ? (stepIndex + 1 < steps.length ? 'Next' : 'Finish') : 'Skip'}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+              <div className="mb-1 flex items-center gap-3">
+                <span
+                  className="grid h-12 w-12 place-items-center rounded-xl"
+                  style={{ background: `${color}22`, color }}
+                >
+                  <Icon strokeWidth={1.75} className="h-6 w-6" />
+                </span>
+                <h1 className="font-display text-2xl leading-tight sm:text-3xl">{item.label}</h1>
+              </div>
+              <p className="mb-5 mt-2 text-sm text-muted-foreground">{item.prompt}</p>
+
+              {addedHere.length > 0 && (
+                <ul className="mb-4 space-y-1.5">
+                  {addedHere.map((line, i) => (
+                    <li
+                      key={`${i}-${line}`}
+                      className="ob-rise flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+                      style={{ background: `${color}14` }}
+                    >
+                      <Check className="h-4 w-4 shrink-0" style={{ color }} strokeWidth={2.5} />
+                      <span className="truncate">{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Keyed per item so switching steps starts each form clean. */}
+              <QuickAddForm
+                key={currentId}
+                item={currentId}
+                portfolioId={portfolioQuery.data.id}
+                onSaved={(summary, value) => {
+                  setAdded((prev) => ({
+                    ...prev,
+                    [currentId]: [...(prev[currentId] ?? []), summary],
+                  }));
+                  if (value) {
+                    setAmounts((prev) => ({
+                      ...prev,
+                      [currentId]: (prev[currentId] ?? new Decimal(0)).plus(value),
+                    }));
+                  }
+                }}
+              />
+            </div>
+
+            <div className="mt-6 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={back}
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" /> Back
+              </button>
+              <Button
+                size="lg"
+                className={addedHere.length > 0 ? 'shadow-lg' : undefined}
+                variant={addedHere.length > 0 ? 'default' : 'ghost'}
+                onClick={next}
+              >
+                {addedHere.length > 0
+                  ? stepIndex + 1 < steps.length
+                    ? 'Next'
+                    : 'Finish'
+                  : 'Skip'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
     );
   } else {
-    width = 'max-w-2xl';
+    width = 'max-w-3xl';
     body = (
-      <div>
-        <Eyebrow>{totalAdded > 0 ? 'All set' : 'Nothing yet'}</Eyebrow>
-        <h1 className="mt-2 font-display text-4xl sm:text-5xl leading-[1.05]">
-          {totalAdded > 0 ? "You're ready." : 'No problem.'}
+      <div className="relative text-center">
+        {totalAdded > 0 && <Confetti />}
+        <h1 className="font-display text-4xl leading-tight sm:text-5xl">
+          <Sparkles
+            className="mr-2 inline h-8 w-8 -mt-1"
+            style={{ color: glow }}
+            strokeWidth={1.75}
+          />
+          {totalAdded > 0
+            ? `You're set${firstName ? `, ${firstName}` : ''}!`
+            : 'Nothing added yet'}
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mb-8 mt-3 text-sm text-muted-foreground">
           {totalAdded > 0
             ? `${totalAdded} ${totalAdded === 1 ? 'entry' : 'entries'} added. Refine any of them from its own page.`
-            : 'You can add investments any time from the sidebar.'}
+            : 'No problem — you can add investments any time from the sidebar.'}
         </p>
-        {totalAdded > 0 && (
-          <ul className="mt-8 divide-y border-y">
+
+        {total > 0 && (
+          <>
+            <AllocRing segs={segs} total={total} size={240} label="You own" />
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {segs.map((s, i) => (
+                <span
+                  key={s.id}
+                  className="ob-rise rounded-full px-3 py-1 text-xs font-medium"
+                  style={{
+                    background: `${s.color}22`,
+                    color: s.color,
+                    animationDelay: `${400 + i * 80}ms`,
+                  }}
+                >
+                  {s.label} · {Math.round((s.value / total) * 100)}%
+                </span>
+              ))}
+            </div>
+            {top && segs.length > 1 && (
+              <p className="mt-4 text-sm text-muted-foreground">
+                {Math.round((top.value / total) * 100)}% of it is in{' '}
+                <span className="font-medium text-foreground">{top.label}</span>
+              </p>
+            )}
+            {milestone && (
+              <div
+                className="ob-pop mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                style={{ background: `${glow}22`, color: glow }}
+              >
+                <Trophy className="h-3.5 w-3.5" /> {milestone.text}
+              </div>
+            )}
+          </>
+        )}
+
+        {totalAdded > 0 && total === 0 && (
+          <ul className="mx-auto mb-2 max-w-md space-y-1.5 text-left">
             {steps
               .filter((id) => (added[id]?.length ?? 0) > 0)
-              .map((id, i) => {
+              .map((id) => {
                 const it = onboardingItem(id);
                 const ItIcon = it.icon;
                 return (
                   <li
                     key={id}
-                    style={{ animationDelay: `${i * 70}ms` }}
-                    className="ob-rise flex items-center gap-4 py-3.5"
+                    className="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm"
                   >
-                    <ItIcon strokeWidth={ICON_STROKE} className="h-5 w-5 shrink-0 text-accent-ink" />
-                    <span className="flex-1 text-[15px]">{it.label}</span>
-                    <span className="text-sm tabular-nums text-muted-foreground">
-                      {added[id]!.length} added
-                    </span>
+                    <ItIcon strokeWidth={1.75} className="h-5 w-5" style={{ color: ITEM_COLOR[id] }} />
+                    <span className="flex-1">{it.label}</span>
+                    <span className="text-muted-foreground">{added[id]!.length}</span>
                   </li>
                 );
               })}
           </ul>
         )}
-        <div className="mt-9 flex items-center gap-4">
-          <Button onClick={finish} size="lg">
+
+        <div className="mt-9 flex flex-col items-center gap-3">
+          <Button onClick={finish} size="lg" className="px-8 shadow-lg">
             Open dashboard
             <ArrowRight className="h-4 w-4" />
           </Button>
@@ -392,7 +582,7 @@ export function OnboardingWizard({ onComplete }: Props) {
               }}
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Add more
+              Go back and add more
             </button>
           )}
         </div>
@@ -406,32 +596,46 @@ export function OnboardingWizard({ onComplete }: Props) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
       <style>{`
-        @keyframes ob-in-r { from { opacity: 0; transform: translateX(22px) } to { opacity: 1; transform: none } }
-        @keyframes ob-in-l { from { opacity: 0; transform: translateX(-22px) } to { opacity: 1; transform: none } }
-        @keyframes ob-rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-        @keyframes ob-pop { 0% { opacity: 0; transform: scale(.7) } 100% { opacity: 1; transform: none } }
-        .ob-in-r { animation: ob-in-r .4s cubic-bezier(.2,.8,.2,1) both }
-        .ob-in-l { animation: ob-in-l .4s cubic-bezier(.2,.8,.2,1) both }
-        .ob-rise { animation: ob-rise .45s cubic-bezier(.2,.8,.2,1) both }
-        .ob-pop { animation: ob-pop .3s cubic-bezier(.2,.8,.2,1) both }
+        @keyframes ob-in-r { from { opacity: 0; transform: translateX(40px) scale(.98) } to { opacity: 1; transform: none } }
+        @keyframes ob-in-l { from { opacity: 0; transform: translateX(-40px) scale(.98) } to { opacity: 1; transform: none } }
+        @keyframes ob-rise { from { opacity: 0; transform: translateY(16px) scale(.96) } to { opacity: 1; transform: none } }
+        @keyframes ob-pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08) } 100% { transform: scale(1); opacity: 1 } }
+        @keyframes ob-fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1 } 100% { transform: translateY(105vh) rotate(720deg); opacity: 0 } }
+        .ob-in-r { animation: ob-in-r .42s cubic-bezier(.2,.8,.2,1) both }
+        .ob-in-l { animation: ob-in-l .42s cubic-bezier(.2,.8,.2,1) both }
+        .ob-rise { animation: ob-rise .5s cubic-bezier(.2,.8,.2,1) both }
+        .ob-pop { animation: ob-pop .4s cubic-bezier(.2,.8,.2,1) both }
         @media (prefers-reduced-motion: reduce) { .ob-in-r,.ob-in-l,.ob-rise,.ob-pop { animation: none } }
       `}</style>
 
-      {/* One faint accent wash from the top; nothing else decorative. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[26rem]"
-        style={{
-          background:
-            'radial-gradient(60% 100% at 50% 0%, hsl(var(--accent) / 0.08), transparent 70%)',
-        }}
-      />
-
-      {/* Progress hairline */}
-      <div className="relative h-px bg-border">
+      {/* Ambient glow that follows the current item. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
         <div
-          className="absolute left-0 h-0.5 bg-accent transition-all duration-700"
-          style={{ width: `${((phaseIdx + 1) / PHASE_ORDER.length) * 100}%`, top: -0.5 }}
+          className="absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full opacity-25 blur-3xl transition-colors duration-700"
+          style={{ background: glow }}
+        />
+        <div
+          className="absolute -bottom-48 -right-32 h-[26rem] w-[26rem] rounded-full opacity-20 blur-3xl transition-colors duration-700"
+          style={{ background: glow }}
+        />
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
+            backgroundSize: '22px 22px',
+          }}
+        />
+      </div>
+
+      {/* Progress */}
+      <div className="relative h-1.5 bg-muted/60">
+        <div
+          className="h-full transition-all duration-700"
+          style={{
+            width: `${((phaseIdx + 1) / PHASE_ORDER.length) * 100}%`,
+            background: glow,
+            boxShadow: `0 0 12px ${glow}`,
+          }}
         />
       </div>
 
@@ -452,10 +656,7 @@ export function OnboardingWizard({ onComplete }: Props) {
       </header>
 
       <main className="relative flex flex-1 items-start justify-center px-5 pb-12 pt-4 sm:items-center">
-        <div
-          key={`${phase}-${stepIndex}`}
-          className={cn(animClass, 'w-full', width)}
-        >
+        <div key={`${phase}-${stepIndex}`} className={cn(animClass, 'w-full', width)}>
           {body}
         </div>
       </main>
