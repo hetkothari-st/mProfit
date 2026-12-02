@@ -25,6 +25,7 @@ const baseSchema = z.object({
   isActive: z.boolean().optional(),
   notes: z.string().max(2000).nullable().optional(),
   bankAccountId: z.string().min(1).nullable().optional(),
+  startThisMonth: z.boolean().optional(),
 });
 
 const updateSchema = baseSchema.partial();

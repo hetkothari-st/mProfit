@@ -5,6 +5,7 @@ import {
   addMonths,
   dueDateFor,
   firstOfNextMonth,
+  firstOfMonth,
   monthsDue,
   ensureDueReceipts,
   listPendingReceipts,
@@ -12,7 +13,7 @@ import {
   skipReceipt,
   undoReceipt,
 } from '../../../src/services/income/incomeReceipts.service.js';
-import { createIncome } from '../../../src/services/income/income.service.js';
+import { createIncome, updateIncome } from '../../../src/services/income/income.service.js';
 import { istCalendarDate } from '@everypaisa/shared';
 
 describe('income receipt date math', () => {
@@ -31,6 +32,7 @@ describe('income receipt date math', () => {
   it('starts prompting next month, not this one', () => {
     expect(firstOfNextMonth('2026-12-15')).toBe('2027-01-01');
     expect(firstOfNextMonth('2026-01-31')).toBe('2026-02-01');
+    expect(firstOfMonth('2026-12-15')).toBe('2026-12-01');
   });
 
   it('asks nothing before the first prompt month', () => {
@@ -167,6 +169,39 @@ describe('income receipts (database)', () => {
       await prisma.tenancy.deleteMany({ where: { propertyId: prop.id } });
       await prisma.rentalProperty.delete({ where: { id: prop.id } });
       await prisma.income.delete({ where: { id: rent.id } });
+    });
+  });
+
+  it('can start this month on request, at creation or later', async () => {
+    await scope.runAs(async () => {
+      const today = istCalendarDate(new Date());
+      const thisMonth = `${today.slice(0, 7)}-01`;
+      const next = new Date(`${firstOfNextMonth(today)}T00:00:00Z`);
+
+      const a = await createIncome(scope.userId, { type: 'SALARY', sourceName: 'Now Co', monthlyAmount: '1000', payDay: 1, startThisMonth: true });
+      expect(a.promptsFrom).toBe(thisMonth);
+      const b = await createIncome(scope.userId, { type: 'SALARY', sourceName: 'Later Co', monthlyAmount: '1000', payDay: 1 });
+      expect(b.promptsFrom).toBe(next.toISOString().slice(0, 10));
+      const c = await updateIncome(scope.userId, b.id, { startThisMonth: true });
+      expect(c.promptsFrom).toBe(thisMonth);
+
+      // payDay 1 has passed in any month, so this month's prompt exists.
+      const pending = await listPendingReceipts(scope.userId);
+      expect(pending.some((p) => p.sourceName === 'Now Co' && p.forMonth === today.slice(0, 7))).toBe(true);
+
+      await prisma.income.deleteMany({ where: { id: { in: [a.id, b.id] } } });
+    });
+  });
+
+  it('announces a due prompt once, with an in-app alert', async () => {
+    await scope.runAs(async () => {
+      const inc = await createIncome(scope.userId, { type: 'SALARY', sourceName: 'Alert Co', monthlyAmount: '1000', payDay: 1, startThisMonth: true });
+      await listPendingReceipts(scope.userId);
+      await listPendingReceipts(scope.userId);
+      const alerts = await prisma.alert.findMany({ where: { userId: scope.userId, title: { contains: 'Alert Co' } } });
+      expect(alerts.length).toBe(1);
+      expect((alerts[0]!.metadata as { kind?: string }).kind).toBe('income_receipt');
+      await prisma.income.delete({ where: { id: inc.id } });
     });
   });
 });

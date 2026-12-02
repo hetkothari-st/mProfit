@@ -12,7 +12,7 @@ import { prisma } from '../../lib/prisma.js';
 import { BadRequestError, NotFoundError } from '../../lib/errors.js';
 import { serializeMoney } from '@everypaisa/shared';
 import { computeUserFoPnl } from '../fo/foPnl.service.js';
-import { firstOfNextMonth } from './incomeReceipts.service.js';
+import { firstOfMonth, firstOfNextMonth } from './incomeReceipts.service.js';
 import { istCalendarDate } from '@everypaisa/shared';
 
 export const INCOME_TYPES = [
@@ -28,6 +28,11 @@ export interface IncomeInput {
   notes?: string | null;
   /** Account the money lands in (pre-fills the monthly received prompt). */
   bankAccountId?: string | null;
+  /**
+   * Start the "did it arrive?" prompts this month instead of next. Only
+   * meaningful for salary and rent; ignored for other types.
+   */
+  startThisMonth?: boolean;
 }
 
 const ZERO = new Decimal(0);
@@ -45,7 +50,7 @@ function validateInput(input: IncomeInput) {
 
 function serialize(row: {
   id: string; userId: string; type: IncomeType; sourceName: string; monthlyAmount: { toString(): string };
-  payDay: number; isActive: boolean; notes: string | null; bankAccountId: string | null; createdAt: Date; updatedAt: Date;
+  payDay: number; isActive: boolean; notes: string | null; bankAccountId: string | null; promptsFrom: Date | null; createdAt: Date; updatedAt: Date;
 }) {
   return {
     id: row.id,
@@ -56,6 +61,7 @@ function serialize(row: {
     isActive: row.isActive,
     notes: row.notes,
     bankAccountId: row.bankAccountId,
+    promptsFrom: row.promptsFrom ? row.promptsFrom.toISOString().slice(0, 10) : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -78,6 +84,11 @@ async function assertOwnBankAccount(userId: string, id: string | null | undefine
   if (!acct) throw new BadRequestError('That bank account was not found');
 }
 
+function promptStart(startThisMonth: boolean | undefined): Date {
+  const today = istCalendarDate(new Date());
+  return new Date(`${startThisMonth ? firstOfMonth(today) : firstOfNextMonth(today)}T00:00:00Z`);
+}
+
 export async function createIncome(userId: string, input: IncomeInput) {
   validateInput(input);
   await assertOwnBankAccount(userId, input.bankAccountId);
@@ -91,9 +102,9 @@ export async function createIncome(userId: string, input: IncomeInput) {
       isActive: input.isActive ?? true,
       notes: input.notes ?? null,
       bankAccountId: input.bankAccountId ?? null,
-      // Prompts start next month, so adding a salary mid-month does not
-      // immediately ask whether it arrived.
-      promptsFrom: new Date(`${firstOfNextMonth(istCalendarDate(new Date()))}T00:00:00Z`),
+      // Prompts start next month unless the person asks for this month, so
+      // adding a salary mid-month does not immediately ask whether it arrived.
+      promptsFrom: promptStart(input.startThisMonth),
     },
   });
   return serialize(row);
@@ -116,6 +127,10 @@ export async function updateIncome(userId: string, id: string, input: Partial<In
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
       ...(input.bankAccountId !== undefined ? { bankAccountId: input.bankAccountId } : {}),
+      // Only ever pulls the start earlier; an entry already prompting keeps its start.
+      ...(input.startThisMonth && (!existing.promptsFrom || existing.promptsFrom > promptStart(true))
+        ? { promptsFrom: promptStart(true) }
+        : {}),
     },
   });
   return serialize(row);

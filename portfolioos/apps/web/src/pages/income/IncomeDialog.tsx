@@ -38,8 +38,12 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
   const [isActive, setIsActive] = useState(existing?.isActive ?? true);
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [bankAccountId, setBankAccountId] = useState(existing?.bankAccountId ?? '');
+  const [startThisMonth, setStartThisMonth] = useState(false);
 
   const prompted = type === 'SALARY' || type === 'RENTAL';
+  // Offered for a new entry, or one whose prompts have not started yet.
+  const thisMonthStart = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 8) + '01';
+  const canStartThisMonth = prompted && (!existing || (existing.promptsFrom != null && existing.promptsFrom > thisMonthStart));
   const { data: banks } = useQuery({
     queryKey: ['bank-accounts'],
     queryFn: () => bankAccountsApi.list(),
@@ -85,6 +89,7 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
       isActive,
       notes: notes.trim() || null,
       bankAccountId: prompted ? bankAccountId || null : null,
+      ...(canStartThisMonth && startThisMonth ? { startThisMonth: true } : {}),
     });
   };
 
@@ -209,6 +214,23 @@ export function IncomeDialog({ open, existing, onClose, onSaved }: Props) {
               </Select>
               <p className="text-[11px] text-muted-foreground mt-0.5">The account your bank balance and books are updated for when you say yes.</p>
             </div>
+          )}
+
+          {canStartThisMonth && (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={startThisMonth}
+                onChange={(e) => setStartThisMonth(e.target.checked)}
+              />
+              <span>
+                Ask me about this month too
+                <span className="block text-[11px] text-muted-foreground">
+                  Otherwise the first question comes next month. Tick this if the pay for this month is due or already in.
+                </span>
+              </span>
+            </label>
           )}
 
           <label className="flex items-center gap-2 text-sm">
