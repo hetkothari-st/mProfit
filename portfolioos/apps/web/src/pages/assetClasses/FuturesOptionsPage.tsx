@@ -580,54 +580,6 @@ export function FuturesOptionsPage() {
   );
 }
 
-/* ───────────────────────────── Visual glyphs ─────────────────────────────
-   Tiny inline SVGs that telegraph what each section actually is — futures
-   are equal-weighted lots stacked on a time axis; options are asymmetric
-   payoff curves around a strike. The point is that an analyst should be
-   able to glance at the panel chrome and know which thing they're seeing
-   without reading the title. */
-
-function FuturesGlyph({ className = '' }: { className?: string }) {
-  // Stacked lots on a baseline — depicts standardized linear contracts.
-  // Theme-tone fills so the glyph reads as part of the editorial palette
-  // rather than a candy-bright accent.
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="2" y="6" width="3.5" height="11" className="fill-accent/45 dark:fill-accent/40" />
-      <rect x="7.25" y="3" width="3.5" height="14" className="fill-accent/70 dark:fill-accent/65" />
-      <rect x="12.5" y="9" width="3.5" height="8" className="fill-accent/45 dark:fill-accent/40" />
-      <rect x="17.75" y="5" width="3.5" height="12" className="fill-accent/85 dark:fill-accent/80" />
-      <line x1="1.5" y1="18.5" x2="22.5" y2="18.5" className="stroke-foreground/60" strokeWidth="0.7" />
-      <line x1="1.5" y1="20.5" x2="22.5" y2="20.5" className="stroke-foreground/25" strokeWidth="0.4" />
-    </svg>
-  );
-}
-
-function OptionsGlyph({ className = '' }: { className?: string }) {
-  // Strike-chain matrix — CE bars (left) + PE bars (right) flanking a strike
-  // axis. Mirrors the layout of an actual broker option-chain table so the
-  // glyph telegraphs "this is an option chain" at a glance.
-  return (
-    <svg className={className} viewBox="0 0 26 18" fill="none" aria-hidden>
-      <line
-        x1="13"
-        y1="1"
-        x2="13"
-        y2="17"
-        className="stroke-foreground/50 dark:stroke-foreground/55"
-        strokeWidth="0.7"
-        strokeDasharray="1.4 1"
-      />
-      <rect x="2" y="2.5" width="8" height="2.8" rx="0.4" className="fill-emerald-600/65 dark:fill-emerald-400/70" />
-      <rect x="16" y="2.5" width="8" height="2.8" rx="0.4" className="fill-rose-600/65 dark:fill-rose-400/70" />
-      <rect x="2" y="7.5" width="8" height="2.8" rx="0.4" className="fill-emerald-600/85 dark:fill-emerald-400/90" />
-      <rect x="16" y="7.5" width="8" height="2.8" rx="0.4" className="fill-rose-600/85 dark:fill-rose-400/90" />
-      <rect x="2" y="12.5" width="8" height="2.8" rx="0.4" className="fill-emerald-600/50 dark:fill-emerald-400/55" />
-      <rect x="16" y="12.5" width="8" height="2.8" rx="0.4" className="fill-rose-600/50 dark:fill-rose-400/55" />
-    </svg>
-  );
-}
-
 function PayoffCell({ type }: { type: 'CALL' | 'PUT' }) {
   if (type === 'CALL') {
     return (
@@ -778,7 +730,7 @@ function ContractTrades({ trades }: { trades: FoTrade[] }) {
     <div className="overflow-x-auto -mx-2 sm:mx-0 rounded border border-border bg-background/60">
       <table className="w-full min-w-[420px] text-xs">
         <thead className="bg-muted/40">
-          <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+          <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
             <th className="text-left px-2.5 py-1.5 font-semibold">Date</th>
             <th className="text-left px-2.5 py-1.5 font-semibold">Side</th>
             <th className="text-right px-2.5 py-1.5 font-semibold">Qty</th>
@@ -867,30 +819,13 @@ function FuturesLedger({
 
   return (
     <Card className="overflow-hidden border-border">
-      {/* Header chrome mirrors Options Chain — same dot backdrop in foreground
-          tone — so the two cards read as a matched pair. The depictive
-          element for futures lives in the FuturesGlyph icon. */}
       <div className="relative border-b border-border">
-        <div
-          className="absolute inset-0 opacity-[0.06] dark:opacity-[0.10] pointer-events-none text-foreground"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 25% 70%, currentColor 0.7px, transparent 1.5px), radial-gradient(circle at 75% 30%, currentColor 0.7px, transparent 1.5px)',
-            backgroundSize: '16px 16px',
-          }}
-        />
         <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/30">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center justify-center h-9 w-10 rounded-md bg-accent/10 dark:bg-accent/15 ring-1 ring-accent/30 dark:ring-accent/40">
-              <FuturesGlyph className="h-5 w-5" />
-            </span>
             <div>
-              <div className="text-[11px] uppercase tracking-[0.2em] text-accent font-semibold">
-                Futures Ledger
-              </div>
-              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                Standardized linear contracts · {sorted.length}{' '}
-                {sorted.length === 1 ? 'position' : 'positions'}
+              <div className="text-sm font-semibold text-foreground">Futures</div>
+              <div className="text-xs text-muted-foreground">
+                {sorted.length} {sorted.length === 1 ? 'position' : 'positions'}
               </div>
             </div>
           </div>
@@ -905,7 +840,7 @@ function FuturesLedger({
       <div className="overflow-x-auto -mx-2 sm:mx-0">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-muted/40 dark:bg-muted/20 border-b border-border">
-            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="w-7 pl-3 pr-2 py-2"></th>
               <th className="text-left pl-4 pr-2 py-2 font-semibold">Contract</th>
               <th className="text-left px-3 py-2 font-semibold">Side</th>
@@ -920,7 +855,7 @@ function FuturesLedger({
               <th className="text-left px-3 py-2 font-semibold">Status</th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody>
             {sorted.map((p) => {
               const qty = toDecimal(p.netQuantity);
               const long = qty.isPositive();
@@ -937,15 +872,6 @@ function FuturesLedger({
                     {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                   </td>
                   <td data-label="Contract" className="relative pl-4 pr-2 py-2.5">
-                    <span
-                      className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-sm ${
-                        long
-                          ? 'bg-emerald-500/85 dark:bg-emerald-400/80'
-                          : short
-                            ? 'bg-rose-500/85 dark:bg-rose-400/80'
-                            : 'bg-border'
-                      }`}
-                    />
                     <span className="font-semibold tracking-wide text-foreground">{p.underlying}</span>
                     <span className="ml-1.5 text-[11px] text-foreground/80 bg-muted ring-1 ring-border rounded px-1 py-0.5 font-sans uppercase tracking-wider">
                       FUT
@@ -984,8 +910,8 @@ function FuturesLedger({
                     {p.mtmPrice ? (
                       fmtINR(p.mtmPrice)
                     ) : (
-                      <span className="text-amber-600 dark:text-amber-400 italic text-xs font-normal">
-                        awaiting LTP
+                      <span className="text-muted-foreground font-normal" title="Waiting for a live price">
+                        —
                       </span>
                     )}
                   </td>
@@ -1072,33 +998,14 @@ function OptionsChain({
   return (
     <Card className="overflow-hidden border-border">
       <div className="relative border-b border-border">
-        {/* Strike-grid dotted backdrop in foreground tone — hints at the option-chain matrix */}
-        <div
-          className="absolute inset-0 opacity-[0.06] dark:opacity-[0.10] pointer-events-none text-foreground"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 25% 70%, currentColor 0.7px, transparent 1.5px), radial-gradient(circle at 75% 30%, currentColor 0.7px, transparent 1.5px)',
-            backgroundSize: '16px 16px',
-          }}
-        />
         <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/30">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center justify-center h-9 w-10 rounded-md bg-accent/10 dark:bg-accent/15 ring-1 ring-accent/30 dark:ring-accent/40">
-              <OptionsGlyph className="h-5 w-7" />
-            </span>
             <div>
-              <div className="text-[11px] uppercase tracking-[0.2em] text-accent font-semibold">
-                Options Chain
-              </div>
-              <div className="text-[11px] uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <span>Strike-indexed asymmetric payoffs</span>
+              <div className="text-sm font-semibold text-foreground">Options</div>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>{totals.ce} calls</span>
                 <span className="text-muted-foreground/40">·</span>
-                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                  <ArrowUpRight className="h-2.5 w-2.5" /> {totals.ce} CE
-                </span>
-                <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-400">
-                  <ArrowDownRight className="h-2.5 w-2.5" /> {totals.pe} PE
-                </span>
+                <span>{totals.pe} puts</span>
               </div>
             </div>
           </div>
@@ -1113,7 +1020,7 @@ function OptionsChain({
       <div className="overflow-x-auto -mx-2 sm:mx-0">
         <table className="w-full min-w-[900px] text-sm">
           <thead className="bg-muted/40 dark:bg-muted/20 border-b border-border">
-            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="w-7 pl-3 pr-2 py-2"></th>
               <th className="text-left pl-4 pr-2 py-2 font-semibold">Underlying</th>
               <th className="text-left px-2 py-2 font-semibold">Type</th>
@@ -1130,7 +1037,7 @@ function OptionsChain({
               <th className="text-left px-3 py-2 font-semibold">Status</th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody>
             {sorted.map((p) => {
               const qty = toDecimal(p.netQuantity);
               const isCall = p.instrumentType === 'CALL';
@@ -1146,13 +1053,6 @@ function OptionsChain({
                     {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                   </td>
                   <td data-label="Underlying" className="relative pl-4 pr-2 py-2.5">
-                    <span
-                      className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-sm ${
-                        isCall
-                          ? 'bg-emerald-500/85 dark:bg-emerald-400/80'
-                          : 'bg-rose-500/85 dark:bg-rose-400/80'
-                      }`}
-                    />
                     <span className="font-semibold tracking-wide text-foreground">{p.underlying}</span>
                   </td>
                   <td data-label="Type" className="px-2 py-2.5 font-sans">
@@ -1196,8 +1096,8 @@ function OptionsChain({
                     {p.mtmPrice ? (
                       fmtINR(p.mtmPrice)
                     ) : (
-                      <span className="text-amber-600 dark:text-amber-400 italic text-xs font-normal">
-                        awaiting LTP
+                      <span className="text-muted-foreground font-normal" title="Waiting for a live price">
+                        —
                       </span>
                     )}
                   </td>
@@ -1243,25 +1143,16 @@ function TapeSection({ trades, limit }: { trades: FoTrade[]; limit?: number }) {
     <Card className="overflow-hidden border-border">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border bg-muted/30">
         <div className="flex items-center gap-2">
-          <span className="relative inline-flex h-2.5 w-2.5">
-            <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-60" />
-            <span className="relative h-2.5 w-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-          </span>
-          <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-accent">
-            Trade Tape
-          </span>
-          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          <span className="text-sm font-semibold text-foreground">Trades</span>
+          <span className="text-xs text-muted-foreground">
             {trades.length} total{limit && trades.length > limit ? ` · last ${sorted.length}` : ''}
           </span>
-        </div>
-        <div className="hidden md:block text-[11px] uppercase tracking-[0.3em] text-muted-foreground/50 font-mono">
-          ── time-series ledger ──
         </div>
       </div>
       <div className="max-h-[60vh] sm:h-[420px] overflow-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/40 dark:bg-muted/20 sticky top-0 z-10">
-            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="text-left pl-4 pr-2 py-2 font-semibold">Date</th>
               <th className="text-left px-3 py-2 font-semibold">Side</th>
               <th className="text-left px-3 py-2 font-semibold">Instrument</th>
@@ -1273,7 +1164,7 @@ function TapeSection({ trades, limit }: { trades: FoTrade[]; limit?: number }) {
               <th className="text-left px-3 py-2 font-semibold">Broker</th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody>
             {sorted.map((t, i) => (
               <tr
                 key={t.id}
@@ -1358,7 +1249,7 @@ function PnlStatement({
       <div className="overflow-x-auto rounded border border-border">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/50 dark:bg-muted/30 border-b border-border">
-            <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+            <tr className="text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="text-left px-3 py-2 font-semibold">Underlying</th>
               <th className="text-left px-3 py-2 font-semibold">Type</th>
               <th className="text-right px-3 py-2 font-semibold">Strike</th>
@@ -1370,7 +1261,7 @@ function PnlStatement({
               <th className="text-right px-3 py-2 font-semibold">Trades</th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody>
             {data.rows.map((r, i) => (
               <tr key={i} className="border-t border-border hover:bg-muted/30 transition-colors">
                 <td data-label="Underlying" className="px-3 py-2 font-semibold">{r.underlying}</td>
