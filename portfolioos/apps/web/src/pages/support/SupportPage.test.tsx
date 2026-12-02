@@ -144,7 +144,8 @@ describe('SupportAdminPage', () => {
     fireEvent.change(screen.getByLabelText('Status of Chart is blank'), { target: { value: 'RESOLVED' } });
     await waitFor(() => expect(supportAdminApi.update).toHaveBeenCalledWith('t1', { status: 'RESOLVED' }));
 
-    fireEvent.change(screen.getByLabelText('Private note'), { target: { value: 'Told them to refresh' } });
+    fireEvent.click(screen.getByRole('button', { name: /add private note/i }));
+    fireEvent.change(screen.getByLabelText(/private note/i), { target: { value: 'Told them to refresh' } });
     fireEvent.click(screen.getByRole('button', { name: /save note/i }));
     await waitFor(() => expect(supportAdminApi.update).toHaveBeenCalledWith('t1', { adminNote: 'Told them to refresh' }));
   });
@@ -159,8 +160,7 @@ describe('SupportAdminPage', () => {
       messages: [{ id: 'm1', author: 'TEAM', source: 'APP', body: 'Fixed, please refresh.', createdAt: '2026-11-19T06:00:00.000Z' }],
     });
     renderWithProviders(<SupportAdminPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /open conversation/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^open/i }));
     fireEvent.change(await screen.findByLabelText('Your reply'), { target: { value: 'Fixed, please refresh.' } });
     fireEvent.click(screen.getByRole('button', { name: /^send reply$/i }));
     await waitFor(() => expect(supportAdminApi.reply).toHaveBeenCalledWith('t1', 'Fixed, please refresh.', undefined));
