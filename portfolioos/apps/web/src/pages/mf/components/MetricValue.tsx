@@ -108,9 +108,13 @@ export function MetricValue({
     <span
       data-metric-value
       data-status={status}
-      className={cn('text-[12px] leading-snug text-muted-foreground', className)}
+      // The reason stays one hover or screen-reader read away rather than
+      // as a sentence in every cell.
+      title={reason ? `Not available: ${reason}` : 'Not available'}
+      className={cn('cursor-help text-muted-foreground/70', className)}
     >
-      Not available{reason ? ` — ${reason}` : ''}
+      <span aria-hidden>—</span>
+      <span className="sr-only">Not available{reason ? ` — ${reason}` : ''}</span>
     </span>
   );
 }

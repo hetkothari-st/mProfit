@@ -102,14 +102,14 @@ export function PortfolioTotals({
 
           <MetricStat
             label="Portfolio XIRR"
-            hint="Your own cash flows, not the funds' published returns"
+            hint="Your own cash flows"
           >
             <RatioPctCell resolved={xirr} fractionDigits={2} showSign />
           </MetricStat>
 
           <MetricStat
             label="Weighted TER"
-            hint="Averaged over the funds that disclosed one — a floor, not a total"
+            hint="Across funds that disclose it"
           >
             <NullablePctCell
               value={totals.weightedTerPct}
@@ -124,7 +124,7 @@ export function PortfolioTotals({
 
           <MetricStat
             label="Annual cost"
-            hint="Weighted TER charged on the funds that disclosed one"
+            hint="Yearly fund charges"
           >
             <NullableMoneyCell
               value={totals.annualCostInr}
@@ -134,13 +134,13 @@ export function PortfolioTotals({
 
           <MetricStat
             label="Effective funds"
-            hint="1 / Σ(weight²) — diversification across funds, not within them"
+            hint="Spread across funds"
           >
             {/* A COUNT, not a fraction. See the header. */}
             <RatioCell resolved={known(totals.effectiveFundCount)} fractionDigits={2} />
           </MetricStat>
 
-          <MetricStat label="Redundancy" hint="Weighted mean pairwise overlap between your funds">
+          <MetricStat label="Redundancy" hint="How much your funds repeat each other">
             {/* A FRACTION. Same branded type as the cell to its left, opposite
                 formatting. */}
             <NullableRatioPctCell
@@ -154,7 +154,7 @@ export function PortfolioTotals({
         <div className="mt-5 border-t border-border/60 pt-4">
           <MetricStat
             label="Switching to direct plans would save, per year"
-            hint="TER difference between each regular plan you hold and its direct sibling, on today's value"
+            hint="Regular vs direct plan cost, on today's value"
           >
             <MoneyCell resolved={known(totals.directPlanSavingsInr)} className="text-[20px]" />
           </MetricStat>
