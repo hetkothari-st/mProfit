@@ -23,9 +23,14 @@ describe('knowledge library', () => {
     }
   });
 
-  it("keeps only the enabled books: Let's Talk Money and the framework (four classics switched off 2026-10-19)", () => {
+  it("keeps only the enabled books: the Indian ones (four classics switched off 2026-10-19)", () => {
     const enabled = KNOWLEDGE_BOOKS.filter((b) => b.enabled).map((b) => b.title);
-    expect(enabled).toEqual(["Let's Talk Money"]);
+    expect(enabled).toEqual([
+      "Let's Talk Money",
+      'Value Investing and Behavioral Finance',
+      'Stocks to Riches',
+      'The Indian Mutual Funds Handbook',
+    ]);
     for (const e of KNOWLEDGE_LIBRARY) {
       if (e.source.kind === 'BOOK') expect(enabled, e.id).toContain(e.source.book);
     }
