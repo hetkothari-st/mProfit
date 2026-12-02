@@ -1260,12 +1260,12 @@ export function DashboardPage() {
       {nw && (() => {
         const realEstateCard = (
           <Card key="/real-estate">
-            <CardHeader className="flex-row items-center justify-between pb-2">
-              <div className="flex items-center gap-2">
-                <Home className="h-4 w-4 text-muted-foreground" />
-                <CardTitle>Real Estate <FeatureInfo id="page.realestate" className="ml-1.5" /></CardTitle>
+            <CardHeader className="flex-row items-center justify-between gap-2 pb-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <Home className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <CardTitle className="flex items-center whitespace-nowrap">Real Estate <FeatureInfo id="page.realestate" className="ml-1.5" /></CardTitle>
               </div>
-              <Button asChild variant="ghost" size="sm">
+              <Button asChild variant="ghost" size="sm" className="shrink-0">
                 <Link to="/rental">Manage <ArrowRight className="h-3 w-3 ml-1" /></Link>
               </Button>
             </CardHeader>
@@ -1275,35 +1275,35 @@ export function DashboardPage() {
               ) : (
                 <>
                   <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                    <div className="rounded-lg bg-muted/50 p-2 sm:p-3">
+                    <div className="flex flex-col justify-between rounded-lg bg-muted/50 p-2 sm:p-3">
                       <p className="text-xs text-muted-foreground">Property value</p>
                       <AutoFitText className="mt-0.5">
                         <Money className="text-sm sm:text-base font-semibold">{formatINR(nw.realEstate.totalValue)}</Money>
                       </AutoFitText>
                       <p className="text-xs text-muted-foreground">{nw.realEstate.count} {nw.realEstate.count === 1 ? 'property' : 'properties'}</p>
                     </div>
-                    <div className="rounded-lg bg-muted/50 p-2 sm:p-3">
+                    <div className="flex flex-col justify-between rounded-lg bg-muted/50 p-2 sm:p-3">
                       <p className="text-xs text-muted-foreground">Monthly rent</p>
                       <AutoFitText className="mt-0.5">
                         <Money className="text-sm sm:text-base font-semibold">{formatINR(nw.realEstate.monthlyRent)}</Money>
                       </AutoFitText>
                       <p className="text-xs text-muted-foreground">active tenancies</p>
                     </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                    <div className="rounded-lg bg-muted/50 p-2 sm:p-3">
+                    <div className="flex flex-col justify-between rounded-lg bg-muted/50 p-2 sm:p-3">
                       <p className="text-xs text-muted-foreground">Income YTD</p>
                       <AutoFitText className="mt-0.5">
                         <Money className="text-sm sm:text-base font-semibold text-green-600 dark:text-green-400">{formatINR(nw.realEstate.incomeYTD)}</Money>
                       </AutoFitText>
+                      <p className="text-xs text-muted-foreground">rent received</p>
                     </div>
-                    <div className="rounded-lg bg-muted/50 p-2 sm:p-3">
+                    <div className="flex flex-col justify-between rounded-lg bg-muted/50 p-2 sm:p-3">
                       <p className="text-xs text-muted-foreground">Net P&L YTD</p>
                       <AutoFitText className="mt-0.5">
                         <Money className={`text-sm sm:text-base font-semibold ${toDecimal(nw.realEstate.netYTD).greaterThanOrEqualTo(0) ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                           {formatINR(nw.realEstate.netYTD, { showSign: true })}
                         </Money>
                       </AutoFitText>
+                      <p className="text-xs text-muted-foreground">after expenses</p>
                     </div>
                   </div>
                   {nw.realEstate.overdueCount > 0 && (
