@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { LockedFeature } from '@/components/common/LockedFeature';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -77,15 +76,17 @@ export function MfPortfolioPage() {
         eyebrow="Mutual funds"
         title="Portfolio analysis"
         description="Your own returns, overlap, look-through exposure, cost and tax lots across every mutual fund you hold."
-        actions={
-          <Link
-            to="/methodology/mf-score"
-            className="text-[12px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            How funds are scored
-          </Link>
-        }
       />
+
+      <details className="group mb-5 rounded-lg border border-border bg-card px-4 py-3 text-[13px]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+          How funds are scored
+          <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+        <p className="mt-2 leading-relaxed text-muted-foreground">
+          Each fund is compared only with funds in its own category. We look at its returns, how bumpy the ride has been, what it costs you, and how steady it has been over time. The result is a rating from 1 to 5 stars. Past performance does not guarantee future returns.
+        </p>
+      </details>
 
       <LockedFeature requiredTier={requiredTier} featureName="Portfolio analytics" compact>
         {isLoading && (
