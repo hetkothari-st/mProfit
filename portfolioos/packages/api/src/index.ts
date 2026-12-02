@@ -27,6 +27,7 @@ import { startKeyRotationJobs } from './jobs/keyRotationJobs.js';
 import { startSecretRotationJobs } from './jobs/secretRotationJobs.js';
 import { startAlertJobs } from './jobs/alertJobs.js';
 import { startIncomeReceiptJob } from './jobs/incomeReceiptJob.js';
+import { startSupportInboxJob } from './jobs/supportInboxJob.js';
 import { startWillReviewJob } from './jobs/willReviewJob.js';
 import { startMcpCleanupJob } from './jobs/mcpCleanupJob.js';
 import { startNetWorthSnapshotJob } from './jobs/netWorthSnapshotJob.js';
@@ -252,6 +253,7 @@ function startBackgroundJobs(): void {
   startSecretRotationJobs();
   startAlertJobs();
   startIncomeReceiptJob();
+  startSupportInboxJob();
   startWillReviewJob();
   // Policy Health Check workers (extraction + analysis share one queue; prose is in-process).
   // (The prose drain is started by startRequestDrivenQueues, in every role.)
