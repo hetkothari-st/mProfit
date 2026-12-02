@@ -1,13 +1,13 @@
 /**
- * Account deletion with a 30-day grace period.
+ * Account deletion is immediate.
  *
  * 1. The user confirms three ways (typed DELETE, password or emailed code,
- *    and a final warning in the UI). `requestAccountDeletion` then schedules
- *    the account for erasure, signs it out everywhere, and blocks sign-in.
- * 2. Signing in during the grace period is refused with
- *    ACCOUNT_PENDING_DELETION unless the caller explicitly asks to restore.
- * 3. The daily purge job calls `purgeDueAccounts`, which erases each due
- *    account's rows and stored files for good.
+ *    and a final warning in the UI). `requestAccountDeletion` then erases the
+ *    account's rows and stored files on the spot. There is no grace period
+ *    and no restore.
+ * 2. Accounts scheduled under the old 30-day rule are still honoured: sign-in
+ *    refuses them with ACCOUNT_PENDING_DELETION unless the caller asks to
+ *    restore, and the daily purge job (`purgeDueAccounts`) erases them when due.
  *
  * Deleting is refused while the user owns a family that other people are in,
  * so nobody else's shared view disappears without warning.
@@ -33,7 +33,6 @@ import { sendEmail } from '../notifications/email.service.js';
 import { renderCodeEmail } from '../notifications/codeEmail.template.js';
 import { writeAuditLog } from '../../lib/audit.js';
 
-export const DELETION_GRACE_DAYS = 30;
 export const DELETE_CONFIRM_TEXT = 'DELETE';
 const CODE_TTL_MS = 10 * 60 * 1000;
 const CODE_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -156,15 +155,12 @@ export interface DeletionRequestInput {
 export async function requestAccountDeletion(
   userId: string,
   input: DeletionRequestInput,
-): Promise<{ scheduledFor: string }> {
+): Promise<{ deleted: true }> {
   if (input.confirmText !== DELETE_CONFIRM_TEXT) {
     throw new BadRequestError(`Type ${DELETE_CONFIRM_TEXT} to confirm`);
   }
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new NotFoundError('User not found');
-  if (user.deletionScheduledFor) {
-    return { scheduledFor: user.deletionScheduledFor.toISOString() };
-  }
 
   if (input.password) {
     if (!(await verifyPassword(input.password, user.passwordHash))) {
@@ -186,26 +182,11 @@ export async function requestAccountDeletion(
     );
   }
 
-  const now = new Date();
-  const scheduledFor = new Date(now.getTime() + DELETION_GRACE_DAYS * 24 * 60 * 60 * 1000);
-  await runInTransaction(async (tx) => {
-    await tx.user.update({
-      where: { id: userId },
-      data: {
-        deletionRequestedAt: now,
-        deletionScheduledFor: scheduledFor,
-        deletionCodeHash: null,
-        deletionCodeExpiresAt: null,
-        deletionCodeAttempts: 0,
-      },
-    });
-    // Signed out everywhere: no refresh token survives the request.
-    await tx.refreshToken.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: now },
-    });
-  });
-  return { scheduledFor: scheduledFor.toISOString() };
+  // Deleting rows across every table (some DELETE policies are system-only)
+  // is a system operation, authorised by the checks above.
+  await runAsSystem(() => purgeUser(userId));
+  logger.info({ userId }, '[account.delete] account erased on request');
+  return { deleted: true };
 }
 
 /**
