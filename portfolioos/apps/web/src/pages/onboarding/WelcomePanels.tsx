@@ -81,17 +81,11 @@ function Hello({ firstName }: { firstName?: string }) {
           : "Let's get your books in order."}
       </h1>
       <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-        Most people keep their money in a dozen places and their picture of it in none. This is
-        where the dozen becomes one page — worth, returns, what is due, and what the tax on it would
-        be.
+        A dozen places, one page. Takes a few minutes — rough numbers are fine.
       </p>
       <blockquote className="mt-6 border-l-2 border-accent/50 pl-4 text-[14.5px] font-medium italic leading-relaxed text-foreground/90">
         {line}
       </blockquote>
-      <p className="mt-6 text-[13px] text-muted-foreground">
-        Setting up takes a few minutes. Rough numbers are fine — everything can be corrected later,
-        and nothing here is ever shown to anyone else.
-      </p>
     </div>
   );
 }
