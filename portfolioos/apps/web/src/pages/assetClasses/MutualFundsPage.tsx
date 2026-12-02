@@ -185,7 +185,7 @@ export function MutualFundsPage() {
                 asset-class list; it is a lens on the holdings shown here. */}
             <Button variant="outline" asChild>
               <Link to="/mutual-funds/analysis">
-                <Sparkles className="h-4 w-4" /> Portfolio analysis
+                <Sparkles className="h-4 w-4" /> Mutual Fund analysis
               </Link>
             </Button>
             <DownloadReportButton type="holdings" assetClasses={['MUTUAL_FUND']} />

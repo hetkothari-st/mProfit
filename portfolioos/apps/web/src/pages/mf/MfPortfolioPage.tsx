@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ChevronDown, LineChart, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { LockedFeature } from '@/components/common/LockedFeature';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -72,10 +75,15 @@ export function MfPortfolioPage() {
 
   return (
     <div>
+      <Button asChild variant="ghost" size="sm" className="-ml-2 mb-2 text-muted-foreground">
+        <Link to="/mutual-funds">
+          <ArrowLeft className="mr-1.5 h-4 w-4" /> Mutual funds
+        </Link>
+      </Button>
       <PageHeader
         eyebrow="Mutual funds"
-        title="Portfolio analysis"
-        description="Your own returns, overlap, look-through exposure, cost and tax lots across every mutual fund you hold."
+        title="Mutual Fund analysis"
+        description="Returns, overlap, cost and tax across the funds you hold."
       />
 
       <details className="group mb-5 rounded-lg border border-border bg-card px-4 py-3 text-[13px]">
@@ -100,12 +108,30 @@ export function MfPortfolioPage() {
             down" need different reactions from the reader. */}
         {error !== null && !isLoading && (
           <SectionUnavailable
-            title="Could not analyse your portfolio"
+            title="Could not analyse your mutual funds"
             reason={apiErrorMessage(error, 'The analytics service did not respond.')}
           />
         )}
 
-        {data && (
+        {data && data.funds.length === 0 && (
+          <EmptyState
+            icon={LineChart}
+            title="No mutual funds to analyse yet"
+            description="Add a fund transaction or import a CAS statement and your returns, overlap, cost and tax will show up here."
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild>
+                  <Link to="/mutual-funds">Add a fund</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/import">Import a CAS</Link>
+                </Button>
+              </div>
+            }
+          />
+        )}
+
+        {data && data.funds.length > 0 && (
           <div className="space-y-10">
             <MfScopeNotice scope={data.scope} />
 

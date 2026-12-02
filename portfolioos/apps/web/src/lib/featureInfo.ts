@@ -107,7 +107,7 @@ export const FEATURE_INFO = {
   'detail.clientbooks': e('Client workspace', 'One client’s books.', 'Opens their accounts, vouchers, reports and documents.', 'Lets you do the work inside the limits they set.'),
 
   // ── Sub-pages ─────────────────────────────────────────────────────────
-  'sub.mfanalysis': e('Portfolio analysis', 'How your funds behave together.', 'Checks overlap, cost, risk and score across your funds.', 'Shows where to trim, switch or add.'),
+  'sub.mfanalysis': e('Mutual Fund analysis', 'How your funds behave together.', 'Checks overlap, cost, risk and score across your funds.', 'Shows where to trim, switch or add.'),
   'sub.coverage': e('Coverage check', 'A check on whether your cover is enough.', 'Compares your cover with income, debt and family.', 'Shows the gap before a claim does.'),
   'sub.emergency': e('Family insurance sheet', 'All policies on one page.', 'Lists insurers, numbers, nominees and contacts.', 'Gives your family what they need in an emergency.'),
   'sub.inshelp': e('Help and rights', 'Your rights as a policyholder.', 'Explains claims, grace periods and complaints.', 'Helps you act when an insurer pushes back.'),

@@ -174,19 +174,22 @@ describe('MfPortfolioPage — Pct and Ratio are not the same unit', () => {
 });
 
 describe('MfPortfolioPage — empty portfolio', () => {
-  it('says there is nothing to total rather than implying a failed measurement', async () => {
-    await renderPage(emptyFixture());
-    expect(screen.getByText('No mutual fund holdings in this view')).toBeTruthy();
-    expect(screen.getByText(/not because a figure could not be measured/i)).toBeTruthy();
-  });
-
-  it('still renders every section rather than hiding the ones with no data', async () => {
-    await renderPage(emptyFixture());
-    // A section that vanishes reads as a section with nothing wrong in it.
-    expect(screen.getByTestId('mf-overlap')).toBeTruthy();
-    expect(screen.getByTestId('mf-look-through')).toBeTruthy();
-    expect(screen.getByTestId('mf-cost')).toBeTruthy();
-    expect(screen.getByTestId('mf-tax')).toBeTruthy();
+  it('shows one short empty state with a way back, not a wall of empty sections', async () => {
+    portfolioMock.mockResolvedValue(emptyFixture());
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/mutual-funds/analysis']}>
+          <Routes>
+            <Route path="/mutual-funds/analysis" element={<MfPortfolioPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('No mutual funds to analyse yet')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /mutual funds/i }).getAttribute('href')).toBe('/mutual-funds');
+    expect(screen.queryByTestId('mf-overlap')).toBeNull();
+    expect(screen.queryByTestId('mf-portfolio-totals')).toBeNull();
   });
 });
 
@@ -331,7 +334,6 @@ describe('MfPortfolioPage — entitlement gate', () => {
 describe('MfPortfolioPage — a zero never stands in for an unknown', () => {
   const states: Array<[string, () => MfPortfolioAnalysisDto]> = [
     ['populated', populatedFixture],
-    ['empty', emptyFixture],
     ['partial scope', partialScopeFixture],
     ['null TER', nullTerFixture],
     ['funds without holdings', fundsWithoutHoldingsFixture],
