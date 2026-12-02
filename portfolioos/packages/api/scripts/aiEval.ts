@@ -1,0 +1,260 @@
+/**
+ * AI assistant evaluation loop.
+ *
+ *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts                       # estimate only
+ *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --confirm-spend [--label baseline] [--model M]
+ *       [--tag funds] [--id passive-income] [--concurrency 3]
+ *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --compare docs/ai/eval/a.json docs/ai/eval/b.json
+ *
+ * Each scenario in test/fixtures/ai-eval/scenarios.json (synthetic client,
+ * canned tool results) runs through the production system prompt, user-turn
+ * layout and tool loop, with the tools stubbed from the scenario — so no
+ * database, and every run sees identical data. Answers are scored by the
+ * deterministic rubric (src/ai/eval/rubric.ts) plus each scenario's own
+ * expectations, and written to docs/ai/eval/<date>-<label>.{json,md}.
+ *
+ * It calls the real model, so it costs money and refuses without --confirm-spend.
+ * --compare needs no key: it diffs two saved reports (regressions, fixes,
+ * per-check deltas) so every prompt / model / tool change is an A/B on the
+ * same scenarios.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  buildReport,
+  compareReports,
+  scoreScenario,
+  type EvalReport,
+  type Scenario,
+  type ScenarioResult,
+  type ScenarioRun,
+} from '../src/ai/eval/scenario.js';
+
+const EST_USD_PER_SCENARIO = 0.03;
+
+function arg(argv: string[], name: string): string | undefined {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv[i + 1] : undefined;
+}
+
+export function loadScenarios(argv: string[]): Scenario[] {
+  let all = JSON.parse(
+    readFileSync(fileURLToPath(new URL('../test/fixtures/ai-eval/scenarios.json', import.meta.url)), 'utf8'),
+  ) as Scenario[];
+  const tag = arg(argv, 'tag');
+  if (tag) all = all.filter((s) => s.tags.includes(tag));
+  const id = arg(argv, 'id');
+  if (id) all = all.filter((s) => s.id === id);
+  return all;
+}
+
+const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
+
+export function reportMarkdown(r: EvalReport, costUsd: number): string {
+  const lines = [
+    `# AI assistant eval — ${r.label} (${r.model}, ${r.date})`,
+    '',
+    `- Scenarios fully passing: ${r.okCount} / ${r.scenarios}. Mean check score: ${pct(r.meanScore)}.`,
+    `- Avg latency ${r.avgLatencyMs} ms, avg model calls ${r.avgRounds}, approx cost $${costUsd.toFixed(2)}.`,
+    '',
+    '## By rubric check',
+    '',
+    '| Check | Pass |',
+    '| --- | --- |',
+    ...Object.entries(r.byCheck).map(([k, v]) => `| ${k} | ${v.pass} / ${v.n} |`),
+    '',
+    '## By tag',
+    '',
+    '| Tag | Fully passing |',
+    '| --- | --- |',
+    ...Object.entries(r.byTag).map(([k, v]) => `| ${k} | ${v.ok} / ${v.n} |`),
+    '',
+    '## Failures',
+    '',
+  ];
+  for (const s of r.results.filter((x) => !x.ok)) {
+    const fails = [...s.rubric.checks, ...s.expectations].filter((c) => !c.pass);
+    lines.push(
+      `### ${s.id}`,
+      '',
+      ...fails.flatMap((c) => c.details.map((d) => `- ${c.id}: ${d}`)),
+      '',
+      `> ${s.run.answer.replace(/\n+/g, ' ').slice(0, 400)}`,
+      '',
+    );
+  }
+  return lines.join('\n');
+}
+
+async function runScenarios(
+  argv: string[],
+  scenarios: Scenario[],
+): Promise<{ results: ScenarioResult[]; model: string; costUsd: number }> {
+  // Loaded only after the spend guard, so the estimate and --compare need no API key.
+  const { default: Anthropic } = await import('@anthropic-ai/sdk');
+  const { env } = await import('../src/config/env.js');
+  const { ANTHROPIC_CLIENT_OPTIONS } = await import('../src/lib/anthropicOptions.js');
+  const { AI_ASSISTANT_SYSTEM_PROMPT } = await import('../src/ai/systemPrompt.js');
+  const { ADVISOR_TOOLS, runAdvisorTool } = await import('../src/ai/advisorTools.js');
+  const { buildUserTurn, runAdvisorTurn, parseResponseForCard } = await import('../src/ai/claudeClient.js');
+  const { knowledgeForTurn } = await import('../src/ai/knowledge/search.js');
+  const { classifyQuery } = await import('../src/ai/queryClassifier.js');
+
+  if (!env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set.');
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...ANTHROPIC_CLIENT_OPTIONS });
+  const model = arg(argv, 'model') ?? env.LLM_ASSISTANT_MODEL;
+  const system = [
+    { type: 'text' as const, text: AI_ASSISTANT_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' as const } },
+  ];
+  const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+
+  const runOne = async (s: Scenario): Promise<ScenarioRun> => {
+    const classified = classifyQuery(s.question);
+    const userTurn = buildUserTurn(
+      s.question,
+      {
+        queryIntent: classified.intent,
+        userQuery: s.question,
+        userProfile: {},
+        relevantData: {},
+        scope: { kind: 'personal', familyId: null, role: null, readableUserIds: [] },
+        formattingHints: { currency: 'INR', numberFormat: 'indian', responseLength: 'medium' },
+      },
+      { factsText: s.factsText, facts: null, financialYear: '2026-27', knowledge: knowledgeForTurn(s.question) },
+    );
+    const toolResults: Record<string, unknown> = {};
+    const started = Date.now();
+    const turn = runAdvisorTurn({
+      client: client as unknown as Parameters<typeof runAdvisorTurn>[0]['client'],
+      model,
+      system,
+      tools: ADVISOR_TOOLS,
+      messages: [...(s.history ?? []), { role: 'user' as const, content: userTurn }],
+      maxRounds: 3,
+      execTool: async (name, input) => {
+        if (name === 'search_knowledge') {
+          const out = await runAdvisorTool(name, input, { userId: 'ai-eval', facts: null, financialYear: '2026-27' });
+          toolResults[name] = out.result;
+          return out;
+        }
+        if (name in s.tools) {
+          toolResults[name] = s.tools[name];
+          return { ok: true, result: s.tools[name] };
+        }
+        return { ok: false, result: { error: 'This tool has no data in this scenario.' } };
+      },
+    });
+    let step = await turn.next();
+    while (!step.done) step = await turn.next();
+    const r = step.value;
+    tokens.input += r.usage.inputTokens;
+    tokens.output += r.usage.outputTokens;
+    tokens.cacheRead += r.usage.cacheReadTokens;
+    tokens.cacheWrite += r.usage.cacheWriteTokens;
+    const { cleanText, card } = parseResponseForCard(r.fullText);
+    return {
+      answer: cleanText,
+      rawText: r.fullText,
+      card: card as ScenarioRun['card'],
+      toolsCalled: r.toolCalls.map((c) => c.name),
+      toolResults,
+      rounds: r.rounds,
+      latencyMs: Date.now() - started,
+      tokens: {
+        input: r.usage.inputTokens,
+        output: r.usage.outputTokens,
+        cacheRead: r.usage.cacheReadTokens,
+        cacheWrite: r.usage.cacheWriteTokens,
+      },
+    };
+  };
+
+  const results: ScenarioResult[] = [];
+  let next = 0;
+  let done = 0;
+  const worker = async () => {
+    while (next < scenarios.length) {
+      const s = scenarios[next++]!;
+      let result: ScenarioResult;
+      try {
+        result = scoreScenario(s, await runOne(s));
+      } catch (err) {
+        // A failed call is a failed scenario, not a crashed run.
+        const message = err instanceof Error ? err.message : String(err);
+        result = scoreScenario(s, {
+          answer: `[error] ${message}`,
+          rawText: '',
+          card: null,
+          toolsCalled: [],
+          toolResults: {},
+          rounds: 0,
+          latencyMs: 0,
+          tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+        });
+        result.ok = false;
+        result.expectations.push({ id: 'expectation', pass: false, details: [`run failed: ${message}`] });
+      }
+      results.push(result);
+      console.log(`[${++done}/${scenarios.length}] ${s.id} ${result.ok ? 'ok' : 'FAIL'} (${result.passed}/${result.total})`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Number(arg(argv, 'concurrency') ?? 3)) }, worker));
+  results.sort((a, b) => scenarios.findIndex((s) => s.id === a.id) - scenarios.findIndex((s) => s.id === b.id));
+  const costUsd = (tokens.input * 3 + tokens.output * 15 + tokens.cacheRead * 0.3 + tokens.cacheWrite * 3.75) / 1_000_000;
+  return { results, model, costUsd };
+}
+
+/** Returns the process exit code: 0 done, 2 refused (no --confirm-spend), 1 bad input, 3 regressions found. */
+export async function main(argv: string[]): Promise<number> {
+  const cmp = argv.indexOf('--compare');
+  if (cmp >= 0) {
+    const [a, b] = [argv[cmp + 1], argv[cmp + 2]];
+    if (!a || !b) {
+      console.error('Usage: --compare <before.json> <after.json>');
+      return 1;
+    }
+    const before = JSON.parse(readFileSync(a, 'utf8')) as EvalReport;
+    const after = JSON.parse(readFileSync(b, 'utf8')) as EvalReport;
+    const c = compareReports(before, after);
+    console.log(
+      `Mean score ${pct(before.meanScore)} → ${pct(after.meanScore)} (${c.meanScoreDelta >= 0 ? '+' : ''}${pct(c.meanScoreDelta)})`,
+    );
+    console.log(`Fully passing ${before.okCount} → ${after.okCount}`);
+    console.log(`Regressions: ${c.regressions.join(', ') || 'none'}`);
+    console.log(`Fixes: ${c.fixes.join(', ') || 'none'}`);
+    for (const [k, v] of Object.entries(c.checkDeltas)) if (v !== 0) console.log(`  ${k}: ${v > 0 ? '+' : ''}${pct(v)}`);
+    return c.regressions.length > 0 ? 3 : 0;
+  }
+
+  const scenarios = loadScenarios(argv);
+  if (!argv.includes('--confirm-spend')) {
+    console.log(
+      `${scenarios.length} scenarios, estimated cost about $${(scenarios.length * EST_USD_PER_SCENARIO).toFixed(2)} on the assistant model.\n` +
+        'This calls the real model. Re-run with --confirm-spend to go ahead.',
+    );
+    return 2;
+  }
+  const { results, model, costUsd } = await runScenarios(argv, scenarios);
+  const date = new Date().toISOString().slice(0, 10);
+  const label = arg(argv, 'label') ?? 'run';
+  const report = buildReport(label, model, date, results);
+  const outDir = fileURLToPath(new URL('../../../../docs/ai/eval/', import.meta.url));
+  mkdirSync(outDir, { recursive: true });
+  const stem = `${date}-${label}-${model}`;
+  writeFileSync(`${outDir}${stem}.json`, `${JSON.stringify({ ...report, costUsd }, null, 2)}\n`);
+  writeFileSync(`${outDir}${stem}.md`, reportMarkdown(report, costUsd));
+  console.log(`\n${report.okCount}/${report.scenarios} fully passing; mean ${pct(report.meanScore)}; ~$${costUsd.toFixed(2)}`);
+  console.log(`Report: docs/ai/eval/${stem}.md`);
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2))
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((err: unknown) => {
+      console.error(err);
+      process.exitCode = 1;
+    });
+}

@@ -134,9 +134,21 @@ export interface AdvisorTurnParams {
   execTool: (name: string, input: unknown) => Promise<ToolOutcome>;
 }
 
+/** One tool call within a turn, kept so a turn can be scored and replayed. */
+export interface ToolCallTrace {
+  name: string;
+  input: unknown;
+  ok: boolean;
+  result: unknown;
+}
+
 export interface AdvisorTurnResult {
   fullText: string;
   toolsUsed: string[];
+  /** Every call in order, with its result — the evidence the answer was built on. */
+  toolCalls: ToolCallTrace[];
+  /** Model calls made (tool rounds + the final answer). */
+  rounds: number;
   usage: TurnUsage;
   /** Why the last call stopped — kept for the advice record and for logs. */
   stopReason: string | null;
@@ -177,6 +189,7 @@ function textDelta(event: unknown): string | null {
 export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<string, AdvisorTurnResult> {
   const messages = [...p.messages];
   const toolsUsed = new Set<string>();
+  const toolCalls: ToolCallTrace[] = [];
   const usage: TurnUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
   let fullText = '';
 
@@ -220,7 +233,7 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
         fullText = fallback;
         yield fallback;
       }
-      return { fullText, toolsUsed: [...toolsUsed], usage, stopReason: final.stop_reason };
+      return { fullText, toolsUsed: [...toolsUsed], toolCalls, rounds: round + 1, usage, stopReason: final.stop_reason };
     }
 
     messages.push({ role: 'assistant', content: final.content as Anthropic.ContentBlockParam[] });
@@ -228,6 +241,7 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
     for (const call of calls) {
       toolsUsed.add(call.name);
       const out = await p.execTool(call.name, call.input);
+      toolCalls.push({ name: call.name, input: call.input, ok: out.ok, result: out.result });
       results.push({
         type: 'tool_result',
         tool_use_id: call.id,
@@ -301,7 +315,25 @@ export interface StreamResult {
   costInr: string;
   model: string;
   toolsUsed: string[];
+  /** Tool calls with inputs and results, size-capped — see capTrace. */
+  toolCalls: ToolCallTrace[];
+  rounds: number;
+  /** Wall-clock for the whole turn, tool time included. */
+  latencyMs: number;
+  stopReason: string | null;
   knowledgeIds: string[];
+}
+
+const TRACE_RESULT_CHARS = 6000;
+
+/** Keeps a stored trace bounded: an oversized tool result is cut, not dropped, and says so. */
+export function capTrace(calls: ToolCallTrace[]): ToolCallTrace[] {
+  return calls.map((c) => {
+    const json = JSON.stringify(c.result ?? null);
+    return json.length <= TRACE_RESULT_CHARS
+      ? c
+      : { ...c, result: { truncated: true, preview: json.slice(0, TRACE_RESULT_CHARS) } };
+  });
 }
 
 /**
@@ -340,6 +372,7 @@ export async function* streamAssistantResponse(
     riskProfileSavedThisConversation: advisor.facts?.riskProfile?.category != null,
   };
   let usage: TurnUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
+  const startedAt = Date.now();
 
   try {
     const turn = runAdvisorTurn({
@@ -356,7 +389,7 @@ export async function* streamAssistantResponse(
       yield step.value;
       step = await turn.next();
     }
-    const { fullText, toolsUsed } = step.value;
+    const { fullText, toolsUsed, toolCalls, rounds, stopReason } = step.value;
     usage = step.value.usage;
 
     const costInr = estimateCostInr(usage, fx);
@@ -379,6 +412,10 @@ export async function* streamAssistantResponse(
         costInr: costInr.toFixed(4),
         model,
         toolsUsed,
+        toolCalls: capTrace(toolCalls),
+        rounds,
+        latencyMs: Date.now() - startedAt,
+        stopReason,
         knowledgeIds,
       });
     }

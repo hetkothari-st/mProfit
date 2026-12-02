@@ -163,6 +163,13 @@ What exists:
 
 What is not measured: numeric faithfulness (does the answer quote the tool's figure?), tool-selection correctness, hallucinated-fund rate, refusal correctness on hard rules, classifier accuracy on real queries, retrieval hit-rate of BM25, real-user answer quality. The exam also tests *knowledge* with no client facts; it says little about personalised advice quality.
 
+### 14.1 Eval loop (added 2026-12-02)
+
+- **Turn trace.** Every stored answer now carries `contextSnapshot.advisor.trace`: tool calls with inputs and (size-capped) results, model rounds, latency, stop reason, tokens, cost.
+- **Rubric** (`src/ai/eval/rubric.ts`, deterministic, no model): every ₹ figure traces to facts/context/tool results; fund names only from `get_recommended_funds`; no promises or forecasts; compliance line once on advice and absent on plain answers; one card with traceable figures; "direct plan" wording; length.
+- **Scenarios** (`test/fixtures/ai-eval/scenarios.json`, 17 synthetic clients with canned tool results): planning, panic, concentration, fund pick/fallback/client-named fund, forecast refusal, definition, risk profiling, insurance, tax on sale, missing data, off-topic, legal.
+- **Runner** `scripts/aiEval.ts`: runs the production prompt and tool loop against the scenarios with stubbed tools, writes `docs/ai/eval/<date>-<label>-<model>.{json,md}`; `--compare a.json b.json` lists regressions, fixes and per-check deltas. Costs money, so it needs `--confirm-spend`.
+
 ## 15. Strengths
 
 - Numbers from deterministic services/tools, not the model.
