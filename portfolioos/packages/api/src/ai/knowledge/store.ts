@@ -16,6 +16,7 @@
  */
 import { KNOWLEDGE_LIBRARY, type KnowledgeEntry, type KnowledgeSource } from './library.js';
 import { credit, searchKnowledge } from './search.js';
+import { freshnessOf } from './freshness.js';
 
 export type SourceKind = KnowledgeSource['kind'];
 
@@ -48,6 +49,8 @@ export interface SearchResult {
   /** The start of the passage — enough to judge relevance; read_library gives the rest. */
   snippet: string;
   asOf: string | null;
+  /** True when the rule is a year or more past its as-of month: say it may have changed. */
+  stale: boolean;
   score: number;
 }
 
@@ -59,6 +62,8 @@ export interface EntryView {
   principle: string;
   inPractice: string | null;
   asOf: string | null;
+  stale: boolean;
+  ageMonths: number | null;
   topics: string[];
   supersededBy: string | null;
   /** Neighbours within the same source, for reading on. */
@@ -187,6 +192,7 @@ export function createMemoryStore(library: readonly KnowledgeEntry[] = KNOWLEDGE
         title: e.title,
         snippet: snippet(e.principle),
         asOf: e.asOf ?? null,
+        stale: freshnessOf(e).stale,
         score: Math.round(score * 10) / 10,
       }));
     },
@@ -206,6 +212,8 @@ export function createMemoryStore(library: readonly KnowledgeEntry[] = KNOWLEDGE
         principle: e.principle,
         inPractice: e.inPractice ?? null,
         asOf: e.asOf ?? null,
+        stale: freshnessOf(e).stale,
+        ageMonths: freshnessOf(e).ageMonths,
         topics: [...e.topics],
         supersededBy: e.supersededBy ?? null,
         previous: ref(siblings[i - 1]),

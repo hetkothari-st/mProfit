@@ -10,10 +10,9 @@
  * under this package, which is git-ignored: this repository is public and
  * these are real clients' conversations, so nothing here is ever committed.
  *
- * The file is a worklist, not scenarios. A scenario needs a *synthetic* client
- * (facts and canned tool results); a reviewer reads each rated answer, decides
- * what went wrong, and writes a scenario in test/fixtures/ai-eval/scenarios.json
- * that reproduces the question on invented numbers.
+ * This is only for reading the feedback. Nothing needs doing by hand: the eval
+ * runner turns rated questions into scenarios itself (`aiEval.ts --from-feedback`,
+ * src/ai/eval/feedbackScenarios.ts), straight from the database.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

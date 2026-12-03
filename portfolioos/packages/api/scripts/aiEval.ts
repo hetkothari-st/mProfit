@@ -3,6 +3,7 @@
  *
  *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts                       # estimate only
  *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --confirm-spend [--label baseline] [--model REF] [--router-config cfg.json [--route]]
+ *       [--from-feedback [--since 2026-12-01]]   # also replay clients' rated questions; report stays in .local/
  *       [--tag funds] [--id passive-income] [--concurrency 3]
  *   pnpm --filter @everypaisa/api exec tsx scripts/aiEval.ts --compare docs/ai/eval/a.json docs/ai/eval/b.json
  *
@@ -20,6 +21,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildFeedbackScenarios, personaFrom } from '../src/ai/eval/feedbackScenarios.js';
 import {
   buildReport,
   compareReports,
@@ -46,6 +48,42 @@ export function loadScenarios(argv: string[]): Scenario[] {
   const id = arg(argv, 'id');
   if (id) all = all.filter((s) => s.id === id);
   return all;
+}
+
+/**
+ * --from-feedback: add a scenario for every replayable question clients have
+ * rated, straight from the database. Nothing to export, review or write by hand.
+ */
+async function feedbackScenarios(argv: string[], base: Scenario[]): Promise<Scenario[]> {
+  const { prisma } = await import('../src/lib/prisma.js');
+  const { runAsSystem } = await import('../src/lib/requestContext.js');
+  const { toItem } = await import('./aiFeedbackExport.js');
+  const since = arg(argv, 'since') ? new Date(arg(argv, 'since')!) : null;
+  try {
+    const rows = await runAsSystem(() =>
+      prisma.aiConversation.findMany({
+        where: { role: 'ASSISTANT', feedbackRating: { not: null }, ...(since ? { feedbackAt: { gte: since } } : {}) },
+        orderBy: { feedbackAt: 'desc' },
+        take: 500,
+      }),
+    );
+    const items = [];
+    for (const r of rows) {
+      const q = await runAsSystem(() =>
+        prisma.aiConversation.findFirst({
+          where: { sessionId: r.sessionId, role: 'USER', createdAt: { lt: r.createdAt } },
+          orderBy: { createdAt: 'desc' },
+          select: { content: true },
+        }),
+      );
+      items.push(toItem(r, q?.content ?? ''));
+    }
+    const built = buildFeedbackScenarios(items, personaFrom(base), base);
+    console.log(`${rows.length} rated answers → ${built.length} replayable scenarios`);
+    return built;
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
@@ -248,7 +286,9 @@ export async function main(argv: string[]): Promise<number> {
     return c.regressions.length > 0 ? 3 : 0;
   }
 
-  const scenarios = loadScenarios(argv);
+  let scenarios = loadScenarios(argv);
+  const fromFeedback = argv.includes('--from-feedback');
+  if (fromFeedback) scenarios = [...scenarios, ...(await feedbackScenarios(argv, loadScenarios([])))];
   if (!argv.includes('--confirm-spend')) {
     console.log(
       `${scenarios.length} scenarios, estimated cost about $${(scenarios.length * EST_USD_PER_SCENARIO).toFixed(2)} on the assistant model.\n` +
@@ -260,13 +300,16 @@ export async function main(argv: string[]): Promise<number> {
   const date = new Date().toISOString().slice(0, 10);
   const label = arg(argv, 'label') ?? 'run';
   const report = buildReport(label, model, date, results);
-  const outDir = fileURLToPath(new URL('../../../../docs/ai/eval/', import.meta.url));
+  // Feedback-derived reports echo real clients' questions, so they stay in the git-ignored .local/.
+  const outDir = fromFeedback
+    ? fileURLToPath(new URL('../.local/ai-eval/', import.meta.url))
+    : fileURLToPath(new URL('../../../../docs/ai/eval/', import.meta.url));
   mkdirSync(outDir, { recursive: true });
   const stem = `${date}-${label}-${model}`;
   writeFileSync(`${outDir}${stem}.json`, `${JSON.stringify({ ...report, costUsd }, null, 2)}\n`);
   writeFileSync(`${outDir}${stem}.md`, reportMarkdown(report, costUsd));
   console.log(`\n${report.okCount}/${report.scenarios} fully passing; mean ${pct(report.meanScore)}; ~$${costUsd.toFixed(2)}`);
-  console.log(`Report: docs/ai/eval/${stem}.md`);
+  console.log(`Report: ${fromFeedback ? '.local/ai-eval' : 'docs/ai/eval'}/${stem}.md`);
   return 0;
 }
 
