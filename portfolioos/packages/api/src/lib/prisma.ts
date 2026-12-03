@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { env } from '../config/env.js';
+import { withPoolParams } from './dbPool.js';
 import {
   getCurrentUserId,
   isSystemContext,
@@ -341,6 +342,11 @@ export const USER_SCOPED_MODELS: ReadonlySet<string> = new Set([
 const basePrisma =
   globalForPrisma.basePrisma ??
   new PrismaClient({
+    datasourceUrl: withPoolParams(env.DATABASE_URL, {
+      role: env.PROCESS_ROLE,
+      poolSize: env.DB_POOL_SIZE,
+      poolTimeoutS: env.DB_POOL_TIMEOUT_S,
+    }),
     log:
       env.NODE_ENV === 'development'
         ? ['warn', 'error']
