@@ -152,4 +152,40 @@ export const SEBI_IA: KnowledgeEntry[] = [
     topics: ['regulation'],
     keywords: ['register as investment adviser', 'RIA qualification', 'NISM X-A X-B requirement', 'part time investment adviser', '300 clients non individual', 'adviser deposit', 'who needs SEBI registration'],
   },
+  {
+    id: 'sebi-ia-paia-certification',
+    title: 'A lighter NISM exam for sales and non-core adviser staff',
+    principle:
+      'SEBI’s circular of 24 June 2026 splits the certification for persons associated with investment advice. Staff who perform only sales and other non-core services — in contact with clients but not involved in the advice itself, such as sales staff and relationship managers — sit the new NISM Series XXV-B examination. Everyone else associated with advice still needs NISM Series X-A and X-B. Staff who already hold X-A and X-B need XXV-B only before their current certificates expire. It took effect immediately.',
+    inPractice:
+      'A relationship manager who only onboards clients may qualify through XXV-B; anyone who shapes or explains the advice still needs X-A and X-B.',
+    source: { kind: 'LAW', instrument: 'SEBI circular on certification of persons associated with investment advice', ref: 'paras 3–6', date: '2026-06-24' },
+    asOf: '2026-06',
+    topics: ['regulation'],
+    keywords: ['XXV-B', 'PAIA', 'sales staff certification', 'relationship manager NISM', 'persons associated with investment advice', 'lighter certification', 'X-A X-B who needs'],
+  },
+  {
+    id: 'sebi-ia-parrva-enrolment',
+    title: 'Quoting past performance needs a verification agency',
+    principle:
+      'An adviser or research analyst who wants to give clients, or prospects, certified past performance data must enrol with a Past Risk and Return Verification Agency (PaRRVA). The agency began operating on 4 May 2026. SEBI first required enrolment by 3 August 2026 and, by its circular of 3 August 2026, extended that deadline to 3 September 2026. Without enrolment an adviser cannot communicate certified past performance data to clients.',
+    inPractice:
+      'A track-record page or chat claim about past advice must come from verified data of an enrolled adviser; an unverified "our picks returned X%" breaks the advertising rule.',
+    source: { kind: 'LAW', instrument: 'SEBI circulars on PaRRVA enrolment for advisers and research analysts', ref: 'circulars of 30 Oct 2025, 29 Apr 2026, 3 Aug 2026', date: '2026-08-03' },
+    asOf: '2026-08',
+    topics: ['regulation', 'performance'],
+    keywords: ['PaRRVA', 'past performance', 'track record', 'verified returns', 'adviser claims returns', 'past risk and return verification', 'enrol PaRRVA deadline'],
+  },
+  {
+    id: 'sebi-ia-social-media-disclosure',
+    title: 'Registered name and number on social media',
+    principle:
+      'SEBI’s circular of 26 February 2026 requires regulated entities, advisers included, and their agents to show their SEBI-registered name and registration number prominently on the home page of each social media handle and at the start of every video or piece of securities-market content they post. It covers public and closed groups on platforms such as YouTube, Instagram, Facebook, WhatsApp, X, LinkedIn, Telegram and Reddit. The aim is that an investor can tell registered voices from unregistered ones.',
+    inPractice:
+      'An adviser’s WhatsApp channel or YouTube page without its registration number up front is out of line.',
+    source: { kind: 'LAW', instrument: 'SEBI circular on disclosure of registered name and number on social media', ref: 'paras 3–4', date: '2026-02-26' },
+    asOf: '2026-02',
+    topics: ['regulation'],
+    keywords: ['social media adviser', 'finfluencer', 'registration number', 'youtube adviser', 'whatsapp channel', 'disclose SEBI registration', 'registered name social media'],
+  },
 ];
