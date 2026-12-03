@@ -7,7 +7,7 @@ import { isLapseRisk } from '../insurance/insurance.service.js';
 import { loanPosition, OUTSTANDING_LOAN_STATUSES, type StoredLoan } from '../loans/loans.service.js';
 import { outstandingLoansGiven } from '../loans/loansGiven.service.js';
 import { computeCardSummary } from '../banking/creditCards.service.js';
-import { getEffectiveScope, type EffectiveScope } from '../family/familyScope.service.js';
+import { getEffectiveScope } from '../family/familyScope.service.js';
 import { runAsUser } from '../../lib/requestContext.js';
 import { plateOf } from '../security/piiAtRest.service.js';
 import {

@@ -17,11 +17,9 @@ import {
   ResponsiveContainer,
   CartesianGrid,
   Legend,
-  Cell,
 } from 'recharts';
 import { CHART_COLORS, colorFor } from '@/pages/analytics/chartColors';
 import {
-  asArray,
   asNumber,
   asString,
   fmtDate,

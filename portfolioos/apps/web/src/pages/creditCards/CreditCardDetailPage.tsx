@@ -8,7 +8,6 @@ import {
   Trash2,
   CheckCircle2,
   Loader2,
-  CreditCard,
 } from 'lucide-react';
 import { Decimal, formatINR, formatDateIST } from '@everypaisa/shared';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -28,7 +27,6 @@ import { DateInput } from '@/components/ui/date-input';
 import {
   creditCardsApi,
   type CreditCardDTO,
-  type CreditCardStatementDTO,
   type AddStatementInput,
   type MarkStatementPaidInput,
 } from '@/api/creditCards.api';

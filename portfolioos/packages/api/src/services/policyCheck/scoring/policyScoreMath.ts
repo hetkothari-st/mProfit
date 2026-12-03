@@ -31,7 +31,7 @@ import { Decimal } from '@everypaisa/shared';
 import type { PolicyAnalysisFacts } from '../types.js';
 import { composeScore, type PillarResult } from './composeScore.js';
 import type { PolicyFindingDTO } from '@everypaisa/shared';
-import type { PolicyScoreSnapshot, PolicyPillarScore } from '@everypaisa/shared';
+import type { PolicyScoreSnapshot } from '@everypaisa/shared';
 
 // ---------------------------------------------------------------------------
 // Pillar weight tables (data, not code)

@@ -26,7 +26,6 @@ import { env } from '../../config/env.js';
 import { sendEmail } from '../notifications/email.service.js';
 import { sendSms } from '../notifications/sms.service.js';
 import {
-  getEmailConfigForUser,
   getUserPaymentInstructions,
 } from '../notifications/config.service.js';
 import { sendViaGmailApi, getGmailSendAccount } from '../notifications/gmailSender.service.js';

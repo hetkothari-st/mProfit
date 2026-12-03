@@ -1,5 +1,5 @@
 import { Decimal, toDecimal, xirr } from '@everypaisa/shared';
-import type { AssetClass, Prisma, Transaction, TransactionType } from '@prisma/client';
+import type { AssetClass, Prisma, Transaction } from '@prisma/client';
 import { prisma } from '../../lib/prisma.js';
 import { routePriceLookup } from '../../priceFeeds/router.service.js';
 import { spanDays, isXirrReliable } from './xirr.reliability.js';
