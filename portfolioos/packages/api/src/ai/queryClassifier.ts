@@ -13,6 +13,8 @@
  *   - `GENERAL` catches anything unmatched.
  */
 
+import { HINGLISH_KEYWORDS as HK, hasHinglish } from './hinglish.js';
+
 export enum QueryIntent {
   XIRR_QUERY = 'xirr_query',
   TAX_DRAG = 'tax_drag',
@@ -49,6 +51,9 @@ function extractAmount(text: string): number | null {
   if (lakh) return Math.round(parseFloat(lakh[1]!) * 100_000);
   const cr = text.match(/(\d+(?:\.\d+)?)\s*(?:crore|cr)/);
   if (cr) return Math.round(parseFloat(cr[1]!) * 10_000_000);
+  // Hindi: "50 hazaar" / "50 hazar" / "५० हजार" style with Latin digits.
+  const hazaar = text.match(/(\d+(?:\.\d+)?)\s*(?:hazaar|hazar|हजार|हज़ार)/);
+  if (hazaar) return Math.round(parseFloat(hazaar[1]!) * 1_000);
   // Shorthand "5k".
   const kShort = text.match(/(\d+(?:\.\d+)?)\s*k\b/);
   if (kShort) return Math.round(parseFloat(kShort[1]!) * 1_000);
@@ -296,7 +301,7 @@ const NOT_INSURANCE = /\b(at a premium|(?:monetary|rbi|repo|fiscal|government|in
 
 function isInsuranceQuery(text: string): boolean {
   const t = text.replace(NOT_INSURANCE, ' ');
-  return INSURANCE_TERMS.test(t) || hasAny(t, INSURANCE_CLAIM_PHRASES);
+  return INSURANCE_TERMS.test(t) || hasAny(t, INSURANCE_CLAIM_PHRASES) || hasHinglish(t, HK.insurance);
 }
 
 export function classifyQuery(userMessage: string): ClassifiedQuery {
@@ -306,7 +311,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
   const period = extractPeriod(text);
 
   // WHAT_IF wins early — it may share keywords with other intents.
-  if (hasAny(text, WHAT_IF_KEYWORDS)) {
+  if (hasAny(text, WHAT_IF_KEYWORDS) || hasHinglish(text, HK.whatIf)) {
     return {
       intent: QueryIntent.WHAT_IF,
       entity: extractEntityAfterPreposition(text),
@@ -316,7 +321,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, XIRR_KEYWORDS)) {
+  if (hasAny(text, XIRR_KEYWORDS) || hasHinglish(text, HK.xirr)) {
     return {
       intent: QueryIntent.XIRR_QUERY,
       entity: extractEntityAfterPreposition(text),
@@ -326,7 +331,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, TAX_KEYWORDS)) {
+  if (hasAny(text, TAX_KEYWORDS) || hasHinglish(text, HK.tax)) {
     return {
       intent: QueryIntent.TAX_DRAG,
       entity: extractEntityAfterPreposition(text),
@@ -349,7 +354,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, DEBT_KEYWORDS)) {
+  if (hasAny(text, DEBT_KEYWORDS) || hasHinglish(text, HK.debt)) {
     return {
       intent: QueryIntent.DEBT_ANALYSIS,
       entity: null,
@@ -359,7 +364,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, BENCHMARK_KEYWORDS)) {
+  if (hasAny(text, BENCHMARK_KEYWORDS) || hasHinglish(text, HK.benchmark)) {
     return {
       intent: QueryIntent.BENCHMARK_COMPARE,
       entity: null,
@@ -369,7 +374,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, ALLOCATION_KEYWORDS)) {
+  if (hasAny(text, ALLOCATION_KEYWORDS) || hasHinglish(text, HK.allocation)) {
     const sector = detectSector(text);
     return {
       intent: QueryIntent.ALLOCATION_CHECK,
@@ -380,7 +385,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, GOAL_KEYWORDS)) {
+  if (hasAny(text, GOAL_KEYWORDS) || hasHinglish(text, HK.goal)) {
     return {
       intent: QueryIntent.GOAL_PROJECTION,
       entity: extractEntityAfterPreposition(text),
@@ -390,7 +395,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, NET_WORTH_KEYWORDS)) {
+  if (hasAny(text, NET_WORTH_KEYWORDS) || hasHinglish(text, HK.netWorth)) {
     return {
       intent: QueryIntent.NET_WORTH_COMPARE,
       entity: null,
@@ -400,7 +405,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, REBALANCE_KEYWORDS)) {
+  if (hasAny(text, REBALANCE_KEYWORDS) || hasHinglish(text, HK.rebalance)) {
     return {
       intent: QueryIntent.REBALANCE_ADVICE,
       entity: null,
@@ -410,7 +415,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, HEALTH_KEYWORDS)) {
+  if (hasAny(text, HEALTH_KEYWORDS) || hasHinglish(text, HK.health)) {
     return {
       intent: QueryIntent.PORTFOLIO_HEALTH,
       entity: null,
@@ -420,7 +425,7 @@ export function classifyQuery(userMessage: string): ClassifiedQuery {
     };
   }
 
-  if (hasAny(text, HOLDING_DETAIL_KEYWORDS)) {
+  if (hasAny(text, HOLDING_DETAIL_KEYWORDS) || hasHinglish(text, HK.holding)) {
     return {
       intent: QueryIntent.HOLDING_DETAIL,
       entity: extractEntityAfterPreposition(text),

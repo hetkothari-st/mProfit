@@ -17,6 +17,14 @@
  * scenarios in test/fixtures/ai-eval, not by feel.
  */
 import { QueryIntent, type ClassifiedQuery } from '../queryClassifier.js';
+import {
+  HINGLISH_ADVICE_RE,
+  HINGLISH_DEFINITION_RE,
+  HINGLISH_EMOTION_RE,
+  HINGLISH_FORECAST_RE,
+  HINGLISH_PLANNING_RE,
+  HINGLISH_RULE_RE,
+} from '../hinglish.js';
 import { TIERS, type Tier } from './types.js';
 import type { ModelSpec, RouterConfig } from './registry.js';
 
@@ -66,12 +74,12 @@ const DEEP_MIN_CHARS = 400;
 export function decideTier(s: RouteSignals): TierDecision {
   const text = s.query.originalQuery.trim();
   const reasons: string[] = [];
-  const advice = ADVICE_RE.test(text);
-  const emotion = EMOTION_RE.test(text);
-  const planning = PLANNING_RE.test(text);
-  const forecast = FORECAST_RE.test(text);
-  const definition = DEFINITION_RE.test(text);
-  const rule = RULE_RE.test(text);
+  const advice = ADVICE_RE.test(text) || HINGLISH_ADVICE_RE.test(text);
+  const emotion = EMOTION_RE.test(text) || HINGLISH_EMOTION_RE.test(text);
+  const planning = PLANNING_RE.test(text) || HINGLISH_PLANNING_RE.test(text);
+  const forecast = FORECAST_RE.test(text) || HINGLISH_FORECAST_RE.test(text);
+  const definition = DEFINITION_RE.test(text) || HINGLISH_DEFINITION_RE.test(text);
+  const rule = RULE_RE.test(text) || HINGLISH_RULE_RE.test(text);
   if (rule) reasons.push('turns on an exact rule or rate');
 
   if (advice) reasons.push('asks for advice');
