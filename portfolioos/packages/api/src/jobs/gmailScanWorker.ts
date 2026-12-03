@@ -388,7 +388,7 @@ function localPathFor(
  */
 export function registerGmailScanWorker(): void {
   const q = getGmailScanQueue();
-  q.process(2, async (job) => {
+  q.process(env.GMAIL_SCAN_CONCURRENCY, async (job) => {
     const { scanJobId } = job.data;
     await runScanJob(scanJobId);
   });

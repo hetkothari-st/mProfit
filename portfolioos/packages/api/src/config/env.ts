@@ -96,6 +96,13 @@ const EnvSchema = z.object({
   // all = one process does everything (default). web = HTTP only (scale out freely).
   // worker = background jobs only (run exactly one). See lib/processRole.ts.
   PROCESS_ROLE: z.enum(['all', 'web', 'worker']).default('all'),
+  // Prisma connection pool size. Unset = a safe default (see lib/dbPool.ts). A connection_limit
+  // already written into DATABASE_URL always wins over both.
+  DB_POOL_SIZE: z.coerce.number().int().min(2).max(200).optional(),
+  // Parallel jobs per queue in the process that runs the workers. Defaults match the old fixed 2.
+  GMAIL_SCAN_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
+  IMPORT_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
+  DB_POOL_TIMEOUT_S: z.coerce.number().int().min(1).max(120).default(20),
   // Shared Redis cache for the heavy per-user read calls (lib/resultCache.ts). 'off' bypasses it.
   RESULT_CACHE: z.enum(['on', 'off']).default('on'),
   ENABLE_MAILBOX_POLLER: z.enum(['true', 'false']).default('true'),

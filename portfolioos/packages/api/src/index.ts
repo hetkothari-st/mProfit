@@ -2,6 +2,7 @@ import './lib/zodConfig.js';
 import express, { type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import { pinoHttp } from 'pino-http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { env } from './config/env.js';
@@ -94,6 +95,20 @@ app.disable('x-powered-by');
 // `true`, which trusts a client-supplied X-Forwarded-For outright and makes
 // the limiter trivially spoofable.
 app.set('trust proxy', 1);
+
+// Gzip JSON responses (holdings, analytics lists are large and repetitive). The browser talks to
+// this origin directly, so nginx's gzip never sees these. Event streams (AI chat) are excluded:
+// compressing them would buffer tokens until the response ends.
+app.use(
+  compression({
+    threshold: 1024,
+    filter: (req, res) => {
+      const type = String(res.getHeader('Content-Type') ?? '');
+      if (type.includes('text/event-stream')) return false;
+      return compression.filter(req, res);
+    },
+  }),
+);
 
 app.use(
   helmet({

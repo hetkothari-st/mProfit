@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { enqueueBounded, getImportQueue } from '../lib/queue.js';
 import { processImportJob } from '../services/imports/import.service.js';
 import { prisma } from '../lib/prisma.js';
@@ -21,7 +22,7 @@ export function startImportWorker(): void {
   }
 
   const q = getImportQueue();
-  q.process(2, async (job) => {
+  q.process(env.IMPORT_CONCURRENCY, async (job) => {
     const { importJobId, userId, pdfPassword } = job.data as { importJobId: string; userId: string; pdfPassword?: string | null };
     const t0 = Date.now();
     logger.info({ bullJobId: job.id, importJobId }, '[worker] processing import job');
@@ -74,7 +75,7 @@ export function startImportWorker(): void {
     });
   });
 
-  logger.info('[worker] import worker started — concurrency=2, timeout=5min');
+  logger.info(`[worker] import worker started — concurrency=${env.IMPORT_CONCURRENCY}, timeout=5min`);
 
   // Rescue: re-enqueue any PENDING jobs that never got picked up (e.g. after
   // a crash, or if Redis wasn't reachable at the time of upload), then close
