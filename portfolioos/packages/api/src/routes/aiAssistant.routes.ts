@@ -421,6 +421,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
                   cacheRead: result.cacheReadTokens,
                 },
                 costInr: result.costInr,
+                guard: result.guard,
               },
             },
           };

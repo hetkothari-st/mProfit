@@ -1,0 +1,44 @@
+name: ai-checks
+
+# Deterministic checks for the AI assistant: library integrity, routing rules,
+# tools, the answer rubric and the runtime grounding guard. No database, no
+# network, no model calls, no spend. Runs only when assistant code changes.
+on:
+  pull_request:
+    paths:
+      - 'portfolioos/packages/api/src/ai/**'
+      - 'portfolioos/packages/api/test/services/ai*.test.ts'
+      - 'portfolioos/packages/api/test/fixtures/ai-eval/**'
+      - 'portfolioos/packages/shared/**'
+      - '.github/workflows/ai-checks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ai:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolioos
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: portfolioos/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @everypaisa/shared run build
+      - run: pnpm --filter @everypaisa/api exec prisma generate
+      - name: Typecheck
+        run: pnpm --filter @everypaisa/api exec tsc --noEmit
+      - name: AI tests
+        run: pnpm --filter @everypaisa/api exec vitest run test/services/ai
