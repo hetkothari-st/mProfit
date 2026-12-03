@@ -8,6 +8,7 @@
  * a plain message, and the adviser is told to say so rather than estimate.
  */
 import type Anthropic from '@anthropic-ai/sdk';
+import { remember, forgetMatching } from './memory.js';
 import { Decimal } from 'decimal.js';
 import { logger } from '../lib/logger.js';
 import { buildTaxSummary } from '../services/tax/tax.service.js';
@@ -80,6 +81,25 @@ const BUCKETS: AdvisorAssetBucketValue[] = [
 const LIBRARY_KINDS: SourceKind[] = ['NISM', 'LAW', 'BOOK', 'FRAMEWORK'];
 
 export const ADVISOR_TOOLS: Anthropic.Tool[] = [
+  {
+    name: 'remember',
+    description:
+      'Keep something the client told you, so you still know it in a later chat: a preference ("no crypto"), a constraint ("cannot lock money for more than 3 years"), a goal note, or a life event ("school fees start in 2031"). ' +
+      'Only when the client states it and it will matter beyond this conversation; never infer it from their portfolio, never store a PAN, Aadhaar, account, phone number or e-mail. One short sentence in their own words, no advice and no figures you calculated.',
+    input_schema: obj(
+      {
+        kind: { type: 'string', enum: ['PREFERENCE', 'CONSTRAINT', 'GOAL', 'LIFE_EVENT', 'OTHER'] },
+        text: { type: 'string', description: 'One short sentence, at most 300 characters.' },
+      },
+      ['kind', 'text'],
+    ),
+  },
+  {
+    name: 'forget',
+    description:
+      'Forget something you were told earlier, when the client asks you to. Pass a few words that the memory contains. Refuses if the words match more than three memories.',
+    input_schema: obj({ contains: { type: 'string', description: 'A few words from the memory to forget.' } }, ['contains']),
+  },
   {
     name: 'get_holdings',
     description:
@@ -264,6 +284,12 @@ function decimalFrom(v: unknown): Decimal | null {
 type Executor = (input: Record<string, unknown>, ctx: ToolContext) => Promise<unknown>;
 
 const EXECUTORS: Record<string, Executor> = {
+  async remember(input, ctx) {
+    return remember(ctx.userId, input['kind'], input['text']);
+  },
+  async forget(input, ctx) {
+    return forgetMatching(ctx.userId, input['contains']);
+  },
   async get_holdings(input, ctx) {
     const f = need(ctx.facts);
     const limit = Math.min(25, Math.max(1, typeof input['limit'] === 'number' ? Math.floor(input['limit']) : 10));

@@ -297,6 +297,8 @@ export const USER_SCOPED_MODELS: ReadonlySet<string> = new Set([
   // In-app support (20261119140000_support_tickets).
   'SupportTicket',
   'SupportMessage',
+  // What the assistant remembers across chats (20261203110000_ai_memory).
+  'AiMemory',
 ]);
 
 /**

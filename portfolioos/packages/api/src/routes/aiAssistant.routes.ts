@@ -25,6 +25,7 @@ import { classifyQuery } from '../ai/queryClassifier.js';
 import { buildContext } from '../ai/contextBuilder.js';
 import { loadAdvisorContext } from '../ai/userFacts.js';
 import { knowledgeForTurn } from '../ai/knowledge/search.js';
+import { forget, forgetAll, listMemories, memoryForPrompt } from '../ai/memory.js';
 import { CardStreamFilter } from '../ai/cardStream.js';
 import {
   streamAssistantResponse,
@@ -248,6 +249,33 @@ aiAssistantRouter.post(
   }),
 );
 
+// What the assistant remembers about the caller, with the means to see and delete it.
+aiAssistantRouter.get(
+  '/memory',
+  asyncHandler(async (req: Request, res: Response) => {
+    ok(res, await listMemories(callerId(req)));
+  }),
+);
+
+aiAssistantRouter.delete(
+  '/memory/:memoryId',
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!(await forget(callerId(req), req.params.memoryId as string))) {
+      res.status(404).json({ success: false, error: 'Memory not found' });
+      return;
+    }
+    noContent(res);
+  }),
+);
+
+aiAssistantRouter.delete(
+  '/memory',
+  asyncHandler(async (req: Request, res: Response) => {
+    await forgetAll(callerId(req));
+    noContent(res);
+  }),
+);
+
 aiAssistantRouter.get(
   '/suggested',
   asyncHandler(async (req: Request, res: Response) => {
@@ -388,6 +416,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
       profile: context.userProfile as unknown as Record<string, unknown>,
     });
     const knowledge = knowledgeForTurn(message);
+    const memoryText = memoryForPrompt(await listMemories(userId));
 
     await saveMessage({
       userId,
@@ -426,6 +455,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
           facts: advisorCtx.facts,
           financialYear: taxYearOf(new Date().toISOString().slice(0, 10)),
           knowledge,
+          memoryText: memoryText,
         },
         async (result) => {
           const { cleanText, card } = parseResponseForCard(result.fullText);
