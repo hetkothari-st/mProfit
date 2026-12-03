@@ -25,6 +25,7 @@ import { classifyQuery } from '../ai/queryClassifier.js';
 import { buildContext } from '../ai/contextBuilder.js';
 import { loadAdvisorContext } from '../ai/userFacts.js';
 import { knowledgeForTurn } from '../ai/knowledge/search.js';
+import { forget, forgetAll, listMemories, memoryForPrompt } from '../ai/memory.js';
 import { CardStreamFilter } from '../ai/cardStream.js';
 import {
   streamAssistantResponse,
@@ -36,6 +37,8 @@ import {
   hasUsedLockedPreview,
   listSessionMessages,
   saveMessage,
+  setMessageFeedback,
+  FEEDBACK_NOTE_MAX,
 } from '../ai/conversationStore.js';
 import {
   assertSessionOwnership,
@@ -134,6 +137,11 @@ const renameSchema = z.object({
   title: z.string().min(1).max(200),
 });
 
+const feedbackSchema = z.object({
+  rating: z.union([z.literal(1), z.literal(-1), z.null()]),
+  note: z.string().max(FEEDBACK_NOTE_MAX).nullish(),
+});
+
 aiAssistantRouter.get(
   '/quota',
   asyncHandler(async (req: Request, res: Response) => {
@@ -216,6 +224,55 @@ aiAssistantRouter.get(
     const sessionId = req.params.sessionId as string;
     await assertSessionOwnership(userId, sessionId);
     ok(res, await listSessionMessages(sessionId));
+  }),
+);
+
+aiAssistantRouter.post(
+  '/messages/:messageId/feedback',
+  asyncHandler(async (req: Request, res: Response) => {
+    const parsed = feedbackSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, error: parsed.error.message });
+      return;
+    }
+    const found = await setMessageFeedback(
+      callerId(req),
+      req.params.messageId as string,
+      parsed.data.rating,
+      parsed.data.note ?? null,
+    );
+    if (!found) {
+      res.status(404).json({ success: false, error: 'Answer not found' });
+      return;
+    }
+    noContent(res);
+  }),
+);
+
+// What the assistant remembers about the caller, with the means to see and delete it.
+aiAssistantRouter.get(
+  '/memory',
+  asyncHandler(async (req: Request, res: Response) => {
+    ok(res, await listMemories(callerId(req)));
+  }),
+);
+
+aiAssistantRouter.delete(
+  '/memory/:memoryId',
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!(await forget(callerId(req), req.params.memoryId as string))) {
+      res.status(404).json({ success: false, error: 'Memory not found' });
+      return;
+    }
+    noContent(res);
+  }),
+);
+
+aiAssistantRouter.delete(
+  '/memory',
+  asyncHandler(async (req: Request, res: Response) => {
+    await forgetAll(callerId(req));
+    noContent(res);
   }),
 );
 
@@ -359,6 +416,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
       profile: context.userProfile as unknown as Record<string, unknown>,
     });
     const knowledge = knowledgeForTurn(message);
+    const memoryText = memoryForPrompt(await listMemories(userId));
 
     await saveMessage({
       userId,
@@ -397,6 +455,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
           facts: advisorCtx.facts,
           financialYear: taxYearOf(new Date().toISOString().slice(0, 10)),
           knowledge,
+          memoryText: memoryText,
         },
         async (result) => {
           const { cleanText, card } = parseResponseForCard(result.fullText);
@@ -425,7 +484,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
               },
             },
           };
-          await saveMessage({
+          const savedId = await saveMessage({
             userId,
             sessionId,
             role: 'assistant',
@@ -439,6 +498,8 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
           if (card) {
             send({ type: 'card', data: card });
           }
+          // The stored row's id, so the client can rate this answer.
+          send({ type: 'saved', messageId: savedId });
         },
       )) {
         fullResponse += chunk;

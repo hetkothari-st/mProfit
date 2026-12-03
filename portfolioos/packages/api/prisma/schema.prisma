@@ -269,6 +269,7 @@ model User {
   @@index([managedById])
   advicePrompts AdvicePrompt[]
   supportTickets SupportTicket[]
+  aiMemories     AiMemory[]
   supportMessages SupportMessage[]
 }
 
@@ -4347,11 +4348,39 @@ model AiConversation {
   // not just a client localStorage flag, so it survives a refresh, a
   // relogin, or a different device.
   locked          Boolean            @default(false)
+  // The client's verdict on an ASSISTANT answer: 1 = helpful, -1 = not.
+  // Null until they rate it. The note is optional and short; it feeds the
+  // eval set (scripts/aiFeedbackExport.ts), never a public surface.
+  feedbackRating  Int?
+  feedbackNote    String?            @db.Text
+  feedbackAt      DateTime?
   createdAt       DateTime           @default(now())
 
   @@index([userId, createdAt])
   @@index([sessionId, createdAt])
   @@index([userId, locked])
+  @@index([feedbackRating, feedbackAt])
+}
+
+// What the client has told the assistant that should outlive one chat: a
+// preference, a constraint, a goal note, a life event. Written by the
+// assistant's `remember` tool only when the client states it; the client can
+// see and delete every row (GET/DELETE /api/assistant/memory). Short text, never
+// identifiers: the tool refuses PAN / Aadhaar / account-number shapes.
+model AiMemory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // PREFERENCE | CONSTRAINT | GOAL | LIFE_EVENT | OTHER
+  kind      String
+  text      String   @db.VarChar(300)
+  // Lower-cased, punctuation-free text; unique per user so a repeat updates in place.
+  textKey   String   @db.VarChar(300)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, textKey])
+  @@index([userId, updatedAt])
 }
 
 model AiUsage {

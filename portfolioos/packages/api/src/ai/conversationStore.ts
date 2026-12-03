@@ -44,8 +44,8 @@ export interface SaveMessageInput {
   locked?: boolean;
 }
 
-export async function saveMessage(input: SaveMessageInput): Promise<void> {
-  await prisma.aiConversation.create({
+export async function saveMessage(input: SaveMessageInput): Promise<string> {
+  const row = await prisma.aiConversation.create({
     data: {
       userId: input.userId,
       sessionId: input.sessionId,
@@ -59,6 +59,7 @@ export async function saveMessage(input: SaveMessageInput): Promise<void> {
       familyId: input.familyId ?? null,
       locked: input.locked ?? false,
     },
+    select: { id: true },
   });
   // Trim rows beyond HARD_CAP_PER_SESSION. Single tx keeps the count
   // bounded even under a burst.
@@ -76,6 +77,7 @@ export async function saveMessage(input: SaveMessageInput): Promise<void> {
       });
     }
   }
+  return row.id;
 }
 
 export interface ConversationRow {
@@ -85,6 +87,8 @@ export interface ConversationRow {
   cardData: Record<string, unknown> | null;
   createdAt: string;
   locked: boolean;
+  /** 1 helpful, -1 not helpful, null unrated. */
+  feedback: 1 | -1 | null;
 }
 
 export async function listSessionMessages(
@@ -105,7 +109,33 @@ export async function listSessionMessages(
       cardData: (r.cardData as Record<string, unknown> | null) ?? null,
       createdAt: r.createdAt.toISOString(),
       locked: r.locked,
+      feedback: r.feedbackRating === 1 ? 1 : r.feedbackRating === -1 ? -1 : null,
     }));
+}
+
+export const FEEDBACK_NOTE_MAX = 500;
+
+/**
+ * Record the client's verdict on one of their own assistant answers. Returns
+ * false when no such answer exists for this user (wrong id, someone else's,
+ * or a user message), so the route can answer 404 rather than leak existence.
+ * A null rating clears an earlier one.
+ */
+export async function setMessageFeedback(
+  userId: string,
+  messageId: string,
+  rating: 1 | -1 | null,
+  note: string | null,
+): Promise<boolean> {
+  const res = await prisma.aiConversation.updateMany({
+    where: { id: messageId, userId, role: 'ASSISTANT', locked: false },
+    data: {
+      feedbackRating: rating,
+      feedbackNote: rating === null ? null : note?.trim().slice(0, FEEDBACK_NOTE_MAX) || null,
+      feedbackAt: rating === null ? null : new Date(),
+    },
+  });
+  return res.count > 0;
 }
 
 /**

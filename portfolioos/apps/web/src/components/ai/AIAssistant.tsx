@@ -7,6 +7,7 @@ import {
   Trash2,
   Loader2,
   History,
+  Bookmark,
   SquarePen,
   Maximize2,
   Minimize2,
@@ -19,6 +20,7 @@ import { useAIAssistant } from '@/hooks/useAIAssistant';
 import { useAiDisclosure } from '@/hooks/useAiDisclosure';
 import { AiDisclosureCard } from './AiDisclosureCard';
 import { MessageBubble } from './MessageBubble';
+import { MemoryDialog } from './MemoryDialog';
 import { SuggestedQuestions } from './SuggestedQuestions';
 import { useAuthStore } from '@/stores/auth.store';
 
@@ -118,6 +120,7 @@ export function AIAssistant({ open, onClose, pendingPrompt }: Props) {
     newChat,
     removeSession,
     renameChat,
+    rateMessage,
   } = useAIAssistant(open);
   const disclosure = useAiDisclosure(open);
 
@@ -265,7 +268,7 @@ export function AIAssistant({ open, onClose, pendingPrompt }: Props) {
               ) : (
                 <div className={`px-4 py-5 w-full ${expanded ? 'max-w-3xl mx-auto' : ''}`}>
                   {messages.map((m) => (
-                    <MessageBubble key={m.id} message={m} />
+                    <MessageBubble key={m.id} message={m} onRate={rateMessage} />
                   ))}
                   {!isStreaming && suggestedQuestions.length > 0 && !previewLocked && (
                     <div className="mt-4">
@@ -333,8 +336,10 @@ function AgentHeader({
   locked: boolean;
 }) {
   const remaining = quota && !locked ? Math.max(0, quota.limit - quota.used) : null;
+  const [memoryOpen, setMemoryOpen] = useState(false);
   return (
     <div className="relative border-b border-border">
+      <MemoryDialog open={memoryOpen} onOpenChange={setMemoryOpen} />
       <div
         className="absolute inset-0 pointer-events-none rounded-none"
         style={{
@@ -392,6 +397,15 @@ function AgentHeader({
               title="Chat history"
             >
               <History className="h-4 w-4" strokeWidth={1.9} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMemoryOpen(true)}
+              className="p-1.5 rounded hover:bg-muted/70 text-muted-foreground hover:text-foreground"
+              title="What I remember"
+            >
+              <Bookmark className="h-4 w-4" strokeWidth={1.9} />
+              <span className="sr-only">What I remember</span>
             </button>
             <button
               type="button"

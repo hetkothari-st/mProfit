@@ -28,6 +28,9 @@ export interface UiMessage {
   isStreaming?: boolean;
   /** FREE-tier simulated response — rendered blurred with an upgrade CTA. */
   locked?: boolean;
+  /** The stored row's id once saved (history rows: their own id); needed to rate the answer. */
+  serverId?: string;
+  feedback?: 1 | -1 | null;
 }
 
 interface State {
@@ -60,6 +63,8 @@ function toUiMessage(m: AiMessage): UiMessage {
     card: m.cardData,
     createdAt: m.createdAt,
     locked: m.locked,
+    serverId: m.role === 'assistant' ? m.id : undefined,
+    feedback: m.feedback ?? null,
   };
 }
 
@@ -234,6 +239,30 @@ export function useAIAssistant(active: boolean) {
     [switchSession, newChat],
   );
 
+  /** Rate an answer; shows at once and puts the old rating back if the save fails. */
+  const rateMessage = useCallback(async (messageId: string, rating: 1 | -1 | null) => {
+    let previous: 1 | -1 | null = null;
+    const apply = (value: 1 | -1 | null) =>
+      setState((s) => ({
+        ...s,
+        messages: s.messages.map((m) => {
+          if (m.serverId !== messageId) return m;
+          previous = m.feedback ?? null;
+          return { ...m, feedback: value };
+        }),
+      }));
+    apply(rating);
+    try {
+      await aiAssistantApi.rateMessage(messageId, rating);
+    } catch (err) {
+      apply(previous);
+      setState((s) => ({
+        ...s,
+        error: err instanceof Error ? err.message : 'Could not save your rating.',
+      }));
+    }
+  }, []);
+
   const renameChat = useCallback(async (sessionId: string, title: string) => {
     const trimmed = title.trim();
     if (!trimmed) return;
@@ -306,6 +335,13 @@ export function useAIAssistant(active: boolean) {
                 m.id === assistantId ? { ...m, card: event.data } : m,
               ),
             }));
+          } else if (event.type === 'saved') {
+            setState((s) => ({
+              ...s,
+              messages: s.messages.map((m) =>
+                m.id === assistantId ? { ...m, serverId: event.messageId } : m,
+              ),
+            }));
           } else if (event.type === 'locked') {
             setState((s) => ({
               ...s,
@@ -358,6 +394,7 @@ export function useAIAssistant(active: boolean) {
     newChat,
     removeSession,
     renameChat,
+    rateMessage,
     cancelStream,
     reload: loadAll,
   };

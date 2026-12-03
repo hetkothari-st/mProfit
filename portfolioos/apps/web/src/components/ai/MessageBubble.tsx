@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { Lock, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { AssistantIcon } from './AssistantIcon';
 import { PortfolioDataCard } from './PortfolioDataCard';
 import type { UiMessage } from '@/hooks/useAIAssistant';
@@ -318,7 +318,14 @@ function initials(name: string): string {
   return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
 }
 
-export function MessageBubble({ message }: { message: UiMessage }) {
+export function MessageBubble({
+  message,
+  onRate,
+}: {
+  message: UiMessage;
+  /** Called with the stored answer's id and the new rating (null clears). */
+  onRate?: (messageId: string, rating: 1 | -1 | null) => void;
+}) {
   const isUser = message.role === 'user';
   const time = new Date(message.createdAt).toLocaleTimeString('en-IN', {
     hour: '2-digit',
@@ -333,6 +340,9 @@ export function MessageBubble({ message }: { message: UiMessage }) {
       isStreaming={message.isStreaming ?? false}
       card={message.card}
       locked={message.locked ?? false}
+      serverId={message.serverId}
+      feedback={message.feedback ?? null}
+      onRate={onRate}
     />
   );
 }
@@ -370,12 +380,18 @@ function AssistantBubble({
   isStreaming,
   card,
   locked,
+  serverId,
+  feedback,
+  onRate,
 }: {
   content: string;
   time: string;
   isStreaming: boolean;
   card: UiMessage['card'];
   locked: boolean;
+  serverId?: string;
+  feedback: 1 | -1 | null;
+  onRate?: (messageId: string, rating: 1 | -1 | null) => void;
 }) {
   return (
     <div className="flex justify-start mb-4 group">
@@ -404,12 +420,48 @@ function AssistantBubble({
             )}
           </div>
           {!locked && card && <PortfolioDataCard card={card} />}
-          <div className="text-[11px] text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
-            {time}
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground/70">
+            {!locked && !isStreaming && content && serverId && onRate && (
+              <RatingButtons feedback={feedback} onRate={(r) => onRate(serverId, r)} />
+            )}
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity">{time}</span>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Thumbs under a finished answer; pressing the active one again clears it. */
+function RatingButtons({
+  feedback,
+  onRate,
+}: {
+  feedback: 1 | -1 | null;
+  onRate: (rating: 1 | -1 | null) => void;
+}) {
+  const base = 'rounded p-1 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  return (
+    <span className="inline-flex items-center gap-0.5" role="group" aria-label="Rate this answer">
+      <button
+        type="button"
+        aria-label="Helpful"
+        aria-pressed={feedback === 1}
+        className={`${base} ${feedback === 1 ? 'text-accent' : ''}`}
+        onClick={() => onRate(feedback === 1 ? null : 1)}
+      >
+        <ThumbsUp className="h-3.5 w-3.5" strokeWidth={feedback === 1 ? 2.4 : 1.8} />
+      </button>
+      <button
+        type="button"
+        aria-label="Not helpful"
+        aria-pressed={feedback === -1}
+        className={`${base} ${feedback === -1 ? 'text-accent' : ''}`}
+        onClick={() => onRate(feedback === -1 ? null : -1)}
+      >
+        <ThumbsDown className="h-3.5 w-3.5" strokeWidth={feedback === -1 ? 2.4 : 1.8} />
+      </button>
+    </span>
   );
 }
 

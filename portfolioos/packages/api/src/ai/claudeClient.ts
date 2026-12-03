@@ -191,6 +191,8 @@ export interface AdvisorInputs {
   financialYear: string;
   /** Library passages that fit the question. */
   knowledge: KnowledgeHit[];
+  /** What the client told the assistant in earlier chats (memory.ts), already formatted; empty if none. */
+  memoryText?: string;
 }
 
 /** The user message: facts, reading, pre-computed data, then the question. */
@@ -219,6 +221,7 @@ export function redactClientText(text: string): string {
 
 export function buildUserTurn(userMessage: string, context: AssistantContext, advisor: AdvisorInputs): string {
   const parts = [`<user_facts>\n${advisor.factsText}\n</user_facts>`];
+  if (advisor.memoryText) parts.push(`<client_memory>\n${advisor.memoryText}\n</client_memory>`);
   const reading = knowledgeForPrompt(advisor.knowledge);
   if (reading) parts.push(`<library>\n${reading}\n</library>`);
   parts.push(

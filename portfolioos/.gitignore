@@ -78,3 +78,6 @@ yarn.lock
 
 # electron-builder resources (icon), not build output
 !/apps/desktop/build/
+
+# Local-only review material from real client conversations; never committed
+.local/

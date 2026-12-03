@@ -20,6 +20,15 @@ export interface AiMessage {
   createdAt: string;
   /** True for the one synthetic FREE-tier preview answer — render blurred. */
   locked: boolean;
+  /** The client's rating of this answer: 1 helpful, -1 not, null unrated. */
+  feedback?: 1 | -1 | null;
+}
+
+export interface AiMemoryItem {
+  id: string;
+  kind: 'PREFERENCE' | 'CONSTRAINT' | 'GOAL' | 'LIFE_EVENT' | 'OTHER';
+  text: string;
+  updatedAt: string;
 }
 
 export interface AiSuggestion {
@@ -59,6 +68,7 @@ export type StreamEvent =
   | { type: 'token'; content: string }
   | { type: 'card'; data: AiCard }
   | { type: 'locked' }
+  | { type: 'saved'; messageId: string }
   | { type: 'done' }
   | { type: 'error'; message: string };
 
@@ -86,6 +96,21 @@ export const aiAssistantApi = {
       `/api/assistant/sessions/${sessionId}/history`,
     );
     return unwrap(data);
+  },
+  /** Rate an answer (1 helpful, -1 not helpful) or clear the rating with null. */
+  async rateMessage(messageId: string, rating: 1 | -1 | null, note?: string): Promise<void> {
+    await api.post(`/api/assistant/messages/${messageId}/feedback`, { rating, note: note ?? null });
+  },
+  /** What the assistant remembers about the client across chats. */
+  async listMemories(): Promise<AiMemoryItem[]> {
+    const { data } = await api.get<ApiResponse<AiMemoryItem[]>>('/api/assistant/memory');
+    return unwrap(data);
+  },
+  async deleteMemory(id: string): Promise<void> {
+    await api.delete(`/api/assistant/memory/${id}`);
+  },
+  async clearMemories(): Promise<void> {
+    await api.delete('/api/assistant/memory');
   },
   async suggested(): Promise<AiSuggestion[]> {
     const { data } = await api.get<ApiResponse<AiSuggestion[]>>('/api/assistant/suggested');

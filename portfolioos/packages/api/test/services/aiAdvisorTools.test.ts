@@ -89,6 +89,9 @@ describe('advisor tools', () => {
         'list_library',
         'search_library',
         'read_library',
+        'remember',
+        'forget',
+        'find_patterns',
       ].sort(),
     );
   });
