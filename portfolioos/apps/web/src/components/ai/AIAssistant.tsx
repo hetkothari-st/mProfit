@@ -118,6 +118,7 @@ export function AIAssistant({ open, onClose, pendingPrompt }: Props) {
     newChat,
     removeSession,
     renameChat,
+    rateMessage,
   } = useAIAssistant(open);
   const disclosure = useAiDisclosure(open);
 
@@ -265,7 +266,7 @@ export function AIAssistant({ open, onClose, pendingPrompt }: Props) {
               ) : (
                 <div className={`px-4 py-5 w-full ${expanded ? 'max-w-3xl mx-auto' : ''}`}>
                   {messages.map((m) => (
-                    <MessageBubble key={m.id} message={m} />
+                    <MessageBubble key={m.id} message={m} onRate={rateMessage} />
                   ))}
                   {!isStreaming && suggestedQuestions.length > 0 && !previewLocked && (
                     <div className="mt-4">

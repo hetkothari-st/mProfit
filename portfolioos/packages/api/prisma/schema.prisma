@@ -4347,11 +4347,18 @@ model AiConversation {
   // not just a client localStorage flag, so it survives a refresh, a
   // relogin, or a different device.
   locked          Boolean            @default(false)
+  // The client's verdict on an ASSISTANT answer: 1 = helpful, -1 = not.
+  // Null until they rate it. The note is optional and short; it feeds the
+  // eval set (scripts/aiFeedbackExport.ts), never a public surface.
+  feedbackRating  Int?
+  feedbackNote    String?            @db.Text
+  feedbackAt      DateTime?
   createdAt       DateTime           @default(now())
 
   @@index([userId, createdAt])
   @@index([sessionId, createdAt])
   @@index([userId, locked])
+  @@index([feedbackRating, feedbackAt])
 }
 
 model AiUsage {

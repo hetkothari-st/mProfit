@@ -36,6 +36,8 @@ import {
   hasUsedLockedPreview,
   listSessionMessages,
   saveMessage,
+  setMessageFeedback,
+  FEEDBACK_NOTE_MAX,
 } from '../ai/conversationStore.js';
 import {
   assertSessionOwnership,
@@ -134,6 +136,11 @@ const renameSchema = z.object({
   title: z.string().min(1).max(200),
 });
 
+const feedbackSchema = z.object({
+  rating: z.union([z.literal(1), z.literal(-1), z.null()]),
+  note: z.string().max(FEEDBACK_NOTE_MAX).nullish(),
+});
+
 aiAssistantRouter.get(
   '/quota',
   asyncHandler(async (req: Request, res: Response) => {
@@ -216,6 +223,28 @@ aiAssistantRouter.get(
     const sessionId = req.params.sessionId as string;
     await assertSessionOwnership(userId, sessionId);
     ok(res, await listSessionMessages(sessionId));
+  }),
+);
+
+aiAssistantRouter.post(
+  '/messages/:messageId/feedback',
+  asyncHandler(async (req: Request, res: Response) => {
+    const parsed = feedbackSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, error: parsed.error.message });
+      return;
+    }
+    const found = await setMessageFeedback(
+      callerId(req),
+      req.params.messageId as string,
+      parsed.data.rating,
+      parsed.data.note ?? null,
+    );
+    if (!found) {
+      res.status(404).json({ success: false, error: 'Answer not found' });
+      return;
+    }
+    noContent(res);
   }),
 );
 
@@ -425,7 +454,7 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
               },
             },
           };
-          await saveMessage({
+          const savedId = await saveMessage({
             userId,
             sessionId,
             role: 'assistant',
@@ -439,6 +468,8 @@ aiAssistantRouter.post('/chat', async (req: Request, res: Response) => {
           if (card) {
             send({ type: 'card', data: card });
           }
+          // The stored row's id, so the client can rate this answer.
+          send({ type: 'saved', messageId: savedId });
         },
       )) {
         fullResponse += chunk;
