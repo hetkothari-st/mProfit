@@ -9,6 +9,7 @@
  */
 import type Anthropic from '@anthropic-ai/sdk';
 import { remember, forgetMatching } from './memory.js';
+import { buildPatternReport, type PatternFocus } from './patterns.js';
 import { Decimal } from 'decimal.js';
 import { logger } from '../lib/logger.js';
 import { buildTaxSummary } from '../services/tax/tax.service.js';
@@ -81,6 +82,14 @@ const BUCKETS: AdvisorAssetBucketValue[] = [
 const LIBRARY_KINDS: SourceKind[] = ['NISM', 'LAW', 'BOOK', 'FRAMEWORK'];
 
 export const ADVISOR_TOOLS: Anthropic.Tool[] = [
+  {
+    name: 'find_patterns',
+    description:
+      'What repeats in the client’s own history, counted on the server: stocks or funds sold at a loss more than once, whether losers are held longer than winners, how quickly lots are sold, how concentrated the portfolio is today, and months in the last year with no investing or SIP. ' +
+      'Use for "what am I doing wrong", "why do I keep losing", "am I too concentrated", "did my SIP stop", or when a pattern would explain the question. ' +
+      'Report only what it returns, as plain observations, never as a forecast and never as blame; it cannot see concentration over time.',
+    input_schema: obj({ focus: { type: 'string', enum: ['all', 'realised', 'concentration', 'rhythm'] } }),
+  },
   {
     name: 'remember',
     description:
@@ -284,6 +293,11 @@ function decimalFrom(v: unknown): Decimal | null {
 type Executor = (input: Record<string, unknown>, ctx: ToolContext) => Promise<unknown>;
 
 const EXECUTORS: Record<string, Executor> = {
+  async find_patterns(input, ctx) {
+    const raw = input['focus'];
+    const focus: PatternFocus = raw === 'realised' || raw === 'concentration' || raw === 'rhythm' ? raw : 'all';
+    return buildPatternReport(ctx.userId, ctx.facts?.holdings ?? null, focus);
+  },
   async remember(input, ctx) {
     return remember(ctx.userId, input['kind'], input['text']);
   },
