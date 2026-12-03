@@ -1,0 +1,50 @@
+name: AI library freshness
+
+# Weekly: list adviser-library entries whose as-of date is a year or more old,
+# and keep a single issue open while any need re-verifying against the primary source.
+on:
+  schedule:
+    - cron: '30 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: portfolioos/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: portfolioos
+      - run: pnpm --filter @everypaisa/shared run build
+        working-directory: portfolioos
+      - name: List stale entries
+        id: scan
+        working-directory: portfolioos/packages/api
+        run: |
+          pnpm exec tsx scripts/aiLibraryFreshness.ts > "$RUNNER_TEMP/stale.md"
+          cat "$RUNNER_TEMP/stale.md"
+          if pnpm exec tsx scripts/aiLibraryFreshness.ts --strict >/dev/null; then echo "stale=false" >> "$GITHUB_OUTPUT"; else echo "stale=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open, update or close the freshness issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STALE: ${{ steps.scan.outputs.stale }}
+        run: |
+          title="AI library: entries need re-verifying"
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$STALE" = "true" ]; then
+            if [ -n "$num" ]; then gh issue edit "$num" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/stale.md"
+            else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/stale.md"; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --repo "$GITHUB_REPOSITORY" --comment "Everything is current again."
+          fi

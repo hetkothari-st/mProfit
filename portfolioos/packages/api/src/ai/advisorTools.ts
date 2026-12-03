@@ -265,7 +265,7 @@ export const ADVISOR_TOOLS: Anthropic.Tool[] = [
   {
     name: 'read_library',
     description:
-      'Read one library entry in full (give entryId, from search_library), or the table of contents of a source (give sourceId, from list_library; use offset to page). An entry comes with its credit, the date it was true as of, and the entries before and after it.',
+      'Read one library entry in full (give entryId, from search_library), or the table of contents of a source (give sourceId, from list_library; use offset to page). An entry comes with its credit, the date it was true as of (and a stale flag when that date is a year or more old), and the entries before and after it.',
     input_schema: obj({
       entryId: { type: 'string' },
       sourceId: { type: 'string' },
