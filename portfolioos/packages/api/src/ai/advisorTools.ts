@@ -20,7 +20,8 @@ import type { AdvisorAssetBucketValue, AdvisorFacts } from '../services/advisor/
 import { buildInsuranceData } from './contextBuilder.js';
 import { QueryIntent } from './queryClassifier.js';
 import { credit, searchKnowledge } from './knowledge/search.js';
-import { getKnowledgeStore, suggestSourceIds, type SourceKind } from './knowledge/store.js';
+import { suggestSourceIds, type SourceKind } from './knowledge/store.js';
+import { getLibrary } from './knowledge/compositeStore.js';
 import { resolveProduct } from '../services/advisor/productResolution.js';
 import { env } from '../config/env.js';
 
@@ -625,11 +626,11 @@ const EXECUTORS: Record<string, Executor> = {
     };
   },
   async list_library(input) {
-    const store = getKnowledgeStore();
+    const store = await getLibrary();
     const kind = typeof input['kind'] === 'string' ? (input['kind'] as SourceKind) : undefined;
     const topic = typeof input['topic'] === 'string' ? input['topic'] : undefined;
     const query = typeof input['query'] === 'string' ? input['query'] : undefined;
-    const sources = store.catalog({ kind, topic, query });
+    const sources = await store.catalog({ kind, topic, query });
     return {
       total: sources.length,
       sources: sources.slice(0, 40).map((x) => ({
@@ -647,15 +648,15 @@ const EXECUTORS: Record<string, Executor> = {
   async search_library(input) {
     const query = typeof input['query'] === 'string' ? input['query'] : '';
     const sourceIds = Array.isArray(input['sourceIds']) ? input['sourceIds'].filter((x): x is string => typeof x === 'string') : undefined;
-    const store = getKnowledgeStore();
+    const store = await getLibrary();
     if (sourceIds?.length) {
-      const known = new Set(store.catalog().map((x) => x.id));
+      const known = new Set((await store.catalog()).map((x) => x.id));
       const unknown = sourceIds.filter((id) => !known.has(id));
       if (unknown.length) {
-        throw new Error(`Unknown source id(s): ${unknown.join(', ')}. Try: ${suggestSourceIds(unknown[0]!, store.catalog()).join(', ')}.`);
+        throw new Error(`Unknown source id(s): ${unknown.join(', ')}. Try: ${suggestSourceIds(unknown[0]!, await store.catalog()).join(', ')}.`);
       }
     }
-    const results = store.search(query, {
+    const results = await store.search(query, {
       sourceIds,
       kind: typeof input['kind'] === 'string' ? (input['kind'] as SourceKind) : undefined,
       topic: typeof input['topic'] === 'string' ? input['topic'] : undefined,
@@ -667,16 +668,16 @@ const EXECUTORS: Record<string, Executor> = {
   },
 
   async read_library(input) {
-    const store = getKnowledgeStore();
+    const store = await getLibrary();
     if (typeof input['entryId'] === 'string') {
-      const e = store.readEntry(input['entryId']);
+      const e = await store.readEntry(input['entryId']);
       if (!e) throw new Error(`No library entry "${input['entryId']}". Use an id from search_library.`);
       return e;
     }
     if (typeof input['sourceId'] === 'string') {
-      const toc = store.readSource(input['sourceId'], { offset: typeof input['offset'] === 'number' ? input['offset'] : 0 });
+      const toc = await store.readSource(input['sourceId'], { offset: typeof input['offset'] === 'number' ? input['offset'] : 0 });
       if (!toc) {
-        throw new Error(`No source "${input['sourceId']}". Try: ${suggestSourceIds(input['sourceId'], store.catalog()).join(', ')}.`);
+        throw new Error(`No source "${input['sourceId']}". Try: ${suggestSourceIds(input['sourceId'], await store.catalog()).join(', ')}.`);
       }
       return toc;
     }
