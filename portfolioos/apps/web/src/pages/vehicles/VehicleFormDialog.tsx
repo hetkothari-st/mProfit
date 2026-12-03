@@ -9,7 +9,6 @@ import { Loader2, Trash2, Smartphone, Key, Calendar, FileText, ChevronLeft, Car,
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,

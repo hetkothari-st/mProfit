@@ -36,7 +36,7 @@ import { prisma } from '../lib/prisma.js';
 import { logger } from '../lib/logger.js';
 import { latestTerByScheme, parseTerWorkbook, type TerRow } from './amfiTer.parse.js';
 import { ambiguousSchemes, joinTerToSchemes, type JoinScheme } from './terJoin.js';
-import { parseFundWiseAmcNames, parseSchemeWiseAum } from './amfiAum.parse.js';
+import { parseSchemeWiseAum } from './amfiAum.parse.js';
 
 const AMFI_BASE = 'https://www.amfiindia.com';
 const TER_REFERER = `${AMFI_BASE}/ter-of-mf-schemes`;

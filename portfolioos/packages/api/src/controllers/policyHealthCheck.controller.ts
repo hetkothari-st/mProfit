@@ -15,7 +15,7 @@ import { extname } from 'node:path';
 import { z } from 'zod';
 import { prisma, runInTransaction } from '../lib/prisma.js';
 import { ok, created } from '../lib/response.js';
-import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from '../lib/errors.js';
+import { BadRequestError, NotFoundError, UnauthorizedError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { Prisma } from '@prisma/client';
 import { getPolicyCheckQueue } from '../lib/queue.js';

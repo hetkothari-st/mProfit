@@ -30,7 +30,7 @@ import { Label } from '@/components/ui/label';
 import { getLinkedCover, getReport, listHealthChecks, simulate, simulateHomeCover, simulateMotorIdv, simulatePaCover, simulateSavings, simulateTermAdequacy } from '@/api/policyCheckApi';
 import { apiErrorMessage } from '@/api/client';
 import { FIELD_SPECS, REPORT_PARAMETERS } from './productFields';
-import { PillarBars, ScoreRing, SectionTitle, SEVERITY_STYLE, SeverityChip, StatTile, VerdictChip, asSeverity, type Severity } from './ReportParts';
+import { PillarBars, ScoreRing, SectionTitle, SEVERITY_STYLE, SeverityChip, StatTile, VerdictChip, asSeverity } from './ReportParts';
 import type { FinancialSimulatorInput, FinancialSimulatorOutput, HomeCoverOutput, InsurerMetricsDTO, Money, MotorIdvOutput, PaCoverOutput, PolicyFindingDTO, PolicyProductType, PolicyScoreSnapshot, SavingsReturnOutput, TermAdequacyOutput } from '@everypaisa/shared';
 
 interface Props {

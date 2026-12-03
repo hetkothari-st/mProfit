@@ -28,8 +28,6 @@ import { prisma, runInTransaction } from '../../lib/prisma.js';
 import {
   checkBudget,
   estimateCostInr,
-  HAIKU_USD_PER_MTOK_INPUT,
-  HAIKU_USD_PER_MTOK_OUTPUT,
   FX_USD_INR_DEFAULT as BUDGET_FX_DEFAULT,
 } from '../../ingestion/llm/budget.js';
 import { recordSpend } from '../../ingestion/llm/client.js';

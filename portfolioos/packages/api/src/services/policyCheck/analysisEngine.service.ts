@@ -30,7 +30,7 @@ import { computeSavingsScore } from './scoring/savingsScoreMath.js';
 import { computeTermScore } from './scoring/termScoreMath.js';
 import { asProductType, insurerKindOf } from './extractionSpecs.js';
 import { decidePolicyVerdict } from './verdict.js';
-import type { HomeAnalysisFacts, MotorAnalysisFacts, PaAnalysisFacts, PolicyAnalysisFacts, PolicyRule, SavingsAnalysisFacts, TermAnalysisFacts, TermRule } from './types.js';
+import type { HomeAnalysisFacts, MotorAnalysisFacts, PaAnalysisFacts, PolicyAnalysisFacts, PolicyRule, SavingsAnalysisFacts, TermAnalysisFacts } from './types.js';
 import { DEFAULT_HOME_RULE_CONSTANTS, DEFAULT_MOTOR_RULE_CONSTANTS, DEFAULT_PA_RULE_CONSTANTS, DEFAULT_POLICY_RULE_CONSTANTS, DEFAULT_SAVINGS_RULE_CONSTANTS, DEFAULT_TERM_RULE_CONSTANTS } from './types.js';
 import type { PolicyProductType } from '@everypaisa/shared';
 

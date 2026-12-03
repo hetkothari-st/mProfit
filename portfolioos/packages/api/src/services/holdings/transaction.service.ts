@@ -4,7 +4,7 @@ import type { AssetClass, Exchange, Prisma, TransactionType } from '@prisma/clie
 import { prisma } from '../../lib/prisma.js';
 import { logger } from '../../lib/logger.js';
 import { AppError, BadRequestError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
-import { ensureStockMaster, ensureMutualFundMaster, resolveMutualFundId } from './masterData.service.js';
+import { ensureStockMaster, resolveMutualFundId } from './masterData.service.js';
 import { recomputeForAsset } from './holdingsProjection.js';
 import { computeAssetKey, extractUnderlyingFromAssetName } from './assetKey.js';
 import { naturalKeyHash } from '../imports/sourceHash.js';

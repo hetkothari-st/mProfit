@@ -833,16 +833,6 @@ function capitalGainsPayload(
   };
 }
 
-async function exportCapitalGains(
-  req: Request,
-  res: Response,
-  title: string,
-  data: CapitalGainsExportData,
-  fy?: string,
-) {
-  await emit(req, res, capitalGainsPayload(title, data, fy));
-}
-
 /**
  * The same export, but about whoever `?subject=` names. `fetchFor` is called
  * once per subject; the payloads are merged with a Member column so a

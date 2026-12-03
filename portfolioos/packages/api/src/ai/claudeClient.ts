@@ -27,7 +27,7 @@ import type { AssistantContext } from './contextBuilder.js';
 import type { AdvisorFacts } from '../services/advisor/types.js';
 import { classifyQuery } from './queryClassifier.js';
 import type { ContentBlock, LlmMessage, LlmProvider, ToolDef, LlmUsage } from './llm/types.js';
-import { costUsd, loadRouterConfig, modelSpec, providerFor, type ModelSpec, type Tier } from './llm/registry.js';
+import { costUsd, loadRouterConfig, providerFor, type ModelSpec, type Tier } from './llm/registry.js';
 import { routeTurn } from './llm/router.js';
 
 const FX_USD_INR_DEFAULT = new Decimal('90');
