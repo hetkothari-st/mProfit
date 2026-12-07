@@ -1,10 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { AssistantIcon } from './AssistantIcon';
 import { useQuery } from '@tanstack/react-query';
-import { AIAssistant } from './AIAssistant';
 import { aiAssistantApi } from '@/api/aiAssistant.api';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+
+// The chat panel (and its message, memory and disclosure components) is only
+// needed once someone opens the assistant, so it is kept out of the bundle
+// every page downloads on first visit. It is fetched in the background once
+// the page is idle, so opening the panel still feels instant.
+const loadAssistant = () => import('./AIAssistant');
+const AIAssistant = lazy(() => loadAssistant().then((m) => ({ default: m.AIAssistant })));
+
+function preloadWhenIdle(): () => void {
+  const preload = () => void loadAssistant().catch(() => undefined);
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(preload, { timeout: 5000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const t = window.setTimeout(preload, 3000);
+  return () => window.clearTimeout(t);
+}
 
 /**
  * Floating AI-assistant launcher.
@@ -65,6 +81,16 @@ export function AssistantButton() {
     retry: 0,
   });
   const enabled = statusQuery.data?.enabled === true;
+
+  // Mount the panel on first open and keep it mounted afterwards, so a closed
+  // chat keeps its state exactly as it did when the panel was always mounted.
+  const [everOpened, setEverOpened] = useState(false);
+  if (open && !everOpened) setEverOpened(true);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return preloadWhenIdle();
+  }, [enabled]);
 
   const suggestedQuery = useQuery({
     queryKey: ['assistant', 'suggested-teaser'],
@@ -182,14 +208,18 @@ export function AssistantButton() {
         </button>
       )}
 
-      <AIAssistant
-        open={open}
-        onClose={() => {
-          setOpen(false);
-          setPending(null);
-        }}
-        pendingPrompt={pending?.question ?? null}
-      />
+      {everOpened && (
+        <Suspense fallback={null}>
+          <AIAssistant
+            open={open}
+            onClose={() => {
+              setOpen(false);
+              setPending(null);
+            }}
+            pendingPrompt={pending?.question ?? null}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

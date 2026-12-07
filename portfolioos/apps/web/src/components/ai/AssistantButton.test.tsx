@@ -11,8 +11,10 @@ const api = vi.hoisted(() => ({
   suggested: vi.fn(async () => []),
 }));
 vi.mock('@/api/aiAssistant.api', () => ({ aiAssistantApi: api }));
-// The panel itself is out of scope here.
-vi.mock('./AIAssistant', () => ({ AIAssistant: () => null }));
+// The panel itself is out of scope here; the stub only shows whether it is mounted and open.
+vi.mock('./AIAssistant', () => ({
+  AIAssistant: ({ open }: { open: boolean }) => <div data-testid="assistant-panel">{open ? 'open' : 'closed'}</div>,
+}));
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => false }));
 
 afterEach(() => {
@@ -42,6 +44,17 @@ describe('AssistantButton', () => {
     api.status.mockResolvedValueOnce({ enabled: true });
     renderButton();
     expect(await screen.findByRole('button', { name: /open ai assistant/i })).toBeTruthy();
+  });
+
+  // The panel's code is loaded lazily so it stays out of the first-visit bundle.
+  it('mounts the chat panel only once the user opens it', async () => {
+    api.status.mockResolvedValueOnce({ enabled: true });
+    renderButton();
+    const launcher = await screen.findByRole('button', { name: /open ai assistant/i });
+    expect(screen.queryByTestId('assistant-panel')).toBeNull();
+
+    fireEvent.click(launcher);
+    expect((await screen.findByTestId('assistant-panel')).textContent).toBe('open');
   });
 
   describe('teaser bubble over page content', () => {
