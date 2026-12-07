@@ -1,7 +1,7 @@
 import { userAccruedDepositInterest } from '../income/depositInterestAccrual.js';
 import { Decimal } from 'decimal.js';
 import { ltcg112aExemptionForDate } from '@everypaisa/shared';
-import type { AssetClass, TransactionType } from '@prisma/client';
+import type { AssetClass } from '@prisma/client';
 import { prisma } from '../../lib/prisma.js';
 import { investmentIncome } from '../income/investmentIncome.service.js';
 import { logger } from '../../lib/logger.js';

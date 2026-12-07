@@ -10,7 +10,6 @@ import {
   ChevronUp,
   Car,
   Building2,
-  Landmark,
   Zap,
   Calculator,
   Loader2,

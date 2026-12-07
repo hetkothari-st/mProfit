@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft, Pencil, PiggyBank, CalendarClock, Clock, Calendar,
-  TrendingUp, Landmark, Hash, Sparkles, Plus, Check, Undo2, Trash2, Loader2,
+  TrendingUp, Landmark, Hash, Sparkles, Plus, Check, Undo2, Trash2,
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine,

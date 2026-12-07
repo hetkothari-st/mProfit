@@ -34,7 +34,7 @@ import { runAsUser } from '../lib/requestContext.js';
 import { decryptCredentialBlob, decryptIdentifier } from '../services/pf/pfCredentials.service.js';
 import { getPfAccountById } from '../services/pf/pfAccounts.service.js';
 import { writeIngestionFailure } from '../services/imports/ingestionFailures.service.js';
-import { startSession, transition, reportStatus, complete, fail } from '../services/pf/pfFetchSessions.service.js';
+import { transition, reportStatus, complete, fail } from '../services/pf/pfFetchSessions.service.js';
 import { buildCanonicalEvents } from '../services/pf/pfCanonicalize.service.js';
 import { runPfChain } from '../ingestion/pf/chain.js';
 import { recomputeForAsset } from '../services/holdings/holdingsProjection.js';

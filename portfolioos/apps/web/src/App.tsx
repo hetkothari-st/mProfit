@@ -9,7 +9,6 @@ import { AppShell } from './components/layout/AppShell';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProfessionalTwoFactorGate } from './components/ca/ProfessionalTwoFactorGate';
 
 // Each page is its own chunk: a visitor downloads the shell plus the page they open, not all ~100.
@@ -44,7 +43,6 @@ const QualitativeFactsAdminPage = lazy(() => import('./pages/mf/QualitativeFacts
 const ImportPage = lazy(() => import('./pages/imports/ImportPage').then((m) => ({ default: m.ImportPage })));
 const FailuresPage = lazy(() => import('./pages/imports/FailuresPage').then((m) => ({ default: m.FailuresPage })));
 const ConnectorsPage = lazy(() => import('./pages/connectors/ConnectorsPage').then((m) => ({ default: m.ConnectorsPage })));
-const MailboxesPage = lazy(() => import('./pages/mailboxes/MailboxesPage').then((m) => ({ default: m.MailboxesPage })));
 const GmailCallbackPage = lazy(() => import('./pages/mailboxes/GmailCallbackPage').then((m) => ({ default: m.GmailCallbackPage })));
 const GmailScanSetupPage = lazy(() => import('./pages/mailboxes/GmailScanSetupPage').then((m) => ({ default: m.GmailScanSetupPage })));
 const CasPage = lazy(() => import('./pages/cas/CasPage').then((m) => ({ default: m.CasPage })));

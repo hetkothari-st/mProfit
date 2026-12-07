@@ -12,8 +12,6 @@ import {
   SkipForward,
   Undo2,
   ChevronDown,
-  ChevronUp,
-  Pencil,
   Trash2,
   TrendingDown,
   TrendingUp,
@@ -25,7 +23,7 @@ import {
 import { Decimal, formatINR, formatDateIST } from '@everypaisa/shared';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,

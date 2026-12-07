@@ -10,7 +10,6 @@ import { api } from './client';
 import type {
   ApiResponse,
   PolicyHealthCheckDTO,
-  PolicyExtractionDocDTO,
   PolicyFieldConflict,
   PolicyProductType,
   HomeCoverInput,

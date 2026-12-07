@@ -13,7 +13,7 @@ import { prisma, runInTransaction } from '../../lib/prisma.js';
 import { resultCache } from '../../lib/resultCache.js';
 import { logger } from '../../lib/logger.js';
 import { ForbiddenError, NotFoundError } from '../../lib/errors.js';
-import { fetchHistorical, buildYahooSymbol } from '../../priceFeeds/yahoo.service.js';
+import { fetchHistorical } from '../../priceFeeds/yahoo.service.js';
 import { valuationMethodFor } from './valuationMethod.js';
 import { isPriceStale } from './priceStaleness.js';
 import {
