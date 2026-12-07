@@ -136,15 +136,13 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
       toolChoice: capped ? 'none' : 'auto',
     });
 
-    // Text written before a tool call ("Let me check…") and the answer after
-    // it are separate paragraphs, not one run-on line.
-    let breakPending = fullText.length > 0;
+    // Text is held until the round ends. A round that ends in a tool call only
+    // produced narration ("Let me check…") that the client must never see; a
+    // round that ends in an answer is flushed whole. Rounds are separate
+    // paragraphs, not one run-on line.
+    let roundText = '';
     for await (const text of stream) {
-      if (!text) continue;
-      const chunk = breakPending ? `\n\n${text}` : text;
-      breakPending = false;
-      fullText += chunk;
-      yield chunk;
+      if (text) roundText += text;
     }
 
     const final = await stream.final();
@@ -155,6 +153,13 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
 
     const calls = final.content.filter((b): b is Extract<ContentBlock, { type: 'tool_use' }> => b.type === 'tool_use');
     if (capped || final.stopReason !== 'tool_use' || calls.length === 0) {
+      if (roundText) {
+        const chunk = fullText.length > 0 ? `
+
+${roundText}` : roundText;
+        fullText += chunk;
+        yield chunk;
+      }
       if (!fullText.trim()) {
         logger.warn({ stopReason: final.stopReason, round, usage }, '[ai.assistant] turn ended with no text');
         const fallback = emptyTurnMessage(final.stopReason);
@@ -164,6 +169,7 @@ export async function* runAdvisorTurn(p: AdvisorTurnParams): AsyncGenerator<stri
       return { fullText, toolsUsed: [...toolsUsed], toolCalls, rounds: round + 1, usage, stopReason: final.stopReason };
     }
 
+    logger.debug({ round, tools: calls.map((c) => c.name), discardedChars: roundText.length }, '[ai.assistant] tool round');
     messages.push({ role: 'assistant', content: final.content });
     const results: ContentBlock[] = [];
     for (const call of calls) {

@@ -68,6 +68,20 @@ describe('runAdvisorTurn', () => {
     expect(result).toMatchObject({ fullText: 'Keep your SIPs running.', toolsUsed: [] });
   });
 
+  it('drops narration written before a tool call', async () => {
+    const narrated: Turn = {
+      blocks: [{ type: 'text', text: 'Let me check your holdings.' }, { type: 'tool_use', id: 't1', name: 'get_holdings', input: {} }],
+      stop: 'tool_use',
+    };
+    const c = client([narrated, text('Your largest holding is 60%.')]);
+    const exec = vi.fn().mockResolvedValue({ ok: true, result: {} });
+    const { chunks, result } = await collect(
+      runAdvisorTurn({ ...base, provider: c.provider, messages: [{ role: 'user', content: 'top?' }], maxRounds: 3, execTool: exec }),
+    );
+    expect(chunks.join('')).toBe('Your largest holding is 60%.');
+    expect(result.fullText).toBe('Your largest holding is 60%.');
+  });
+
   it('runs a requested tool and continues with its result', async () => {
     const c = client([toolTurn('get_holdings', { limit: 3 }, 't1'), text('Your largest holding is 60%.')]);
     const exec = vi.fn().mockResolvedValue({ ok: true, result: { holdings: [] } });

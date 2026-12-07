@@ -139,15 +139,13 @@ describe('routed turn', () => {
     expect(done!.route.fellBack.join(' ')).toMatch(/no key for mid/);
   });
 
-  it('does not switch model once text has reached the client', async () => {
+  it('falls back to the next model when a stream dies before its round finished (nothing had reached the client)', async () => {
     providers.set('mid', failing('connection reset', 'Partial answer '));
-    providers.set('mid2', answering('SHOULD NOT APPEAR'));
+    providers.set('mid2', answering('Second model answer.'));
     const { text, done } = await run('Should I stop my SIP?');
-    expect(text).toContain('Partial answer');
-    expect(text).toContain('connection reset');
-    expect(text).not.toContain('SHOULD NOT APPEAR');
-    expect(done).toBeNull();
-    expect(recordSpend).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+    expect(text).not.toContain('Partial answer');
+    expect(text).toContain('Second model answer.');
+    expect(done).not.toBeNull();
   });
 
   it('reports an error, not silence, when no model can be used', async () => {
