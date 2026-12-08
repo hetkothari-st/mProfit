@@ -85,6 +85,8 @@ export interface UserFactsInput {
 }
 
 const inr = (v: Decimal | string | number) => formatINR(String(v), { compact: true });
+/** Exact rupees, for gains and losses where rounding to a lakh would hide the point. */
+const exact = (v: Decimal) => formatINR(v.toDecimalPlaces(0).toString(), { fractionDigits: 0 });
 const known = <T>(v: T | null | undefined): v is T => v !== null && v !== undefined;
 
 function money(v: unknown): string {
@@ -121,6 +123,34 @@ function holdingLines(a: AdvisorFacts): string[] {
       const share = h.currentValue.dividedBy(a.totalPortfolioValue).times(100).toDecimalPlaces(0).toString();
       return `- ${h.assetName}: ${share}% of investments (${BUCKET_LABELS[h.bucket] ?? h.bucket})`;
     }),
+  ];
+}
+
+/**
+ * What is moving the return, worked out here so the model never has to infer it:
+ * each holding's gain or loss against cost, its tax type where the harvest
+ * engine classified it (short- or long-term), and the netted totals. Without
+ * this the model guessed the cause of a low return (it blamed the FD) and
+ * mislabelled gain types.
+ */
+function returnDriverLines(a: AdvisorFacts): string[] {
+  const movers = a.holdings.filter((h) => h.unrealisedPnL && !h.unrealisedPnL.isZero());
+  if (movers.length === 0) return [];
+  const kindOf = (h: AdvisorFacts['holdings'][number]): string => {
+    const c = a.harvestCandidates.find((x) => x.portfolioId === h.portfolioId && x.assetName === h.assetName);
+    if (!c) return '';
+    return c.classification.startsWith('LTCG') ? ', long-term' : ', short-term';
+  };
+  const sorted = [...movers].sort((x, y) => x.unrealisedPnL.comparedTo(y.unrealisedPnL));
+  const pct = (h: AdvisorFacts['holdings'][number]) =>
+    h.totalCost.greaterThan(0) ? ` (${h.unrealisedPnL.dividedBy(h.totalCost).times(100).toDecimalPlaces(0).toString()}%)` : '';
+  let gains = new Decimal(0);
+  let losses = new Decimal(0);
+  for (const h of movers) (h.unrealisedPnL.isNegative() ? (losses = losses.plus(h.unrealisedPnL)) : (gains = gains.plus(h.unrealisedPnL)));
+  return [
+    'Unrealised gain or loss against cost, by holding (worst first; deposits and holdings with no gain or loss are not listed — a fixed deposit earns its stated rate and is not what drags a return):',
+    ...sorted.slice(0, 8).map((h) => `- ${h.assetName}: ${h.unrealisedPnL.isNegative() ? '-' : '+'}${exact(h.unrealisedPnL.abs())}${pct(h)}${kindOf(h)}`),
+    `Net unrealised: gains ${exact(gains)}, losses ${exact(losses.abs())}, net ${gains.plus(losses).isNegative() ? '-' : '+'}${exact(gains.plus(losses).abs())}`,
   ];
 }
 
@@ -214,6 +244,7 @@ export function serializeUserFacts(input: UserFactsInput): string {
     lines.push(`Investments: ${inr(a.totalPortfolioValue)}`);
     lines.push(...allocationLines(a));
     lines.push(...holdingLines(a));
+    lines.push(...returnDriverLines(a));
     lines.push(liquidityLine(a));
     lines.push(...goalLines(a));
     const approved = Object.values(a.approvedProducts).reduce((s, list) => s + list.length, 0);

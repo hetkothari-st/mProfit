@@ -83,6 +83,28 @@ describe('serializeUserFacts', () => {
     expect(text).toContain('Today: 2026-09-11; financial year 2026-27');
   });
 
+  it('lists what moves the return, worst first, with the tax type and the netted totals', () => {
+    const h = (assetName: string, cost: string, pnl: string) => ({
+      holdingKey: assetName, portfolioId: 'p1', assetName, assetClass: 'EQUITY', bucket: 'EQUITY_DOMESTIC' as const,
+      fundId: null, stockId: null, isin: null, quantity: d('10'), currentPrice: d('1'),
+      currentValue: d(String(Number(cost) + Number(pnl))), totalCost: d(cost), unrealisedPnL: d(pnl), priceStale: false,
+    });
+    const text = serializeUserFacts({
+      ...base,
+      advisor: facts({
+        holdings: [h('Winner Ltd', '100000', '40000'), h('Loser Ltd', '100000', '-30000'), h('Deposit', '500000', '0')],
+        harvestCandidates: [
+          { portfolioId: 'p1', assetName: 'Loser Ltd', assetClass: 'EQUITY', isin: null, quantity: d('10'), currentPrice: d('1'),
+            currentValue: d('70000'), unrealisedPnL: d('-30000'), longTermEligible: false, classification: 'STCG_LOSS', priceStale: false },
+        ],
+      }),
+    });
+    expect(text).toMatch(/Loser Ltd: -₹30,000 \(-30%\), short-term/);
+    expect(text.indexOf('- Loser Ltd: -')).toBeLessThan(text.indexOf('- Winner Ltd: +'));
+    expect(text).toMatch(/Net unrealised: gains ₹40,000, losses ₹30,000, net \+₹10,000/);
+    expect(text).not.toMatch(/- Deposit: [+-]₹/);
+  });
+
   it('marks unknowns as not on file, never as zero', () => {
     const text = serializeUserFacts({
       ...base,
