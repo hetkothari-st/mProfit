@@ -109,7 +109,7 @@ export function validateRouterConfig(cfg: RouterConfig): string[] {
 const CACHE_MS = 60_000;
 let cached: { at: number; cfg: RouterConfig } | null = null;
 
-async function readLegacyModel(): Promise<string> {
+export async function readLegacyModel(): Promise<string> {
   const row = await prisma.appSetting.findUnique({ where: { key: 'llm.assistant_model' } });
   return row && typeof row.value === 'string' ? row.value : env.LLM_ASSISTANT_MODEL;
 }
