@@ -41,6 +41,7 @@ export type AuditAction =
   | 'loan_rate_suspect_approved'
   | 'loan_rate_suspect_rejected'
   | 'loan_rate_run_now'
+  | 'ai_router_changed'
   | 'will_created'
   | 'will_viewed'
   | 'will_generated'
