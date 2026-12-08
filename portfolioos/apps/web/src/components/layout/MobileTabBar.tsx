@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { preloadOnIntent } from '@/lib/routePreload';
 import { LayoutDashboard, Briefcase, Receipt, BarChart3, Menu } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -20,6 +21,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <li key={t.to}>
             <NavLink
               to={t.to}
+              {...preloadOnIntent(t.to)}
               end={t.end}
               className={({ isActive }) =>
                 cn(

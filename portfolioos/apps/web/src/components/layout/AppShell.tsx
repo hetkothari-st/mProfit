@@ -18,6 +18,7 @@ import { useTokenRefresh } from '@/hooks/useTokenRefresh';
 import { AssistantButton } from '@/components/ai/AssistantButton';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useSwipeGesture } from '@/hooks/useSwipeGesture';
+import { preloadCommonRoutesWhenIdle } from '@/lib/routePreload';
 
 export function AppShell() {
   const { hideSensitive } = usePrivacyStore();
@@ -47,6 +48,10 @@ export function AppShell() {
     setDrawerOpen(true);
   }, []);
   useSwipeGesture({ enabled: isPhone && !drawerOpen, onSwipe: openOnSwipeRight });
+
+  // Warm the chunks of the most-used pages while the browser is idle, so the
+  // first visit to them does not wait on a download. See lib/routePreload.ts.
+  useEffect(() => preloadCommonRoutesWhenIdle(), []);
 
   // Close the mobile drawer whenever the route changes (e.g. user taps a nav link).
   useEffect(() => {

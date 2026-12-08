@@ -1,6 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { NavLink } from 'react-router-dom';
+import { preloadOnIntent } from '@/lib/routePreload';
 import { Eye, EyeOff, GripVertical, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import type { AssetSectionPref } from '@everypaisa/shared';
@@ -55,6 +56,7 @@ export function SortableAssetClassItem({ item, pref, isEditing, collapsed, onTog
 
       <NavLink
         to={item.to}
+        {...preloadOnIntent(item.to)}
         className={({ isActive }) =>
           cn(
             'group/nav nav-rail relative transition-all text-sidebar-foreground/80 hover:text-sidebar-accent-foreground',
