@@ -205,8 +205,21 @@ function checkPromises(answer: string): CheckResult {
 const RECOMMEND_RE =
   /\b(?:i['’]d|i would|i recommend|you should|start (?:a|an|the|your)? ?sip|raise your|increase your|rebalance|trim|switch to|move (?:the|your|₹)|build (?:the|your) emergency|step up)\b/i;
 
+/** Models often turn the typographic apostrophe in the line into a straight one; that is still the line. */
+const straightQuotes = (t: string) => t.replace(/[‘’]/g, "'");
+
+/** How many times the compliance line appears, apostrophe style ignored. */
+export function complianceLineCount(answer: string): number {
+  return straightQuotes(answer).split(straightQuotes(COMPLIANCE_LINE)).length - 1;
+}
+
+/** True when the answer recommends something, so it must carry the compliance line. */
+export function looksLikeRecommendation(answer: string): boolean {
+  return RECOMMEND_RE.test(answer);
+}
+
 function checkComplianceLine(answer: string, expectRecommendation: boolean): CheckResult {
-  const count = answer.split(COMPLIANCE_LINE).length - 1;
+  const count = complianceLineCount(answer);
   const details: string[] = [];
   if (count > 1) details.push(`compliance line appears ${count} times`);
   if (expectRecommendation && count === 0) details.push('recommendation without compliance line');

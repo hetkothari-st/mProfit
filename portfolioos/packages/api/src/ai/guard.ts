@@ -17,7 +17,8 @@
  * Checks that are about style (length, single card, compliance line) are not
  * hard failures here; they are logged by the rubric offline.
  */
-import { scoreAnswer, type CheckId, type RubricScore } from './eval/rubric.js';
+import { complianceLineCount, looksLikeRecommendation, scoreAnswer, type CheckId, type RubricScore } from './eval/rubric.js';
+import { COMPLIANCE_LINE } from './systemPrompt.js';
 import type { ToolCallTrace } from './claudeClient.js';
 
 /** Checks whose failure means the client may be misled, not merely that the style is off. */
@@ -35,6 +36,8 @@ export interface GuardVerdict {
   failed: Array<{ id: CheckId; details: string[] }>;
   /** Text to append to the answer, or null when nothing needs saying. */
   caution: string | null;
+  /** The compliance line, when the answer recommends something and the model left it out; else null. */
+  complianceAddendum: string | null;
 }
 
 export interface GuardInput {
@@ -84,5 +87,9 @@ export function guardAnswer(input: GuardInput): GuardVerdict {
     ok: failed.length === 0,
     failed,
     caution: lines.length ? `\n\n_Please note: ${[...new Set(lines)].join(' ')}_` : null,
+    complianceAddendum:
+      looksLikeRecommendation(cleanText) && complianceLineCount(cleanText) === 0 ? `
+
+${COMPLIANCE_LINE}` : null,
   };
 }

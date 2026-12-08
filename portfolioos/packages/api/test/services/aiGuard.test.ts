@@ -4,6 +4,7 @@ vi.mock('../../src/lib/prisma.js', () => ({ prisma: {} }));
 
 const { guardAnswer } = await import('../../src/ai/guard.js');
 const { parseResponseForCard } = await import('../../src/ai/claudeClient.js');
+const { COMPLIANCE_LINE } = await import('../../src/ai/systemPrompt.js');
 
 const run = (fullText: string, prompt: string, toolCalls: Array<{ name: string; input: unknown; ok: boolean; result: unknown }> = []) => {
   const { cleanText, card } = parseResponseForCard(fullText);
@@ -63,5 +64,29 @@ describe('runtime grounding guard', () => {
   it('adds each caution once', () => {
     const v = run('₹7,77,777 and ₹8,88,888 are what you will have.', '<question>q</question>');
     expect((v.caution!.match(/could not be matched/g) ?? []).length).toBe(1);
+  });
+
+  describe('compliance line', () => {
+    it('adds the line to a recommendation that lacks it', () => {
+      const v = run('I would keep the SIP running and raise it by 10%.', '');
+      expect(v.complianceAddendum).toContain(COMPLIANCE_LINE);
+    });
+
+    it('does not add it to a plain factual answer', () => {
+      expect(run('Your emergency fund is 3 months of expenses.', '').complianceAddendum).toBeNull();
+    });
+
+    it('does not add it twice when the model wrote it', () => {
+      expect(run(`I would keep the SIP running.
+
+${COMPLIANCE_LINE}`, '').complianceAddendum).toBeNull();
+    });
+
+    it('counts the line when the model used a straight apostrophe', () => {
+      const straight = COMPLIANCE_LINE.replace(/’/g, "'");
+      expect(run(`I would keep the SIP running.
+
+${straight}`, '').complianceAddendum).toBeNull();
+    });
   });
 });

@@ -377,12 +377,18 @@ export async function* streamAssistantResponse(
       toolCalls,
     });
     let answerText = fullText;
+    // The model sometimes drops the line on a recommendation; it is a compliance
+    // requirement, so it is added here rather than left to the prompt alone.
+    if (verdict.complianceAddendum) {
+      yield verdict.complianceAddendum;
+      answerText += verdict.complianceAddendum;
+    }
     if (!verdict.ok) {
       logger.warn({ userId, failed: verdict.failed.map((f) => f.id) }, '[ai.guard] answer failed grounding checks');
       if (verdict.caution) {
         // Appended after the answer so the client sees it and the stored message matches.
         yield verdict.caution;
-        answerText = `${fullText}${verdict.caution}`;
+        answerText = `${answerText}${verdict.caution}`;
       }
     }
 
