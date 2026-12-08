@@ -305,7 +305,7 @@ export async function main(argv: string[]): Promise<number> {
     ? fileURLToPath(new URL('../.local/ai-eval/', import.meta.url))
     : fileURLToPath(new URL('../../../../docs/ai/eval/', import.meta.url));
   mkdirSync(outDir, { recursive: true });
-  const stem = `${date}-${label}-${model}`;
+  const stem = `${date}-${label}-${model}`.replace(/[^A-Za-z0-9._+-]+/g, "_");
   writeFileSync(`${outDir}${stem}.json`, `${JSON.stringify({ ...report, costUsd }, null, 2)}\n`);
   writeFileSync(`${outDir}${stem}.md`, reportMarkdown(report, costUsd));
   console.log(`\n${report.okCount}/${report.scenarios} fully passing; mean ${pct(report.meanScore)}; ~$${costUsd.toFixed(2)}`);

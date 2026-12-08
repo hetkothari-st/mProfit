@@ -108,7 +108,9 @@ async function buildUserProfile(
   }
   try {
     const xirr = await computeUserXirr(callerId);
-    portfolioXirr = xirr.xirr;
+    // xirr.service returns a fraction (0.1368); the facts block prints "% a year",
+    // so hand it percent — 0.1368 printed as "0.1368%" told clients 13.7% was 0.13%.
+    portfolioXirr = xirr.xirr == null ? null : Math.round(xirr.xirr * 1000) / 10;
   } catch (err) {
     logger.warn({ err }, '[ai.context] user XIRR failed');
   }

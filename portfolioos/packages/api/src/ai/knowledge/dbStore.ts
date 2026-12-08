@@ -99,10 +99,16 @@ export function createDbStore(db: Db): AsyncKnowledgeStore {
             author: string;
           }>
         >`
+          WITH q AS (
+            -- Any word may match, best cover first. websearch_to_tsquery alone ANDs every
+            -- word, so a natural question ("how should money be split by time horizon")
+            -- would find no passage that happens to contain all of them.
+            SELECT replace(plainto_tsquery('english', ${q})::text, ' & ', ' | ')::tsquery AS tq
+          )
           SELECT c."entryId", b."sourceId", c."heading", c."page", c."text", b."edition", b."title", b."author",
-                 ts_rank_cd(c."tsv", websearch_to_tsquery('english', ${q}), 32) AS rank
-          FROM "LibraryChunk" c JOIN "LibraryBook" b ON b."id" = c."bookId"
-          WHERE b."enabled" AND b."sourceId" = ANY(${ids}) AND c."tsv" @@ websearch_to_tsquery('english', ${q})
+                 ts_rank_cd(c."tsv", q.tq, 32) AS rank
+          FROM "LibraryChunk" c JOIN "LibraryBook" b ON b."id" = c."bookId", q
+          WHERE b."enabled" AND b."sourceId" = ANY(${ids}) AND c."tsv" @@ q.tq
           ORDER BY rank DESC, c."entryId" ASC
           LIMIT ${limit}`;
         return rows.map((r) => ({
