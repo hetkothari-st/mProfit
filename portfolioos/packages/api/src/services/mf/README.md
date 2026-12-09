@@ -2,7 +2,7 @@
 
 Mutual funds.
 
-- `mfAnalytics/` — the MF analytics layer: metrics, peer rank, scoring models (`mfScoring/`), rule engine (`rules/`), verdicts, alternatives and portfolio analysis. Design docs: repo-root `docs/mf-analytics/`.
+- `mfAnalytics/` — the MF analytics layer: metrics, peer rank, scoring models (`mfScoring/`), rule engine (`rules/`), verdicts, alternatives and portfolio analysis. How it works: the MF section of `ARCHITECTURE.md`.
 - `mfcentral/` — MF Central OTP sync.
 - `mfCasMailback/` — CAMS/KFintech CAS mailback requests.
 - `mfCasparser/` — CDSL/KFintech CAS via the CASParser API.

@@ -1,6 +1,6 @@
 # services/actOnIt/
 
-Act on it + track record (`docs/superpowers/specs/2026-11-06-act-on-it-design.md`).
+Act on it + track record.
 The advice itself comes from the advisor engine (`services/advisor`): every rule
 now states a headline, a **promise** (gain, risk, cost, liquidity, confidence)
 and a **measurement** (how the result is priced against doing nothing). This

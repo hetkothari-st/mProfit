@@ -165,7 +165,7 @@ file regardless of whether their URLs were right.
 ```
 
 Eight per AMC × ten AMCs, against the repo's floor of five per parser
-(`CONTEXT.md §12`).
+(`ARCHITECTURE.md` Conventions).
 
 ## What each fixture is for
 
@@ -206,7 +206,7 @@ That is the largest remaining gap in this adapter family.
 
 `registry.test.ts` asserts that every registered adapter has a fixture folder
 with at least five files. Registering an AMC without fixtures fails the suite —
-by design (`CONTEXT.md §12`, "≥5 per parser").
+by design (`ARCHITECTURE.md` Conventions, "≥5 per parser").
 
 When an AMC changes format, **add a new dated real capture**
 (`portfolio-real-YYYY-MM.csv`) and bump that adapter's version rather than

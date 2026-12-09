@@ -13,11 +13,12 @@ Prisma API, shared package), with a browser extension in `extension/`.
 
 **Read [`portfolioos/ARCHITECTURE.md`](portfolioos/ARCHITECTURE.md) first.** It explains every folder, how a request
 flows, where new code goes, and has a feature index mapping every area to its route, controller, service, job,
-web page and web client files. Then read [`portfolioos/CONTEXT.md`](portfolioos/CONTEXT.md), the in-depth guide to
-the invariants, row-level security, the family layer, billing, the data model and each feature's domain rules.
+web page and web client files. It also states the rules the code must never break (money, holdings, idempotency,
+row-level security, failures) and how the main subsystems work. Setup, tests, deploys and desktop releases are in
+[`portfolioos/README.md`](portfolioos/README.md).
 
-Older plans and audits (the v1 greenfield spec, the v2 hardening plan, the Phase 4 audit, the progress log) live in
-`docs/history/`. They're useful background, but they aren't instructions.
+`docs/` is gitignored apart from the brand logo. Design notes, plans and script reports stay local and aren't
+instructions.
 
 ## Commands (run from `portfolioos/`)
 
@@ -27,7 +28,7 @@ pnpm --filter @everypaisa/api prisma:generate      # after install / schema chan
 pnpm --filter @everypaisa/shared build             # before trusting typecheck in a fresh checkout
 pnpm dev                                           # api + web (needs Postgres + Redis: docker compose up -d)
 pnpm -r run lint && pnpm -r run typecheck && pnpm -r run build
-pnpm -r run test                                   # API tests need Postgres + Redis; see packages/api/TESTING.md
+pnpm -r run test                                   # API tests need Postgres + Redis; see README "Running the API tests"
 ```
 
 ## Where code goes

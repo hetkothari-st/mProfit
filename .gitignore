@@ -57,3 +57,9 @@ scratch_*.json
 
 # tesseract.js downloads language data into the working directory
 *.traineddata
+
+# Project notes, plans, QA checklists and script reports stay local.
+# Team docs are portfolioos/README.md and portfolioos/ARCHITECTURE.md.
+/docs/*
+!/docs/brand/
+/portfolioos/docs/
