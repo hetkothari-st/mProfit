@@ -70,6 +70,15 @@ const queryClient = new QueryClient({
       },
       refetchOnWindowFocus: false,
       staleTime: 30_000,
+      // How long an UNUSED query's data is kept after its page unmounts.
+      // The default is 5 minutes, after which coming back to a page showed a
+      // spinner. 30 minutes keeps a visited page's data on hand for the whole
+      // working session: within staleTime it is served as-is, after that it is
+      // shown instantly and refreshed in the background. Money figures are not
+      // served stale for longer — staleTime is what governs that. The whole
+      // cache is still emptied when the signed-in account changes
+      // (lib/sessionBoundary.ts), so a longer gcTime cannot leak across accounts.
+      gcTime: 30 * 60_000,
       queryKeyHashFn: (queryKey) =>
         hashKey([
           useFamilyScopeStore.getState().viewingAsFamilyId ?? '__personal__',

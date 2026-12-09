@@ -45,6 +45,7 @@ import {
   ScrollText,
   HeartHandshake, Zap, Compass, ScanSearch } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { preloadOnIntent } from '@/lib/routePreload';
 
 export interface NavItem {
   label: string;
@@ -144,6 +145,7 @@ export function NavSection({ section, collapsed }: { section: { heading?: string
           <li key={item.to} className={collapsed ? '' : 'block'}>
             <NavLink
               to={item.to}
+              {...preloadOnIntent(item.to)}
               className={({ isActive }) =>
                 cn(
                   'group/nav nav-rail relative transition-all text-sidebar-foreground/80 hover:text-sidebar-accent-foreground',
