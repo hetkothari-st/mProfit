@@ -445,7 +445,7 @@ export interface CaAccountInput {
 export interface CaVoucherEntryInput {
   debitAccountId: string;
   creditAccountId: string;
-  /** Decimal string. Never a number — see the money discipline in CONTEXT.md. */
+  /** Decimal string. Never a number — see the money rule in ARCHITECTURE.md. */
   amount: string;
   narration?: string;
 }

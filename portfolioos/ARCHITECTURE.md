@@ -1,10 +1,9 @@
 # EveryPaisa — Architecture & Folder Map
 
-Start here. This file tells you what every folder is for and where the code for any feature lives.
-For setup and run commands see [`README.md`](README.md); for the test environment see
-[`packages/api/TESTING.md`](packages/api/TESTING.md). For the in-depth guide (the five invariants, how row-level
-security works, the family layer, billing, the data model, and each feature's domain rules) read
-[`CONTEXT.md`](CONTEXT.md) next.
+Start here. This file tells you what every folder is for, where the code for any feature lives, the rules the code
+must never break, and how the main subsystems work. For setup, running, tests, deploying and desktop releases see
+[`README.md`](README.md). Those two files are the team docs; each `services/<feature>/README.md` adds a few lines
+about its own folder.
 
 ## What this is
 
@@ -25,8 +24,8 @@ Paths are relative to the repo root.
 | `portfolioos/eslint-plugin-everypaisa` | The project's own lint rules, for example no `parseFloat` on money and no silent `catch`. |
 | `portfolioos/scripts` | Repo-level scripts: DB backup/restore, logo fetchers, and `feature-index.mjs` (regenerates the table below). |
 | `extension/` | Browser extension that fetches PF/PPF passbooks from the user's browser. |
-| `docs/` | All project docs. `superpowers/specs` + `superpowers/plans` hold feature designs, `qa/` holds manual QA checklists, `history/` holds superseded plans and audits, and the rest are topic folders. |
-| `CLAUDE.md`, `AGENTS.md` | Instructions for AI coding agents working in this repo. |
+| `docs/` | Only the brand logo is tracked here. The folder is otherwise gitignored: design notes, plans, QA checklists and script reports stay local. |
+| `CLAUDE.md` | Instructions for AI coding agents working in this repo. |
 
 ## How a request flows
 
@@ -90,7 +89,8 @@ Background work runs as Bull jobs: `packages/api/src/jobs/*`, queued through `li
 
 - **API:** tests live next to their source as `src/**/*.test.ts`, plus a mirrored tree under `packages/api/test/`
   (`test/services/…`, `test/routes/…`, `test/invariants/`, `test/regressions/`). They run against a real Postgres as
-  the non-superuser `portfolioos_app` role so row-level security is exercised. See `packages/api/TESTING.md`.
+  the non-superuser `portfolioos_app` role so row-level security is exercised. See "Running the API tests" in
+  `README.md`.
 - **Web and shared:** colocated `*.test.ts(x)`, run with Vitest.
 - To run everything: `pnpm -r run test` from `portfolioos/`. Run lint, typecheck and build the same way:
   `pnpm -r run lint && pnpm -r run typecheck && pnpm -r run build`.
@@ -226,3 +226,245 @@ Redis cache for five heavy read calls that recompute a user's whole history per 
 Only plain-JSON results may be cached (a hit goes through `JSON.parse`: a Decimal or Date would become
 a string). Off in tests; `RESULT_CACHE=off` bypasses it in any environment.
 Measure with `pnpm exec tsx scripts/perfBench.ts` against a throwaway local DB.
+
+## Rules the code must never break
+
+Most of the architecture exists to enforce these, and most past bugs broke one of them.
+
+1. **Money is never a JavaScript number.**
+   - Internally money is a `Decimal` (decimal.js). At the API boundary it is a decimal string: branded
+     `Money`/`Quantity` types in `packages/shared/src/decimal.ts`.
+   - Produce values with `serializeMoney`, and call `toDecimal` before any arithmetic.
+   - Column precision: money `Decimal(18,4)`, quantity `Decimal(18,6)`.
+   - `parseFloat`/`Number()` on money is a lint error.
+2. **Holdings are derived, never edited.**
+   - `Transaction` rows are the source of truth. `HoldingProjection` is rebuilt by replaying them (FIFO) in
+     `services/holdings/holdingsProjection.ts`.
+   - Any transaction write triggers a recompute for that asset. `assetKey` identifies an instrument.
+   - The old `Holding` table is frozen.
+   - F&O lives separately in `DerivativePosition`.
+3. **Every ingestion path is idempotent.**
+   - Each source document gets a deterministic `sourceHash`, enforced by unique constraints.
+   - Re-polling a mailbox, restarting a worker or re-uploading a file never double-counts.
+4. **Tenant isolation is enforced by Postgres.** `where: { userId }` is a convenience; row-level security is the
+   guarantee, and it fails closed (see below).
+5. **Failures are recorded, never swallowed.**
+   - Every parse or fetch failure writes an `IngestionFailure` row (the dead-letter queue), shown to the user at
+     `/import/failures`.
+   - Empty or console-only `catch` blocks are a lint error.
+
+Rules that follow from these:
+
+- **Wrap every async Express handler in `asyncHandler`** (`middleware/validate.ts`). Without it, a rejected promise
+  kills the process. In production that once showed up as a misleading CORS error.
+- **Use `runInTransaction` (`lib/prisma.ts`), not `prisma.$transaction`, for user-scoped models.** The RLS hook runs
+  each query on its own connection, so `$transaction` is silently **not atomic** for them.
+- **Adding an RLS policy and adding the model to `USER_SCOPED_MODELS` are one change.**
+  - A policied table that isn't registered returns zero rows and fails every write under the app role.
+  - `test/invariants/user-scoped-coverage.test.ts` enforces this.
+- **Market reference data stays shared.** Stock, NAV, FX and MF-scheme tables are deliberately not user-scoped.
+  Putting one behind a policy makes every job see an empty feed.
+- **In visibility caps, `null` means unrestricted and `[]` means deny-all.** Mixing them up is a fail-open bug, and
+  it has shipped once.
+- **A partial view must say so.** A restricted family view shows "not shared with you", never ₹0 or an empty
+  section. Use the components in `pages/family/widgets/RestrictedNotice.tsx`.
+- **Types come from `@everypaisa/shared`.** Never redeclare an API shape in the web app; local copies hide drift from
+  `tsc`. Rebuild `packages/shared` after editing it.
+- **ESM with NodeNext:** relative imports need the `.js` extension, even in `.ts` files.
+
+## Row-level security
+
+- **Policies.** Migration `20260421140000_phase_4_5_rls` enables `FORCE ROW LEVEL SECURITY` on every user-scoped
+  table.
+  - A row is visible when `"userId" = current_setting('app.current_user_id')`, or when `app.bypass_rls` is on.
+  - Child tables check through their parent.
+- **Request context.** `lib/requestContext.ts` holds it in AsyncLocalStorage:
+  - `enterUserContext(id)` is used by the auth middleware and tests.
+  - `runAsUser(id, fn)` is for jobs.
+  - `runAsSystem(fn)` is break-glass, for price refreshes and schedulers.
+- **The Prisma hook.** A `$allOperations` hook in `lib/prisma.ts` sets `app.current_user_id` inside a short
+  transaction for every model in `USER_SCOPED_MODELS`. With no context it does nothing, so the policy returns
+  **zero rows**. That's the fail-closed guarantee, not a bug.
+- **Roles.** The runtime connects as `portfolioos_app` (`NOSUPERUSER NOBYPASSRLS`). Migrations run as the owner
+  through `DIRECT_URL`.
+- **Exemptions.** `RefreshToken` and `PasswordResetToken` are exempt; they're read before the caller has an
+  identity, and the single-use secret is their protection.
+- **Tests.** Tests must run service calls inside `scope.runAs(...)` (`test/helpers/db.ts`). Otherwise RLS returns
+  nothing, which looks like a logic bug.
+
+## Auth
+
+- **Tokens.** The API issues a short-lived access token and a refresh token (`RefreshToken` table).
+  `issueSession(user)` in `services/auth/auth.service.ts` is shared by register, login, refresh and Google sign-in.
+- **Request context.** `authenticate` uses `enterUserContext` (`ALS.enterWith`), not `run(cb)`, so callback-based
+  middleware such as multer keeps the user context.
+- **Two-factor.** TOTP with backup codes. The CA workspace and admin actions require it.
+- **Web client.** The web `api/client.ts` refreshes on a 401 with one shared in-flight request, so many 401s cause one
+  refresh.
+
+## Family layer
+
+- **Model.** `Family` → `FamilyMember`:
+  - roles `OWNER` / `CONTRIBUTOR` / `VIEWER`
+  - status `ACTIVE` / `PENDING` / `REVOKED`
+  - per-member caps `visibleAssetClasses` and `visibleCategories`
+- **One source of authority.** `services/family/familyScope.service.ts` is the only module that reads `FamilyMember`.
+  Everything else consumes its `EffectiveScope`: who the caller may read and write, plus the caps.
+- **Personal view vs family view.** The personal view shows your own data. The family view is the union of every
+  active member's data plus family-shared items, filtered by the caller's caps. `OWNER` sees everything, and
+  `VIEWER` is read-only.
+- **Choosing the view.** The web app requests the family view with the `X-Viewing-As-Family` header. The server
+  re-checks membership, and a forged header is a `ForbiddenError`.
+- **Managed members.** Relatives without their own login are managed through `X-Act-As`.
+- **Household figures.** These come from `services/family/familyAggregate.service.ts`. A member page is derived from
+  the same aggregates, so it can't disagree with the household dashboard.
+
+## Plans and entitlements
+
+- `packages/shared/src/entitlements.ts` is the only feature→plan map. The API's `requireFeature` and the web's
+  `useEntitlement` / `<LockedFeature>` both read it; never duplicate it.
+- The tiers form a ladder: `FREE < PLUS < FAMILY < PRO_ADVISOR`.
+- The admin role does **not** bypass plan gates. To see everything, an admin sets their own plan.
+- Payments go through Razorpay (`services/billing/`). The user binding lives in the order `notes` and is re-verified
+  on the server.
+
+## Data model
+
+`packages/api/prisma/schema.prisma` holds about 200 models. Main groups:
+
+- **Identity and access:** `User`, tokens, `Family*`, `AuditLog`, `AppSetting`.
+- **Portfolio core:** `Portfolio`, `Transaction`, `HoldingProjection`, `CapitalGain`, `CashFlow`.
+- **Market reference data:** stock/MF masters and prices, `FXRate`, `CorporateAction`, the MF analytics tables. Not
+  user-scoped.
+- **F&O:** `FoInstrument`, `DerivativePosition`.
+- **Accounting:** `Account`, `Voucher`, `VoucherEntry`.
+- **Ingestion:** `ImportJob`, `CanonicalEvent`, `LearnedTemplate`, `MonitoredSender`, `IngestionFailure`,
+  `MailboxAccount`, `AaConsent`.
+- **Other assets and liabilities:** vehicles, rentals, owned property, insurance, bank accounts, cards, loans,
+  forex, PF.
+- **Planning:** goals, income, snapshots, alerts, documents.
+- **AI and advice:** chat sessions, usage, `Advisor*`, `FundScoreSnapshot`.
+
+## Main subsystems
+
+**Transactions and capital gains.**
+- Writing a transaction triggers a FIFO replay into holdings and `CapitalGain` rows.
+- `services/tax/capitalGains.service.ts` implements Indian capital-gains law: STCG/LTCG, §112A grandfathering, and
+  indexation from the single `CII_BY_FY` table in shared.
+- A missing cost inflation index returns `status: 'cii_unavailable'`, never a silently higher gain.
+
+**Email ingestion** (`ingestion/gmail/pipeline.ts`).
+- **Flow:** a mailbox poll or whole-inbox scan finds financial emails.
+  - If a learned template matches, values are extracted deterministically.
+  - Otherwise Claude (tool use) extracts them.
+  - The result is a `CanonicalEvent` (parsed, pending review or archived). The user reviews it, or a trusted sender
+    auto-commits.
+  - `ingestion/projection.ts` then writes a transaction or cash flow inside one transaction.
+- **Templates.** After enough agreeing samples a template is promoted, and later emails from that sender skip the
+  LLM.
+- **Auto-commit.** A sender becomes auto-commit only after the user clicks to allow it.
+- **When the LLM can't run.** If the LLM is disabled or over budget, the email lands in the dead-letter queue or is
+  archived. It is never dropped.
+
+**File imports** (`ingestion/fileImport/`). Contract notes, CAS PDFs and CSVs run on the Bull `importWorker`.
+Password-protected PDFs are retried with the user's saved passwords.
+
+**Mutual funds.**
+- **Data sources:** CAS files, Gmail, the CAMS/KFintech mailback, the CASParser API and MF Central
+  (`ingestion/mfMailback`, `casparser`, `mfcentral`).
+- **MF analytics** (`services/mf/mfAnalytics/`) scores each scheme against its SEBI category and analyses the
+  portfolio. Deterministic rules run over immutable facts, and the LLM only writes the prose.
+- **Reference vs user data.** Scheme tables are reference data; `MfAnalysisRun`, `MfFinding` and `MfFundVerdict` are
+  user data.
+- **Append-only.** Scores and verdicts are never edited. A re-run writes a new row with its `methodologyVersion`.
+
+**Advice and the legal gate.**
+- `services/advisor/` works the same way: rules receive immutable facts and never query, and the LLM never picks a
+  fund. A prose check rejects any name or number the engine didn't produce.
+- **Named-fund advice needs all three:**
+  - `RIA_VERDICTS_ENABLED=true`
+  - a signed-off ranking methodology with fresh scores
+  - a current risk profile
+
+  If any is missing, advice stays at category level and the reason is recorded.
+- **Boot check.** With the flag on, the API refuses to boot unless AMFI TER/AUM coverage clears the methodology's
+  threshold.
+- **`RIA_VERDICTS_ENABLED` stays `false` until the RIA registration is confirmed.** Turning it on is a legal decision,
+  not a config tidy-up.
+- **No sell recommendations yet.** `REPLACEMENT_EXPECTED_EDGE` stays `null` until a backtest measures it, so no "sell
+  this fund" recommendation can be issued.
+- **Tax rate.** Tax savings use the statutory capital-gains rate, never the income-tax slab.
+
+**Provident fund.**
+- EPFO has no consent API, so EPF and PPF use portal automation (`ingestion/pf/`): seven PPF bank adapters plus EPFO.
+- Each adapter is split into a pure, tested `.parse.ts` and a `.v1.ts` that drives the page.
+- **Prompts.** Captchas and OTPs are relayed to the user over SSE (`lib/sseHub.ts`), never to a solving service.
+- **Rate limits.** UAN lookups and password resets are rate-limited, and their personal inputs are never stored.
+- **Extension mode.** The browser extension can do the fetch from the user's own browser.
+
+**Account Aggregator** (`ingestion/finfactor/`, Finvu).
+- The integration is wired, but its screens are hidden for now.
+- AA covers deposits, equities, MF, NPS and insurance only. EPF, PPF, bonds, cards, F&O, post office and property
+  need the scrapers or manual entry.
+
+**Vehicles and property.**
+- **Vehicle lookups** (`ingestion/vehicle/`) try an ordered chain of sources.
+- **Vehicle valuation** (`ingestion/valuation/`) falls back to a depreciation model.
+- **Property capital gains.** Owned property has its own capital-gains model, with FMV overrides for §55(2)(ac).
+
+**Reports** (`services/reportBuilder/`). Statements, special reports that match the legacy desktop layouts, and the
+Tally XML export. The catalogue beyond the basics needs the `TAX_REPORT_CATALOG` plan.
+
+**AI assistant** (`src/ai/`).
+- The Claude client, context builder, knowledge library, model router and chat sessions live here.
+- **Limits.** There's a per-user daily usage cap and a monthly LLM spend budget.
+- **No user identity.** User identity is stripped before anything reaches the model.
+
+## Price feeds and jobs
+
+- **Price feeds.** `priceFeeds/router.service.ts` sends each quote request to the right source:
+  - NSE/BSE (equity, F&O bhavcopy, live quotes)
+  - AMFI (NAVs, TER/AUM)
+  - Yahoo (foreign equity)
+  - crypto, FX, commodity (gold/silver), fuel
+  - corporate actions
+
+  `services/holdings/priceStaleness.ts` decides when a quote is too old to show as live.
+- **Jobs.** `src/jobs/` holds Bull workers and cron schedules, started from `src/index.ts` according to
+  `PROCESS_ROLE` (see above). They include price refreshes, imports, mailbox polling, Gmail scans, net-worth
+  snapshots, F&O expiry close, PF fetches, alerts, and the nightly MF chain (benchmarks → NAV adjustment → metrics →
+  peer rank → scores).
+- **Bull timeouts.** Bull's job timeout and lock are 5 minutes each (`lib/queue.ts`). If the lock is shorter than
+  the real run time, Bull re-runs the job.
+
+## Frontend
+
+- **Routes.** Every route is in `App.tsx`; authenticated routes render inside the protected `AppShell`. Pages are
+  lazy-loaded and preloaded on hover.
+- **Server state** uses React Query. Query keys are shared constants, so an invalidation reaches every consumer.
+- **Client state** uses Zustand stores: auth, family scope, acting-as, theme, privacy blur.
+- **API clients.** There's one typed client per area over the shared axios instance in `api/client.ts`.
+- **Money.** Money is displayed with `<Money>`/`formatINR`. `moneyToNumber` is only for chart geometry.
+
+## Conventions
+
+- **Errors** are typed classes in `lib/errors.ts`, mapped to status codes by `errorHandler`.
+- **Responses** use `ok()` / `created()` / `noContent()` / `error()` from `lib/response.ts`.
+- **Adapters.** A pure, tested `.parse.ts` is kept apart from the side-effecting `.v1.ts`. A portal change becomes a
+  new version, never an edit to a tested file.
+- **Fixtures.** Every parser ships at least five golden fixtures built from anonymised real inputs, and every
+  fixture folder has a `README.md` saying where its data came from.
+- **Logging.** Sensitive actions (logins, PII views, exports, OAuth grants) write an `AuditLog` row.
+- **Comments** explain why, not what. The code deliberately comments heavily on decisions that look wrong without
+  context.
+
+## Known gaps
+
+- **EPFO selectors.** The selectors for UAN lookup and password reset have not been verified against the live
+  portal.
+- **Missing fund data.** Benchmark TRI, inception date, manager tenure and exit load aren't ingested yet. Each fund
+  records its gaps in `FundScoreSnapshot.dataGaps` instead of using defaults.
+- **Fund-name join.** AMFI's TER file has no scheme code or ISIN, so it joins on the normalised scheme name.
+- **No consent source.** Credit cards, bonds, post office and property have no consent-based data source in India;
+  they rely on manual entry or statement parsing.
+- **Old holdings table.** The legacy `Holding` table is still in the schema, pending a drop migration.

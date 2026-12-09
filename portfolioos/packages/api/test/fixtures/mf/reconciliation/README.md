@@ -7,7 +7,7 @@ Golden inputs for `mfPublishedReturns.parse.ts` / `.v1.ts` and
 ## These are synthetic, and that is a statement about our access, not a shortcut
 
 Every other adapter in this repo ships **anonymised real inputs** (`CLAUDE.md`
-§3.9, `CONTEXT.md §12`: "Golden fixtures, ≥5 per parser"). These are not that.
+§3.9, `ARCHITECTURE.md` Conventions: "Golden fixtures, ≥5 per parser"). These are not that.
 They are **synthetic-but-representative**: hand-written bodies in the shape
 `mfPublishedReturns.parse.ts` documents as its *assumed* response format.
 
@@ -27,7 +27,7 @@ What that means for how much these fixtures prove:
   is confirmed, capture a real body, anonymise it, add it here, and bump
   `MF_PUBLISHED_RETURNS_ADAPTER_VERSION`. Correcting the shape is a new adapter
   version and a new fixture, never an edit to the parser's expectations
-  (`CONTEXT.md §14`).
+  (`ARCHITECTURE.md` Conventions).
 
 ## Files
 
