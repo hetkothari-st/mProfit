@@ -631,14 +631,11 @@ export function GoldFormDialog({ open, onOpenChange, initial, defaultPortfolioId
 function ExistingPhotoThumb({ txnId, photoId }: { txnId: string; photoId: string }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    const url = transactionsApi.photoUrl(txnId, photoId);
-    // Fetch with auth header via axios — axios interceptor adds Bearer token
-    import('@/api/client').then(({ api }) =>
-      api.get(url.replace(/^https?:\/\/[^/]+/, ''), { responseType: 'blob' })
-        .then(({ data }) => setSrc(URL.createObjectURL(data)))
-        .catch(() => setSrc(null)),
-    );
-    return () => { if (src) URL.revokeObjectURL(src); };
+    let objectUrl: string | null = null;
+    transactionsApi.photoBlob(txnId, photoId)
+      .then((blob) => { objectUrl = URL.createObjectURL(blob); setSrc(objectUrl); })
+      .catch(() => setSrc(null));
+    return () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [txnId, photoId]);
 
   if (!src) return <div className="h-full w-full bg-muted/40 flex items-center justify-center"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>;

@@ -54,6 +54,30 @@ export const ASSET_CLASS_LABELS: Record<string, string> = {
   LOAN_GIVEN: 'Loans given',
 };
 
+/**
+ * Short asset-class labels for tight spaces: the dashboard breakdown,
+ * analytics allocation and the holdings/dashboard PDF and Excel reports.
+ * `ASSET_CLASS_LABELS` above is the long form ("Sovereign Gold Bond") used
+ * where there is room. Statements keep their own plural headings.
+ */
+export const ASSET_CLASS_SHORT_LABELS: Record<string, string> = {
+  EQUITY: 'Equity', MUTUAL_FUND: 'Mutual Fund', ETF: 'ETF',
+  FUTURES: 'Futures', OPTIONS: 'Options',
+  BOND: 'Bond', GOVT_BOND: 'Govt Bond', CORPORATE_BOND: 'Corp Bond',
+  FIXED_DEPOSIT: 'Fixed Deposit', RECURRING_DEPOSIT: 'Recurring Deposit',
+  NPS: 'NPS', PPF: 'PPF', EPF: 'EPF', PMS: 'PMS', AIF: 'AIF',
+  REIT: 'REIT', INVIT: 'InvIT',
+  GOLD_BOND: 'Gold Bond', GOLD_ETF: 'Gold ETF',
+  PHYSICAL_GOLD: 'Physical Gold', PHYSICAL_SILVER: 'Silver',
+  ULIP: 'ULIP', INSURANCE: 'Insurance',
+  REAL_ESTATE: 'Real Estate', PRIVATE_EQUITY: 'Private Equity',
+  CRYPTOCURRENCY: 'Crypto', ART_COLLECTIBLES: 'Art', CASH: 'Cash', OTHER: 'Other',
+  NSC: 'NSC', KVP: 'KVP', SCSS: 'SCSS', SSY: 'SSY',
+  POST_OFFICE_MIS: 'PO MIS', POST_OFFICE_RD: 'PO RD',
+  POST_OFFICE_TD: 'PO TD', POST_OFFICE_SAVINGS: 'PO Savings',
+  FOREIGN_EQUITY: 'Foreign Equity', FOREX_PAIR: 'FX Pair',
+};
+
 export const CII_TABLE: Record<string, number> = {
   '2001-02': 100,
   '2002-03': 105,

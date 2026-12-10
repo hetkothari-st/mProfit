@@ -1,5 +1,6 @@
 import { api, unwrap } from './client';
 import { getApiBaseUrl } from './baseUrl';
+import { downloadFile } from './download';
 import type { ApiResponse } from '@everypaisa/shared';
 
 export type DocumentRequestStatus = 'OPEN' | 'UPLOADED' | 'NOT_APPLICABLE' | 'ACCEPTED' | 'CANCELLED';
@@ -69,19 +70,16 @@ export const caDocumentRequestsApi = {
     await api.post(`/api/ca/clients/${clientId}/document-requests/${id}/close`, { outcome });
   },
   /** One client document, through the same scoped bulk download the Documents tab uses. */
-  async downloadDocument(clientId: string, documentId: string, accessToken: string | null): Promise<void> {
-    const r = await fetch(`${getApiBaseUrl()}/api/documents/bulk-download?clientId=${encodeURIComponent(clientId)}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken ?? ''}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids: [documentId] }),
-    });
-    if (!r.ok) throw new Error('Download failed');
-    const blob = await r.blob();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'document.zip';
-    a.click();
-    URL.revokeObjectURL(a.href);
+  async downloadDocument(clientId: string, documentId: string): Promise<void> {
+    await downloadFile(
+      `${getApiBaseUrl()}/api/documents/bulk-download?clientId=${encodeURIComponent(clientId)}`,
+      'document.zip',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: [documentId] }),
+      },
+    );
   },
 
   // The account holder

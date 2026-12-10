@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/stores/auth.store';
+import { authedFetch } from '@/api/download';
 
 type Listener = (e: MessageEvent) => void;
 
@@ -58,14 +58,10 @@ export class AuthedEventSource {
   }
 
   private async run(url: string): Promise<void> {
-    const token = useAuthStore.getState().accessToken;
     let res: Response;
     try {
-      res = await fetch(url, {
-        headers: {
-          Accept: 'text/event-stream',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      res = await authedFetch(url, {
+        headers: { Accept: 'text/event-stream' },
         signal: this.controller.signal,
       });
     } catch {

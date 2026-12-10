@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/cn';
 import { getApiBaseUrl } from '@/api/baseUrl';
-import { useAuthStore } from '@/stores/auth.store';
+import { downloadFile } from '@/api/download';
 import { caApi, type CaDocumentRow } from '@/api/ca.api';
 
 import { formatDateIST } from '@everypaisa/shared';
@@ -39,7 +39,6 @@ function sizeLabel(bytes: number): string {
 }
 
 export function ClientDocumentsTab({ clientId }: { clientId: string }) {
-  const accessToken = useAuthStore((s) => s.accessToken);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
@@ -63,24 +62,15 @@ export function ClientDocumentsTab({ clientId }: { clientId: string }) {
     if (selected.size === 0) return;
     setBusy(true);
     try {
-      const r = await fetch(
+      await downloadFile(
         `${getApiBaseUrl()}/api/documents/bulk-download?clientId=${encodeURIComponent(clientId)}`,
+        'documents.zip',
         {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ids: [...selected] }),
         },
       );
-      if (!r.ok) throw new Error(await r.text());
-      const blob = await r.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'documents.zip';
-      a.click();
-      URL.revokeObjectURL(a.href);
     } catch (e) {
       alert((e as Error).message || 'Download failed');
     } finally {

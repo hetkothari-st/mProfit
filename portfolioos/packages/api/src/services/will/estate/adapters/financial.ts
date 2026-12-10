@@ -1,6 +1,6 @@
 import { Decimal, istCalendarDate, toAmount2 } from '@everypaisa/shared';
 import { prisma } from '../../../../lib/prisma.js';
-import { ASSET_CLASS_LABELS } from '../../../analytics/dashboard.service.js';
+import { ASSET_CLASS_SHORT_LABELS as ASSET_CLASS_LABELS } from '@everypaisa/shared';
 import { clip, SOLE, type EstateAdapter, type EstateCandidate } from '../types.js';
 import { bankBalanceValue, bankSharePct, countedBankAccountsWhere, fundedBankAccountWhere } from '../../../analytics/netWorthRules.js';
 

@@ -53,7 +53,7 @@ export const ALL_ASSET_CLASSES = [
 
 export type AssetClassToken = (typeof ALL_ASSET_CLASSES)[number];
 
-/** Display labels for asset classes, mirrors dashboard.service ASSET_CLASS_LABELS. */
+/** Display labels for asset classes in the web app (asset pages, family permissions). */
 export const ASSET_CLASS_LABEL: Record<AssetClassToken, string> = {
   EQUITY: 'Equity',
   FUTURES: 'Futures',

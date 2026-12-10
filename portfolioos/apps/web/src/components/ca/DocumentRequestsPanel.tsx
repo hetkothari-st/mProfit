@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { cn } from '@/lib/cn';
-import { useAuthStore } from '@/stores/auth.store';
 import { fmtDate } from './accessModel';
 import { filingYearOptions } from '@/api/caClientList.api';
 import {
@@ -180,7 +179,6 @@ function RequestRow({
   onCancel: () => void;
   busy: boolean;
 }) {
-  const accessToken = useAuthStore((s) => s.accessToken);
   return (
     <li className="flex flex-wrap items-center gap-3 px-3 py-2.5">
       <div className="min-w-0 flex-1">
@@ -204,7 +202,7 @@ function RequestRow({
           variant="outline"
           onClick={() =>
             caDocumentRequestsApi
-              .downloadDocument(clientId, r.documentId!, accessToken)
+              .downloadDocument(clientId, r.documentId!)
               .catch((e: Error) => toast.error(e.message))
           }
         >

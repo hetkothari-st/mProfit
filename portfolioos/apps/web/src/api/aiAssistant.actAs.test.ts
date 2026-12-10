@@ -17,16 +17,16 @@ describe('aiAssistantApi.streamChat while acting for a managed profile', () => {
     useActingAsStore.getState().leave();
   });
 
-  const sentHeaders = () => (fetchMock.mock.calls[0]![1] as RequestInit).headers as Record<string, string>;
+  const sentHeaders = () => new Headers((fetchMock.mock.calls[0]![1] as RequestInit).headers);
 
   it('sends X-Act-As like every other data request', async () => {
     useActingAsStore.getState().enter({ id: 'profile-1', name: 'Dadaji', managerId: 'me' });
     await aiAssistantApi.streamChat('hi', 's1', () => undefined);
-    expect(sentHeaders()['X-Act-As']).toBe('profile-1');
+    expect(sentHeaders().get('X-Act-As')).toBe('profile-1');
   });
 
   it('sends no X-Act-As on your own account', async () => {
     await aiAssistantApi.streamChat('hi', 's1', () => undefined);
-    expect(sentHeaders()['X-Act-As']).toBeUndefined();
+    expect(sentHeaders().has('X-Act-As')).toBe(false);
   });
 });
