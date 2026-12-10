@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { transactionsApi } from '@/api/transactions.api';
 import { listAllTransactions } from '@/api/listAllTransactions';
 import { assetsApi } from '@/api/assets.api';
-import { api, apiErrorMessage } from '@/api/client';
+import { apiErrorMessage } from '@/api/client';
 import { NEUTRAL_COLOR, POS_COLOR, NEG_COLOR } from '../analytics/chartColors';
 import { INR_COMPACT, TOOLTIP_STYLE, TOOLTIP_LABEL_STYLE, formatDate } from '@/lib/depositMath';
 import { GoldFormDialog } from './GoldFormDialog';
@@ -95,8 +95,7 @@ function PhotoCarousel({
     Promise.all(
       photos.map(async (p) => {
         try {
-          const { data } = await api.get(`/api/transactions/${p.txnId}/photos/${p.id}`, { responseType: 'blob' });
-          loaded[p.id] = URL.createObjectURL(data);
+          loaded[p.id] = URL.createObjectURL(await transactionsApi.photoBlob(p.txnId, p.id));
         } catch {
           missing.add(p.id);
         }

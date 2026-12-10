@@ -18,9 +18,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogClose } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/common/EmptyState';
 import { portfoliosApi } from '@/api/portfolios.api';
+import { ASSET_CLASS_LABEL } from '@/lib/assetClasses';
 import { transactionsApi } from '@/api/transactions.api';
 import { listAllTransactions } from '@/api/listAllTransactions';
-import { api, apiErrorMessage } from '@/api/client';
+import { apiErrorMessage } from '@/api/client';
 import { TransactionFormDialog } from '@/pages/transactions/TransactionFormDialog';
 import type { FormDialogProps } from './FDFormDialog';
 import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
@@ -59,22 +60,6 @@ interface Props {
   /** Overrides the empty-state copy when "nothing yet" would mislead (e.g. an account is linked but unfetched). */
   emptyOverride?: { title: string; description: string };
 }
-
-const ASSET_CLASS_LABELS: Partial<Record<AssetClass, string>> = {
-  EQUITY: 'Equity', MUTUAL_FUND: 'Mutual Fund', ETF: 'ETF',
-  BOND: 'Bond', GOVT_BOND: 'Govt Bond', CORPORATE_BOND: 'Corp Bond',
-  FIXED_DEPOSIT: 'Fixed Deposit', RECURRING_DEPOSIT: 'Recurring Deposit',
-  NPS: 'NPS', PPF: 'PPF', EPF: 'EPF',
-  PHYSICAL_GOLD: 'Physical Gold', GOLD_BOND: 'Gold Bond', GOLD_ETF: 'Gold ETF',
-  PHYSICAL_SILVER: 'Physical Silver',
-  CRYPTOCURRENCY: 'Cryptocurrency', REIT: 'REIT', INVIT: 'InvIT',
-  PMS: 'PMS', AIF: 'AIF', ULIP: 'ULIP',
-  REAL_ESTATE: 'Real Estate', ART_COLLECTIBLES: 'Art', CASH: 'Cash', OTHER: 'Other',
-  NSC: 'NSC', KVP: 'KVP', SCSS: 'SCSS', SSY: 'SSY',
-  POST_OFFICE_MIS: 'PO MIS', POST_OFFICE_RD: 'PO RD',
-  POST_OFFICE_TD: 'PO TD', POST_OFFICE_SAVINGS: 'PO Savings',
-  FOREIGN_EQUITY: 'Foreign Equity', FOREX_PAIR: 'FX Pair',
-};
 
 const TXN_TYPE_LABELS: Record<string, string> = {
   BUY: 'Buy', SELL: 'Sell',
@@ -338,7 +323,7 @@ export function SimpleAssetPage({
               return (
                 <HoldingsSection
                   key={ac}
-                  title={ASSET_CLASS_LABELS[ac] ?? ac}
+                  title={ASSET_CLASS_LABEL[ac] ?? ac}
                   count={rows.length}
                   holdings={rows}
                   photosByHolding={photosByHolding}
@@ -552,7 +537,7 @@ function HoldingsSection({
                   </td>
                   {showTypeColumn && (
                     <td data-label="Type" className="px-4 py-3 hidden sm:table-cell text-muted-foreground text-xs">
-                      {ASSET_CLASS_LABELS[h.assetClass as AssetClass] ?? h.assetClass}
+                      {ASSET_CLASS_LABEL[h.assetClass as AssetClass] ?? h.assetClass}
                     </td>
                   )}
                   <td data-label="Portfolio" className="px-4 py-3 hidden md:table-cell text-muted-foreground text-xs">
@@ -622,8 +607,8 @@ function PhotoThumb({ txnId, photoId }: { txnId: string; photoId: string }) {
 
   useEffect(() => {
     let objectUrl: string | null = null;
-    api.get(`/api/transactions/${txnId}/photos/${photoId}`, { responseType: 'blob' })
-      .then(({ data }) => { objectUrl = URL.createObjectURL(data); setSrc(objectUrl); })
+    transactionsApi.photoBlob(txnId, photoId)
+      .then((blob) => { objectUrl = URL.createObjectURL(blob); setSrc(objectUrl); })
       .catch(() => {});
     return () => { if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [txnId, photoId]);

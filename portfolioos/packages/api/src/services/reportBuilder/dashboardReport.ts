@@ -24,6 +24,7 @@
  */
 
 import { Decimal } from 'decimal.js';
+import { ASSET_CLASS_SHORT_LABELS as ASSET_CLASS_LABELS } from '@everypaisa/shared';
 import type { Response } from 'express';
 import type { Transaction } from '@prisma/client';
 import PDFDocument from 'pdfkit';
@@ -63,24 +64,6 @@ export interface DashboardReportParams {
   /** "Data as of" / "Data checks" (reportDataQuality dataQualityMetaLines), shown under the headline figures. */
   qualityLines?: Array<{ label: string; value: string }>;
 }
-
-const ASSET_CLASS_LABELS: Record<string, string> = {
-  EQUITY: 'Equity', MUTUAL_FUND: 'Mutual Fund', ETF: 'ETF',
-  FUTURES: 'Futures', OPTIONS: 'Options',
-  BOND: 'Bond', GOVT_BOND: 'Govt Bond', CORPORATE_BOND: 'Corp Bond',
-  FIXED_DEPOSIT: 'Fixed Deposit', RECURRING_DEPOSIT: 'Recurring Deposit',
-  NPS: 'NPS', PPF: 'PPF', EPF: 'EPF', PMS: 'PMS', AIF: 'AIF',
-  REIT: 'REIT', INVIT: 'InvIT',
-  GOLD_BOND: 'Gold Bond', GOLD_ETF: 'Gold ETF',
-  PHYSICAL_GOLD: 'Physical Gold', PHYSICAL_SILVER: 'Silver',
-  ULIP: 'ULIP', INSURANCE: 'Insurance',
-  REAL_ESTATE: 'Real Estate',
-  CRYPTOCURRENCY: 'Crypto', ART_COLLECTIBLES: 'Art', CASH: 'Cash', OTHER: 'Other',
-  NSC: 'NSC', KVP: 'KVP', SCSS: 'SCSS', SSY: 'SSY',
-  POST_OFFICE_MIS: 'PO MIS', POST_OFFICE_RD: 'PO RD',
-  POST_OFFICE_TD: 'PO TD', POST_OFFICE_SAVINGS: 'PO Savings',
-  FOREIGN_EQUITY: 'Foreign Equity', FOREX_PAIR: 'FX Pair',
-};
 
 function lbl(ac: string): string { return ASSET_CLASS_LABELS[ac] ?? ac; }
 function d(v: { toString(): string } | null | undefined): Decimal {

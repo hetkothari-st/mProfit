@@ -1,7 +1,7 @@
 import { api, unwrap } from './client';
 import type { ApiResponse } from '@everypaisa/shared';
 import { getApiBaseUrl } from './baseUrl';
-import { useAuthStore } from '@/stores/auth.store';
+import { authedFetch } from './download';
 import { useFamilyScopeStore } from '@/stores/familyScope.store';
 import { useActingAsStore } from '@/stores/actingAs.store';
 
@@ -140,8 +140,9 @@ export const aiAssistantApi = {
   /**
    * SSE streaming POST /chat. Uses raw fetch because axios doesn't
    * expose the underlying ReadableStream in a way that lets us parse
-   * `data: ...\n\n` chunks live. Manually attaches the same auth +
-   * family headers the axios interceptors would.
+   * `data: ...\n\n` chunks live. `authedFetch` adds the token (and
+   * refreshes it on 401); the family and act-as headers the axios
+   * interceptor would send are attached here.
    */
   async streamChat(
     message: string,
@@ -149,13 +150,11 @@ export const aiAssistantApi = {
     onEvent: (e: StreamEvent) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    const token = useAuthStore.getState().accessToken;
     const familyId = useFamilyScopeStore.getState().viewingAsFamilyId;
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
     };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
     if (familyId) headers['X-Viewing-As-Family'] = familyId;
     // Managing a family member: the session list and history (axios) already
     // run as them, so the chat must too, or the server looks the session up
@@ -163,7 +162,7 @@ export const aiAssistantApi = {
     const acting = useActingAsStore.getState().profile;
     if (acting) headers['X-Act-As'] = acting.id;
 
-    const response = await fetch(`${getApiBaseUrl()}/api/assistant/chat`, {
+    const response = await authedFetch(`${getApiBaseUrl()}/api/assistant/chat`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ message, sessionId }),

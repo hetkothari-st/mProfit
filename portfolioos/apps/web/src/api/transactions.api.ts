@@ -1,5 +1,4 @@
 import { api } from './client';
-import { getApiBaseUrl } from './baseUrl';
 import type { PriceCheckResult } from '@/pages/transactions/priceSanity';
 import type {
   ApiResponse,
@@ -113,8 +112,9 @@ export const transactionsApi = {
   async deletePhoto(txnId: string, photoId: string): Promise<void> {
     await api.delete(`/api/transactions/${txnId}/photos/${photoId}`);
   },
-  photoUrl(txnId: string, photoId: string): string {
-    const base = getApiBaseUrl();
-    return `${base}/api/transactions/${txnId}/photos/${photoId}`;
+  /** A transaction photo's bytes, fetched with the session's auth headers. */
+  async photoBlob(txnId: string, photoId: string): Promise<Blob> {
+    const { data } = await api.get<Blob>(`/api/transactions/${txnId}/photos/${photoId}`, { responseType: 'blob' });
+    return data;
   },
 };

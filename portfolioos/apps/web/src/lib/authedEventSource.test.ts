@@ -55,7 +55,7 @@ describe('AuthedEventSource', () => {
 
     const [url, init] = fetchFn.mock.calls[0]!;
     expect(url).not.toContain('token');
-    expect(init.headers.Authorization).toBe('Bearer test-access-token');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-access-token');
   });
 
   it('dispatches named events with their data', async () => {

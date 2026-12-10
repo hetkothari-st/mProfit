@@ -49,7 +49,7 @@ describe('DocumentRequestsPanel', () => {
     renderPanel();
     expect(await screen.findByText(/I do not pay rent/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /download/i }));
-    await waitFor(() => expect(api.downloadDocument).toHaveBeenCalledWith('c1', 'd1', null));
+    await waitFor(() => expect(api.downloadDocument).toHaveBeenCalledWith('c1', 'd1'));
     fireEvent.click(screen.getAllByRole('button', { name: /^accept$/i })[0]!);
     await waitFor(() => expect(api.close).toHaveBeenCalledWith('c1', 'r1', 'ACCEPTED'));
   });

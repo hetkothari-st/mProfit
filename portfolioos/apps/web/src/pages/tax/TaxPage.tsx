@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/cn';
-import { useAuthStore } from '@/stores/auth.store';
 import { Decimal, toDecimal, formatDateOnly } from '@everypaisa/shared';
 import {
   taxApi,
@@ -27,7 +26,7 @@ import { useReportSubject } from '@/components/reports/useReportSubject';
 import { LockedFeature } from '@/components/common/LockedFeature';
 import { useEntitlement } from '@/hooks/useEntitlement';
 import { apiErrorMessage } from '@/api/client';
-import { errorFromResponse } from '@/lib/reportDownloads';
+import { downloadFile } from '@/api/download';
 import toast from 'react-hot-toast';
 
 import { signTone } from '@/lib/signTone';
@@ -145,7 +144,6 @@ function daysToLtcg(oldestBuyDateIso: string, assetClass: string): number | null
 }
 
 export function TaxPage() {
-  const accessToken = useAuthStore((s) => s.accessToken);
   const reportSubject = useReportSubject();
   const [tab, setTab] = useState<Tab>('summary');
   const [fy, setFy] = useState<string>('');
@@ -229,21 +227,12 @@ export function TaxPage() {
   });
 
   /**
-   * Fetch a download with the "Download reports for" subject on the URL (raw
-   * fetch skips the axios interceptor that would carry the family header) and
-   * save it. Failures show the server's own message as a toast.
+   * Fetch a download with the "Download reports for" subject on the URL
+   * (downloads skip the axios interceptor that would carry the family header)
+   * and save it. Failures show the server's own message as a toast.
    */
   const saveDownload = (url: string, filename: string) => {
-    fetch(reportSubject.appendTo(url), { headers: { Authorization: `Bearer ${accessToken}` } })
-      .then(async (r) => {
-        if (!r.ok) throw await errorFromResponse(r);
-        const blob = await r.blob();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(a.href);
-      })
+    downloadFile(reportSubject.appendTo(url), filename)
       .catch((e) => toast.error(apiErrorMessage(e, 'Download failed')));
   };
 

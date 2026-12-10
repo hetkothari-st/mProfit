@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { apiErrorMessage } from '@/api/client';
-import { errorFromResponse } from '@/lib/reportDownloads';
+import { downloadFile } from '@/api/download';
 import { FileDown, Loader2, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { Select } from '@/components/ui/select';
 import { financialYearRange } from '@everypaisa/shared';
 import { cn } from '@/lib/cn';
 import { getApiBaseUrl } from '@/api/baseUrl';
-import { useAuthStore } from '@/stores/auth.store';
 import { currentReportTheme } from '@/lib/reportTheme';
 import { REPORTS, type ReportDef } from '@/pages/reports/TaxMisDownloads';
 
@@ -47,7 +46,6 @@ function fyOptions(): string[] {
 }
 
 export function ClientReportsTab({ clientId }: { clientId: string }) {
-  const accessToken = useAuthStore((s) => s.accessToken);
   const today = new Date().toISOString().slice(0, 10);
 
   const [fy, setFy] = useState(currentFy());
@@ -62,16 +60,7 @@ export function ClientReportsTab({ clientId }: { clientId: string }) {
     setBusy(key);
     try {
       const sep = path.includes('?') ? '&' : '?';
-      const r = await fetch(`${getApiBaseUrl()}${path}${sep}theme=${currentReportTheme()}`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!r.ok) throw await errorFromResponse(r);
-      const blob = await r.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      await downloadFile(`${getApiBaseUrl()}${path}${sep}theme=${currentReportTheme()}`, filename);
     } catch (e) {
       toast.error(apiErrorMessage(e, 'Download failed'));
     } finally {
@@ -89,16 +78,8 @@ export function ClientReportsTab({ clientId }: { clientId: string }) {
       if (report.params.includes('to') && to) params.set('to', to);
 
       const url = `${getApiBaseUrl()}/api/reports/download/${report.endpoint}?${params.toString()}`;
-      const r = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
-      if (!r.ok) throw await errorFromResponse(r);
-
-      const blob = await r.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
       // A ZIP spans every year, so it is not named after the selected one.
-      a.download = format === 'zip' ? `${report.filename}.zip` : `${report.filename}-${fy}.${format}`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      await downloadFile(url, format === 'zip' ? `${report.filename}.zip` : `${report.filename}-${fy}.${format}`);
     } catch (e) {
       toast.error(apiErrorMessage(e, 'Download failed'));
     } finally {

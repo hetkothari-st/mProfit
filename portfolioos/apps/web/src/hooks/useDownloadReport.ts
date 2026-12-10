@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { useAuthStore } from '@/stores/auth.store';
 import { getApiBaseUrl } from '@/api/baseUrl';
 import { currentReportTheme } from '@/lib/reportTheme';
-import { errorFromResponse } from '@/lib/reportDownloads';
+import { downloadFile } from '@/api/download';
 
 export type ReportFormat = 'pdf' | 'xlsx';
 
 export function useDownloadReport() {
   const [loading, setLoading] = useState(false);
-  const accessToken = useAuthStore(s => s.accessToken);
 
   async function download(
     path: string,
@@ -36,19 +34,7 @@ export function useDownloadReport() {
 
     setLoading(true);
     try {
-      const r = await fetch(url, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      // The server's message, not its raw JSON envelope.
-      if (!r.ok) throw await errorFromResponse(r);
-      const blob = await r.blob();
-      const a = document.createElement('a');
-      const objectUrl = URL.createObjectURL(blob);
-      a.href = objectUrl;
-      a.download = filename;
-      a.click();
-      // Delay revocation — browser fetches the blob URL asynchronously after click
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+      await downloadFile(url, filename);
     } finally {
       setLoading(false);
     }

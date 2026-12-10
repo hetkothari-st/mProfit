@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { toDecimal } from '@everypaisa/shared';
 import { taxApi } from '@/api/tax.api';
 import { apiErrorMessage } from '@/api/client';
+import { downloadFile } from '@/api/download';
 import { useAuthStore } from '@/stores/auth.store';
 import { cn } from '@/lib/cn';
 
@@ -64,16 +65,7 @@ export function DashboardTaxStrip() {
     const url = taxApi.capitalGainsTaxReportUrl(fy);
     setDownloading(true);
     try {
-      const r = await fetch(url, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!r.ok) throw new Error(await r.text());
-      const blob = await r.blob();
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `capital-gains-tax-${fy}.pdf`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      await downloadFile(url, `capital-gains-tax-${fy}.pdf`);
     } catch (err) {
       // It used to fail silently here, so the button simply did nothing and
       // the user had no way to know the download had been attempted at all.
