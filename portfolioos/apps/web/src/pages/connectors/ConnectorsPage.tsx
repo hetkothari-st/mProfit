@@ -134,7 +134,17 @@ export function ConnectorsPage() {
       const result = readBrokerOauthMessage(e, popupRef.current);
       if (!result) return;
       popupRef.current = null;
-      if (result.ok) {
+      if (result.ok && result.pending && result.state && result.nonce && result.brokerId) {
+        // The API parked the login; finish it as the signed-in user.
+        const brokerId = result.brokerId as BrokerId;
+        brokerApi
+          .completeOauth(brokerId, { state: result.state, nonce: result.nonce })
+          .then(() => {
+            toast.success(`Connected: ${brokerId}`);
+            qc.invalidateQueries({ queryKey: ['broker-status'] });
+          })
+          .catch((err) => toast.error(apiErrorMessage(err, 'Could not finish login')));
+      } else if (result.ok) {
         toast.success(`Connected: ${result.brokerId ?? 'broker'}`);
         qc.invalidateQueries({ queryKey: ['broker-status'] });
       } else {

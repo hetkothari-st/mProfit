@@ -18,6 +18,7 @@ import {
 import {
   setup as brokerSetup,
   start as brokerStart,
+  complete as brokerComplete,
   callback as brokerCallback,
   status as brokerStatus,
   refresh as brokerRefresh,
@@ -61,5 +62,6 @@ foRouter.get('/brokers/:brokerId/status', asyncHandler(brokerStatus));
 foRouter.get('/brokers/:brokerId/redirect-info', asyncHandler(brokerRedirectInfo));
 foRouter.post('/brokers/setup', asyncHandler(brokerSetup));
 foRouter.post('/brokers/:brokerId/oauth/start', asyncHandler(brokerStart));
+foRouter.post('/brokers/:brokerId/oauth/complete', asyncHandler(brokerComplete));
 foRouter.post('/brokers/:brokerId/refresh', asyncHandler(brokerRefresh));
 foRouter.delete('/brokers/:brokerId', asyncHandler(brokerDisconnect));

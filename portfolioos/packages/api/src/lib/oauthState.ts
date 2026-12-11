@@ -23,10 +23,10 @@ import { logger } from './logger.js';
 
 const TTL_SECONDS = 10 * 60;
 
-export type OAuthPurpose = 'gmail' | 'kite';
+export type OAuthPurpose = 'gmail' | 'kite' | 'broker_pending';
 
 /** Fallback when Redis is unreachable — dev convenience, same semantics. */
-const memory = new Map<string, { userId: string; expiresAt: number }>();
+const memory = new Map<string, { value: string; expiresAt: number }>();
 
 let redis: Redis | null = null;
 /**
@@ -58,17 +58,31 @@ function key(purpose: OAuthPurpose, state: string): string {
 
 export async function issueOAuthState(userId: string, purpose: OAuthPurpose): Promise<string> {
   const state = crypto.randomBytes(32).toString('hex');
+  await putOAuthValue(purpose, state, userId);
+  return state;
+}
+
+/**
+ * Stores a short-lived value under a caller-chosen state. Same Redis-or-memory
+ * semantics as issueOAuthState; used to park a broker's authorisation code
+ * until the signed-in user's own session claims it.
+ */
+export async function putOAuthValue(
+  purpose: OAuthPurpose,
+  state: string,
+  value: string,
+  ttlSeconds: number = TTL_SECONDS,
+): Promise<void> {
   const c = client();
   if (c) {
     try {
-      await c.set(key(purpose, state), userId, 'EX', TTL_SECONDS);
-      return state;
+      await c.set(key(purpose, state), value, 'EX', ttlSeconds);
+      return;
     } catch (err) {
       logger.warn({ err }, 'oauthState.set failed — falling back to memory');
     }
   }
-  memory.set(key(purpose, state), { userId, expiresAt: Date.now() + TTL_SECONDS * 1000 });
-  return state;
+  memory.set(key(purpose, state), { value, expiresAt: Date.now() + ttlSeconds * 1000 });
 }
 
 /**
@@ -84,10 +98,10 @@ export async function consumeOAuthState(
   const c = client();
   if (c) {
     try {
-      const userId = await c.get(k);
-      if (userId) {
+      const value = await c.get(k);
+      if (value) {
         await c.del(k);
-        return userId;
+        return value;
       }
     } catch (err) {
       logger.warn({ err }, 'oauthState.get failed — falling back to memory');
@@ -97,5 +111,5 @@ export async function consumeOAuthState(
   if (!entry) return null;
   memory.delete(k);
   if (entry.expiresAt < Date.now()) return null;
-  return entry.userId;
+  return entry.value;
 }
