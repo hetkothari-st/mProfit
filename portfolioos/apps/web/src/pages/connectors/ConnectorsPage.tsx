@@ -125,6 +125,9 @@ export function ConnectorsPage() {
 
   // The login popup we opened; only it may report a result.
   const popupRef = useRef<Window | null>(null);
+  // Which broker the open popup is logging in to: taken from the click that
+  // opened it, never from the popup's message.
+  const popupBrokerRef = useRef<BrokerId | null>(null);
 
   // Listen for the popup's postMessage payload — broker callback page sends
   // { type: 'broker_oauth_result', payload: { ok, brokerId?, error? } }.
@@ -134,11 +137,13 @@ export function ConnectorsPage() {
       const result = readBrokerOauthMessage(e, popupRef.current);
       if (!result) return;
       popupRef.current = null;
-      if (result.ok && result.pending && result.state && result.nonce && result.brokerId) {
+      const openedFor = popupBrokerRef.current;
+      popupBrokerRef.current = null;
+      if (result.pending && openedFor) {
         // The API parked the login; finish it as the signed-in user.
-        const brokerId = result.brokerId as BrokerId;
+        const brokerId = openedFor;
         brokerApi
-          .completeOauth(brokerId, { state: result.state, nonce: result.nonce })
+          .completeOauth(brokerId, { state: result.state ?? '', nonce: result.nonce ?? '' })
           .then(() => {
             toast.success(`Connected: ${brokerId}`);
             qc.invalidateQueries({ queryKey: ['broker-status'] });
@@ -186,6 +191,7 @@ export function ConnectorsPage() {
       }
       const w = window.open(url, 'broker-oauth', 'width=520,height=720');
       popupRef.current = w;
+      popupBrokerRef.current = brokerId;
       if (!w) toast.error('Popup blocked — allow popups for this site');
     },
     onError: (e) => toast.error(apiErrorMessage(e)),

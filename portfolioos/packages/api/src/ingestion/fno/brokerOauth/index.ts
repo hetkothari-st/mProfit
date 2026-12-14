@@ -163,30 +163,16 @@ function sha256Hex(v: string): string {
  * nonce, so they cannot claim a code that a different person authorised.
  */
 export async function handleBrokerCallback(input: {
-  brokerId: BrokerId;
+  /** Already validated by the controller: zerodha | upstox, 48-hex state, non-empty code. */
+  brokerId: 'zerodha' | 'upstox';
   state: string;
-  code?: string; // upstox
-  requestToken?: string; // kite
+  credential: string;
 }): Promise<{ brokerId: BrokerId; state: string; nonce: string }> {
-  if (input.brokerId !== 'zerodha' && input.brokerId !== 'upstox') {
-    throw new AppError(`Broker ${input.brokerId} does not use OAuth callback`, 400, 'BAD_REQUEST');
-  }
-  if (!/^[0-9a-f]{48}$/.test(input.state)) {
-    throw new AppError('Invalid or expired state', 400, 'OAUTH_STATE_INVALID');
-  }
-  const credential = input.brokerId === 'zerodha' ? input.requestToken : input.code;
-  if (!credential) {
-    throw new AppError(
-      input.brokerId === 'zerodha' ? 'request_token required' : 'code required',
-      400,
-      'BAD_REQUEST',
-    );
-  }
   const nonce = crypto.randomBytes(24).toString('hex');
   await putOAuthValue(
     'broker_pending',
     `${input.brokerId}:${input.state}`,
-    JSON.stringify({ credential: encryptSecret(credential), nonceHash: sha256Hex(nonce) }),
+    JSON.stringify({ credential: encryptSecret(input.credential), nonceHash: sha256Hex(nonce) }),
     PENDING_TTL_SECONDS,
   );
   return { brokerId: input.brokerId, state: input.state, nonce };
@@ -230,7 +216,7 @@ export async function completeBrokerOauth(input: {
   const apiKey = decryptSecret(cred.apiKey);
   const apiSecret = cred.apiSecret ? decryptSecret(cred.apiSecret) : null;
 
-  if (input.brokerId === 'zerodha') {
+  if (cred.brokerId === 'zerodha') {
     if (!apiSecret) throw new AppError('Kite apiSecret missing', 400, 'BAD_REQUEST');
     const sess = await exchangeKiteRequestToken({
       apiKey,
@@ -238,7 +224,7 @@ export async function completeBrokerOauth(input: {
       requestToken: authCredential,
     });
     await persistSession(cred.id, sess.accessToken, null, sess.expiresAt);
-  } else if (input.brokerId === 'upstox') {
+  } else if (cred.brokerId === 'upstox') {
     if (!apiSecret) throw new AppError('Upstox apiSecret missing', 400, 'BAD_REQUEST');
     if (!cred.redirectUri) throw new AppError('Upstox redirectUri missing', 400, 'BAD_REQUEST');
     const sess = await exchangeUpstoxAuthCode({
@@ -249,10 +235,10 @@ export async function completeBrokerOauth(input: {
     });
     await persistSession(cred.id, sess.accessToken, sess.refreshToken, sess.expiresAt);
   } else {
-    throw new AppError(`Broker ${input.brokerId} does not use OAuth callback`, 400, 'BAD_REQUEST');
+    throw new AppError(`Broker ${cred.brokerId} does not use OAuth callback`, 400, 'BAD_REQUEST');
   }
 
-  return { userId: cred.userId, brokerId: input.brokerId };
+  return { userId: cred.userId, brokerId: cred.brokerId };
 }
 
 /**

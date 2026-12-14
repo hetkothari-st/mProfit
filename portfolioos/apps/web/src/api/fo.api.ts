@@ -159,7 +159,7 @@ export const brokerApi = {
   /** Finish a broker login with the one-time nonce the callback page handed over. */
   completeOauth: (brokerId: BrokerId, input: { state: string; nonce: string }) =>
     api
-      .post<{ data: BrokerStatus }>(`/api/fo/brokers/${brokerId}/oauth/complete`, input)
+      .post<{ data: BrokerStatus }>(`/api/fo/brokers/${encodeURIComponent(brokerId)}/oauth/complete`, input)
       .then((r) => r.data.data),
   refresh: (brokerId: BrokerId) =>
     api.post<{ data: BrokerStatus }>(`/api/fo/brokers/${brokerId}/refresh`).then((r) => r.data.data),

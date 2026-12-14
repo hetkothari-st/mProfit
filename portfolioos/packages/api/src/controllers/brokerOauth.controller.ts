@@ -60,22 +60,35 @@ export async function start(req: Request, res: Response) {
  * HTML page that posts a message to its window.opener (which is the popup
  * launcher in the React app) and closes itself.
  */
-export async function callback(req: Request, res: Response) {
-  const brokerId = brokerSchema.parse(req.params.brokerId);
-  const state = String(req.query.state ?? '');
-  const code = req.query.code ? String(req.query.code) : undefined;
-  const requestToken = req.query.request_token ? String(req.query.request_token) : undefined;
-  const status = req.query.status ? String(req.query.status) : undefined;
+const callbackParams = z.object({ brokerId: z.enum(['zerodha', 'upstox']) });
+const callbackQuery = z.object({
+  state: z.string().regex(/^[0-9a-f]{48}$/),
+  // Kite sends request_token (and status), Upstox sends code.
+  code: z.string().min(1).optional(),
+  request_token: z.string().min(1).optional(),
+  status: z.string().optional(),
+});
 
-  if (!state) {
-    return res.status(400).send(htmlClose({ ok: false, error: 'Missing state' }));
+export async function callback(req: Request, res: Response) {
+  const params = callbackParams.safeParse({ brokerId: req.params.brokerId });
+  const query = callbackQuery.safeParse(req.query);
+  if (!params.success || !query.success) {
+    return res.status(400).send(htmlClose({ ok: false, error: 'Invalid callback' }));
+  }
+  const { brokerId } = params.data;
+  const { state, status } = query.data;
+  // Kite's login code is `request_token`, Upstox's is `code`; the exchange
+  // step rejects a code that does not fit the broker.
+  const parsedCredential = z.string().min(1).safeParse(query.data.request_token ?? query.data.code);
+  if (!parsedCredential.success) {
+    return res.status(400).send(htmlClose({ ok: false, error: 'Missing login code' }));
   }
   if (brokerId === 'zerodha' && status && status !== 'success') {
     return res.status(400).send(htmlClose({ ok: false, error: `Kite returned status=${status}` }));
   }
 
   try {
-    const r = await handleBrokerCallback({ brokerId, state, code, requestToken });
+    const r = await handleBrokerCallback({ brokerId, state, credential: parsedCredential.data });
     // Not finished yet: the signed-in web app that opened this popup finishes
     // the login with the nonce (see completeBrokerOauth).
     return res.send(

@@ -75,21 +75,21 @@ beforeEach(() => {
 
 describe('broker OAuth handshake', () => {
   it('does not bind a session at callback time', async () => {
-    const r = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, requestToken: 'rt' });
+    const r = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, credential: 'rt' });
     expect(r.nonce).toMatch(/^[0-9a-f]{48}$/);
     expect(exchange).not.toHaveBeenCalled();
     expect(credUpdate).not.toHaveBeenCalled();
   });
 
   it('lets the user who holds the nonce finish their own login', async () => {
-    const { nonce } = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, requestToken: 'rt' });
+    const { nonce } = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, credential: 'rt' });
     await completeBrokerOauth({ userId: ATTACKER, brokerId: 'zerodha', state: STATE, nonce });
     expect(exchange).toHaveBeenCalledWith(expect.objectContaining({ requestToken: 'rt' }));
     expect(credUpdate).toHaveBeenCalledTimes(1);
   });
 
   it('refuses the account that started the login when it lacks the nonce', async () => {
-    await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, requestToken: 'rt' });
+    await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, credential: 'rt' });
     await expect(
       completeBrokerOauth({ userId: ATTACKER, brokerId: 'zerodha', state: STATE, nonce: 'f'.repeat(48) }),
     ).rejects.toThrow();
@@ -98,7 +98,7 @@ describe('broker OAuth handshake', () => {
   });
 
   it('refuses another user presenting the state and nonce', async () => {
-    const { nonce } = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, requestToken: 'rt' });
+    const { nonce } = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, credential: 'rt' });
     await expect(
       completeBrokerOauth({ userId: VICTIM, brokerId: 'zerodha', state: STATE, nonce }),
     ).rejects.toThrow();
@@ -106,17 +106,11 @@ describe('broker OAuth handshake', () => {
   });
 
   it('accepts a parked code only once', async () => {
-    const { nonce } = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, requestToken: 'rt' });
+    const { nonce } = await handleBrokerCallback({ brokerId: 'zerodha', state: STATE, credential: 'rt' });
     await completeBrokerOauth({ userId: ATTACKER, brokerId: 'zerodha', state: STATE, nonce });
     await expect(
       completeBrokerOauth({ userId: ATTACKER, brokerId: 'zerodha', state: STATE, nonce }),
     ).rejects.toThrow();
     expect(exchange).toHaveBeenCalledTimes(1);
-  });
-
-  it('rejects a malformed state at the callback', async () => {
-    await expect(
-      handleBrokerCallback({ brokerId: 'zerodha', state: 'short', requestToken: 'rt' }),
-    ).rejects.toThrow();
   });
 });
