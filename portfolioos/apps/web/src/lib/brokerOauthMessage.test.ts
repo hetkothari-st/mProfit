@@ -15,6 +15,15 @@ describe('readBrokerOauthMessage', () => {
     });
   });
 
+  it('passes through the pending-login nonce for the signed-in app to complete', () => {
+    const pending = {
+      type: 'broker_oauth_result',
+      payload: { ok: true, brokerId: 'zerodha', pending: true, state: 'a'.repeat(48), nonce: 'b'.repeat(48) },
+    };
+    const r = readBrokerOauthMessage({ origin: API, source: popup, data: pending }, popup, API);
+    expect(r).toMatchObject({ ok: true, pending: true, state: 'a'.repeat(48), nonce: 'b'.repeat(48) });
+  });
+
   it('ignores a message from any other origin', () => {
     expect(
       readBrokerOauthMessage({ origin: 'https://evil.test', source: popup, data: good }, popup, API),

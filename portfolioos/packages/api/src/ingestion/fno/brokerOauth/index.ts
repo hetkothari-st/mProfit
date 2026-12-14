@@ -3,6 +3,7 @@ import { prisma } from '../../../lib/prisma.js';
 import { logger } from '../../../lib/logger.js';
 import { AppError } from '../../../lib/errors.js';
 import { encryptSecret, decryptSecret } from '../../../lib/secrets.js';
+import { putOAuthValue, consumeOAuthState } from '../../../lib/oauthState.js';
 import {
   buildKiteLoginUrl,
   exchangeKiteRequestToken,
@@ -141,52 +142,103 @@ export async function startBrokerOauth(
   return { url, state, brokerId };
 }
 
+const PENDING_TTL_SECONDS = 5 * 60;
+
+function sha256Hex(v: string): string {
+  return crypto.createHash('sha256').update(v).digest('hex');
+}
+
 /**
- * Handle OAuth callback. Looks up the credential by `state`, exchanges the
- * code/request_token for an access token, persists encrypted.
+ * Handle the broker's redirect. This endpoint is public, so it cannot know who
+ * is signed in, and it must not attach the broker session to whichever account
+ * happened to start the login: an attacker could begin a login on their own
+ * account and send the victim the broker link, and the victim's broker token
+ * would then land on the attacker's account.
+ *
+ * So the callback only PARKS the authorisation code (single use, short TTL)
+ * and mints a nonce that exists nowhere except the page the broker's browser
+ * lands on. That page hands the nonce to the web app that opened the popup,
+ * and the signed-in user's own session finishes the exchange through
+ * `completeBrokerOauth`. Someone who only started the login never sees the
+ * nonce, so they cannot claim a code that a different person authorised.
  */
 export async function handleBrokerCallback(input: {
+  /** Already validated by the controller: zerodha | upstox, 48-hex state, non-empty code. */
+  brokerId: 'zerodha' | 'upstox';
+  state: string;
+  credential: string;
+}): Promise<{ brokerId: BrokerId; state: string; nonce: string }> {
+  const nonce = crypto.randomBytes(24).toString('hex');
+  await putOAuthValue(
+    'broker_pending',
+    `${input.brokerId}:${input.state}`,
+    JSON.stringify({ credential: encryptSecret(input.credential), nonceHash: sha256Hex(nonce) }),
+    PENDING_TTL_SECONDS,
+  );
+  return { brokerId: input.brokerId, state: input.state, nonce };
+}
+
+/**
+ * Second half of the login, run as the signed-in user. Finds the credential by
+ * (user, broker, state) so it can only ever be the caller's own, checks the
+ * nonce the callback page produced, then exchanges the parked code. The parked
+ * entry is consumed first, so a code can be claimed once.
+ */
+export async function completeBrokerOauth(input: {
+  userId: string;
   brokerId: BrokerId;
   state: string;
-  code?: string; // upstox
-  requestToken?: string; // kite
+  nonce: string;
 }): Promise<{ userId: string; brokerId: BrokerId }> {
   const cred = await prisma.brokerCredential.findFirst({
-    where: { loginState: input.state, brokerId: input.brokerId },
+    where: { userId: input.userId, brokerId: input.brokerId, loginState: input.state },
   });
   if (!cred) throw new AppError('Invalid or expired state', 400, 'OAUTH_STATE_INVALID');
   if (!cred.loginStateExpiresAt || cred.loginStateExpiresAt.getTime() < Date.now()) {
     throw new AppError('OAuth state expired — start login again', 400, 'OAUTH_STATE_EXPIRED');
   }
 
+  const raw = await consumeOAuthState(`${input.brokerId}:${input.state}`, 'broker_pending');
+  if (!raw) throw new AppError('Login not finished or already used', 400, 'OAUTH_STATE_INVALID');
+  let parked: { credential: string; nonceHash: string };
+  try {
+    parked = JSON.parse(raw) as { credential: string; nonceHash: string };
+  } catch {
+    throw new AppError('Invalid or expired state', 400, 'OAUTH_STATE_INVALID');
+  }
+  const given = Buffer.from(sha256Hex(input.nonce), 'hex');
+  const want = Buffer.from(parked.nonceHash, 'hex');
+  if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) {
+    throw new AppError('Invalid or expired state', 400, 'OAUTH_STATE_INVALID');
+  }
+  const authCredential = decryptSecret(parked.credential);
+
   const apiKey = decryptSecret(cred.apiKey);
   const apiSecret = cred.apiSecret ? decryptSecret(cred.apiSecret) : null;
 
-  if (input.brokerId === 'zerodha') {
-    if (!input.requestToken) throw new AppError('request_token required', 400, 'BAD_REQUEST');
+  if (cred.brokerId === 'zerodha') {
     if (!apiSecret) throw new AppError('Kite apiSecret missing', 400, 'BAD_REQUEST');
     const sess = await exchangeKiteRequestToken({
       apiKey,
       apiSecret,
-      requestToken: input.requestToken,
+      requestToken: authCredential,
     });
     await persistSession(cred.id, sess.accessToken, null, sess.expiresAt);
-  } else if (input.brokerId === 'upstox') {
-    if (!input.code) throw new AppError('code required', 400, 'BAD_REQUEST');
+  } else if (cred.brokerId === 'upstox') {
     if (!apiSecret) throw new AppError('Upstox apiSecret missing', 400, 'BAD_REQUEST');
     if (!cred.redirectUri) throw new AppError('Upstox redirectUri missing', 400, 'BAD_REQUEST');
     const sess = await exchangeUpstoxAuthCode({
       apiKey,
       apiSecret,
       redirectUri: cred.redirectUri,
-      code: input.code,
+      code: authCredential,
     });
     await persistSession(cred.id, sess.accessToken, sess.refreshToken, sess.expiresAt);
   } else {
-    throw new AppError(`Broker ${input.brokerId} does not use OAuth callback`, 400, 'BAD_REQUEST');
+    throw new AppError(`Broker ${cred.brokerId} does not use OAuth callback`, 400, 'BAD_REQUEST');
   }
 
-  return { userId: cred.userId, brokerId: input.brokerId };
+  return { userId: cred.userId, brokerId: cred.brokerId };
 }
 
 /**

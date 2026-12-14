@@ -220,3 +220,36 @@ describe('adding someone directly, without an invitation', () => {
     ).rejects.toThrow(/does not look right/i);
   });
 });
+
+describe('two invites racing for the last included seat', () => {
+  it('lets only one of them take it', async () => {
+    const { owner, familyId } = await family('seat-race', 2); // owner holds 1, one seat free
+    const emails = ['race.one@test.local', 'race.two@test.local'];
+
+    const results = await Promise.allSettled(
+      emails.map((invitedEmail) =>
+        runAsUser(owner.userId, () => inviteMember(owner.userId, familyId, { invitedEmail })),
+      ),
+    );
+
+    const invited = results.filter((r) => r.status === 'fulfilled' && r.value.status === 'invited');
+    expect(invited).toHaveLength(1);
+    const usage = await runAsUser(owner.userId, () => seatUsage(familyId));
+    expect(usage.used).toBeLessThanOrEqual(usage.includedSeats);
+  });
+
+  it('does the same for managed members added at once', async () => {
+    const { owner, familyId } = await family('seat-race-managed', 2);
+
+    const results = await Promise.allSettled(
+      ['Nani', 'Dada'].map((name) =>
+        runAsUser(owner.userId, () => addManagedMember(owner.userId, familyId, { name })),
+      ),
+    );
+
+    const added = results.filter((r) => r.status === 'fulfilled' && r.value.status === 'managed_added');
+    expect(added).toHaveLength(1);
+    const usage = await runAsUser(owner.userId, () => seatUsage(familyId));
+    expect(usage.used).toBeLessThanOrEqual(usage.includedSeats);
+  });
+});

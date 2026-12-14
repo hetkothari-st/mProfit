@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { AssetClass, FamilyRole } from '@prisma/client';
+import { Prisma, type AssetClass, type FamilyRole } from '@prisma/client';
 import {
   toDecimal,
   serializeMoney,
@@ -565,22 +565,24 @@ export async function inviteMember(
   const { token, hash: tokenHash, enc: tokenEnc } = newInviteToken(INVITE_TOKEN_BYTES);
   const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000);
 
-  const invitation = await prisma.familyInvitation.create({
-    data: {
-      familyId,
-      invitedEmail,
-      invitedName: input.invitedName?.trim() || null,
-      relation: kin.relation,
-      relatedToId: kin.relatedToId,
-      role: input.role ?? 'CONTRIBUTOR',
-      visibleAssetClasses: input.visibleAssetClasses ?? [],
-      visibleCategories: input.visibleCategories ?? [],
-      invitedById: callerId,
-      tokenHash,
-      tokenEnc,
-      expiresAt,
-    },
-  });
+  const invitation = await spendFreeSeat(familyId, family.includedSeats, (tx) =>
+    tx.familyInvitation.create({
+      data: {
+        familyId,
+        invitedEmail,
+        invitedName: input.invitedName?.trim() || null,
+        relation: kin.relation,
+        relatedToId: kin.relatedToId,
+        role: input.role ?? 'CONTRIBUTOR',
+        visibleAssetClasses: input.visibleAssetClasses ?? [],
+        visibleCategories: input.visibleCategories ?? [],
+        invitedById: callerId,
+        tokenHash,
+        tokenEnc,
+        expiresAt,
+      },
+    }),
+  );
   logger.info(
     { familyId, invitedEmail, invitationId: invitation.id, seatNumber },
     '[family] invitation created',
@@ -795,6 +797,41 @@ async function nextSeat(familyId: string) {
     seatUsage(familyId),
   ]);
   return { family, usage, seatNumber: usage.used + 1 };
+}
+
+/**
+ * Serialises seat-spending for one family and re-counts inside the lock.
+ *
+ * `nextSeat` is read before the row that takes the seat is written, and two
+ * requests can both read "one seat free" before either writes, so both used to
+ * take it and the family ended up over its included seats without paying.
+ * A transaction-scoped advisory lock keyed on the family makes the count and
+ * the write one step: the second request waits, then counts the first one's
+ * row and is refused. Released automatically at commit or rollback.
+ *
+ * Only the free-seat path takes this. The paid path does not spend a seat until
+ * its payment verifies, and must not hold a lock across the Razorpay call.
+ */
+async function spendFreeSeat<T>(
+  familyId: string,
+  includedSeats: number,
+  create: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  return runInTransaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${familyId}))`);
+    const [members, openInvitations] = await Promise.all([
+      tx.familyMember.count({ where: { familyId, status: 'ACTIVE' } }),
+      tx.familyInvitation.count({
+        where: { familyId, acceptedAt: null, expiresAt: { gt: new Date() }, claimForUserId: null },
+      }),
+    ]);
+    if (members + openInvitations + 1 > includedSeats) {
+      throw new BadRequestError(
+        'The last included seat was just taken by another invitation. Try again to add one as a paid seat.',
+      );
+    }
+    return create(tx);
+  });
 }
 
 /** Says what is actually using the seats, so "pay up" is never a mystery. */
@@ -1082,7 +1119,7 @@ export async function addManagedMember(
   // Privileged: the new FamilyMember row belongs to a user who is not the
   // caller, which its policy refuses. Ownership was proven above.
   const profile = await runAsSystem(() =>
-    runInTransaction((tx) =>
+    spendFreeSeat(familyId, family.includedSeats, (tx) =>
       createManagedProfileTx(tx, {
         familyId,
         name,

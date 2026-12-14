@@ -15,6 +15,10 @@ export interface BrokerOauthResult {
   ok?: boolean;
   brokerId?: string;
   error?: string;
+  /** Set when the API has parked the login and the signed-in app must finish it. */
+  pending?: boolean;
+  state?: string;
+  nonce?: string;
 }
 
 export function brokerCallbackOrigin(): string {
@@ -37,5 +41,8 @@ export function readBrokerOauthMessage(
     ok: raw.ok === true,
     brokerId: typeof raw.brokerId === 'string' ? raw.brokerId : undefined,
     error: typeof raw.error === 'string' ? raw.error : undefined,
+    pending: raw.pending === true ? true : undefined,
+    state: typeof raw.state === 'string' ? raw.state : undefined,
+    nonce: typeof raw.nonce === 'string' ? raw.nonce : undefined,
   };
 }

@@ -1505,6 +1505,19 @@ async function launchBrokerLogin(brokerId: BrokerId, onSuccess?: () => void): Pr
       if (!result) return;
       done = true;
       window.removeEventListener('message', onMsg);
+      if (result.pending) {
+        // The API parked the login; finish it as the signed-in user. A
+        // malformed state or nonce is refused by the API.
+        brokerApi
+          .completeOauth(brokerId, { state: result.state ?? '', nonce: result.nonce ?? '' })
+          .then(() => {
+            toast.success(`${BROKER_LABEL[brokerId]} login complete`);
+            onSuccess?.();
+          })
+          .catch((err) => toast.error(apiErrorMessage(err, 'Could not finish login')))
+          .finally(resolve);
+        return;
+      }
       if (result.ok) {
         toast.success(`${BROKER_LABEL[brokerId]} login complete`);
         onSuccess?.();
