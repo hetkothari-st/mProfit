@@ -24,7 +24,7 @@ const schema = z
     name: z.string().min(2, 'Full name is required'),
     email: z.string().email('Enter a valid email address'),
     password: z.string().min(8, 'Minimum 8 characters'),
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(1, 'Re-enter your password to confirm'),
     role: z.nativeEnum(UserRole).default(UserRole.INVESTOR),
   })
   .refine((d) => d.password === d.confirmPassword, {
@@ -32,6 +32,16 @@ const schema = z
     message: 'Passwords do not match',
   });
 type FormValues = z.infer<typeof schema>;
+
+// One line per role so people can pick without guessing what the label means.
+// Roles only tailor the starting setup — shown here so it doesn't read as permanent.
+const ROLE_HINTS: Partial<Record<UserRole, string>> = {
+  [UserRole.INVESTOR]: 'Tracking your own investments and taxes.',
+  [UserRole.HNI]: 'Larger portfolio across many asset classes.',
+  [UserRole.FAMILY_OFFICE]: 'Managing wealth for several family members.',
+  [UserRole.ADVISOR]: 'Advising clients on their investments.',
+  [UserRole.CA]: 'Preparing returns and books for clients.',
+};
 
 function secondsUntil(iso: string): number {
   return Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 1000));
@@ -68,6 +78,7 @@ export function RegisterPage() {
     defaultValues: { role: UserRole.INVESTOR },
   });
   const email = watch('email');
+  const selectedRole = watch('role');
 
   const registerMutation = useMutation({
     mutationFn: authApi.register,
@@ -183,10 +194,17 @@ export function RegisterPage() {
               id="password"
               autoComplete="new-password"
               containerClassName="mt-1"
+              aria-describedby="password-hint"
               {...register('password')}
             />
-            {errors.password && (
-              <p className="text-xs text-negative mt-1">{errors.password.message}</p>
+            {errors.password ? (
+              <p id="password-hint" className="text-xs text-negative mt-1">
+                {errors.password.message}
+              </p>
+            ) : (
+              <p id="password-hint" className="text-xs text-muted-foreground mt-1">
+                At least 8 characters.
+              </p>
             )}
           </div>
           <div>
@@ -212,6 +230,10 @@ export function RegisterPage() {
             <option value={UserRole.ADVISOR}>Financial Advisor</option>
             <option value={UserRole.CA}>Chartered Accountant</option>
           </Select>
+          <p className="text-xs text-muted-foreground mt-1">
+            {ROLE_HINTS[selectedRole ?? UserRole.INVESTOR] ?? ROLE_HINTS[UserRole.INVESTOR]} You can
+            change this later.
+          </p>
         </div>
         {/* Every new signup starts on the Free plan — upgrades happen via
             /pricing + billing, never by self-selecting a paid tier here. */}
@@ -220,6 +242,19 @@ export function RegisterPage() {
           {registerMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Create account
         </Button>
+        <p className="text-xs text-muted-foreground text-center">
+          We'll email you a 6-digit verification code to confirm your address. By creating an
+          account you agree to how EveryPaisa handles your data, described in our{' '}
+          <Link
+            to="/privacy"
+            target="_blank"
+            rel="noopener"
+            className="underline underline-offset-2"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
 
         <div className="relative my-3">
           <div className="absolute inset-0 flex items-center">
