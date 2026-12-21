@@ -231,8 +231,8 @@ export function RegisterPage() {
             <option value={UserRole.CA}>Chartered Accountant</option>
           </Select>
           <p className="text-xs text-muted-foreground mt-1">
-            {ROLE_HINTS[selectedRole] ?? ROLE_HINTS[UserRole.INVESTOR]} You can change
-            this later.
+            {ROLE_HINTS[selectedRole ?? UserRole.INVESTOR] ?? ROLE_HINTS[UserRole.INVESTOR]} You can
+            change this later.
           </p>
         </div>
         {/* Every new signup starts on the Free plan — upgrades happen via
@@ -245,7 +245,12 @@ export function RegisterPage() {
         <p className="text-xs text-muted-foreground text-center">
           We'll email you a 6-digit verification code to confirm your address. By creating an
           account you agree to how EveryPaisa handles your data, described in our{' '}
-          <Link to="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">
+          <Link
+            to="/privacy"
+            target="_blank"
+            rel="noopener"
+            className="underline underline-offset-2"
+          >
             Privacy Policy
           </Link>
           .
