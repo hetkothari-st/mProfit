@@ -11,7 +11,7 @@ export const READER_FIXTURES: Record<string, string[]> = {
   'icici.home': ['icici-HOME.html'],
   'icici.personal': ['icici-PERSONAL.html'],
   'icici.rates': ['icici-rates.html'],
-  'axis.home': ['axis-HOME.html'],
+  'axis.home': ['axis-HOME.html', 'axis-HOME2.html'],
   'axis.mclr': ['axis-MCLR.html'],
   'kotak.rates': ['kotak-rates.html', 'kotak-MCLR.html'],
   'pnb.mclr': ['pnb-MCLR.html'],

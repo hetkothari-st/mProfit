@@ -76,6 +76,12 @@ describe('axis', () => {
   it('home: the "Effective Rate of Interest" column', () => {
     expect(axisHomeReader.read(fixture('axis-HOME.html'))).toEqual([range('axis.home', 'REPO_LINKED', '8.00', '9.10')]);
   });
+  it('home: the single-row layout without a Cibil column (page as of Dec 2026)', () => {
+    expect(axisHomeReader.read(fixture('axis-HOME2.html'))).toEqual([range('axis.home', 'REPO_LINKED', '8.40', '9.80')]);
+  });
+  it('home: never reads the single-row layout\'s ASHA table (12.00-14.25 %), even when the main table is gone', () => {
+    expect(axisHomeReader.read(without('axis-HOME2.html', /^\s*Interest Rates \(per annum\)\s*REPO \+ Spread/))).toEqual([]);
+  });
   it('mclr: w.e.f 18th Sept 2026, ignoring the base-rate date after the table', () => {
     expect(axisMclrReader.read(fixture('axis-MCLR.html'))).toEqual(mclr('axis.mclr', '2026-09-18', ['8.45', '8.45', '8.55', '8.60', '8.65']));
   });
