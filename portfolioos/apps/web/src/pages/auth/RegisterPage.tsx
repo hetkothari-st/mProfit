@@ -34,7 +34,8 @@ const schema = z
 type FormValues = z.infer<typeof schema>;
 
 // One line per role so people can pick without guessing what the label means.
-// Roles only tailor the starting setup — shown here so it doesn't read as permanent.
+// There is no self-service way to change a role after signup (PATCH /auth/me
+// ignores it), so the hint must not promise one.
 const ROLE_HINTS: Partial<Record<UserRole, string>> = {
   [UserRole.INVESTOR]: 'Tracking your own investments and taxes.',
   [UserRole.HNI]: 'Larger portfolio across many asset classes.',
@@ -231,8 +232,8 @@ export function RegisterPage() {
             <option value={UserRole.CA}>Chartered Accountant</option>
           </Select>
           <p className="text-xs text-muted-foreground mt-1">
-            {ROLE_HINTS[selectedRole ?? UserRole.INVESTOR] ?? ROLE_HINTS[UserRole.INVESTOR]} You can
-            change this later.
+            {ROLE_HINTS[selectedRole ?? UserRole.INVESTOR] ?? ROLE_HINTS[UserRole.INVESTOR]} Choose
+            the one that fits best — it sets up your workspace.
           </p>
         </div>
         {/* Every new signup starts on the Free plan — upgrades happen via
