@@ -202,11 +202,17 @@ export function ForgotPasswordPage() {
             id="email"
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
+            aria-describedby="reset-email-hint"
             className="mt-1"
             {...register('email')}
           />
-          {formState.errors.email && (
+          {formState.errors.email ? (
             <p className="text-xs text-negative mt-1">{formState.errors.email.message}</p>
+          ) : (
+            <p id="reset-email-hint" className="text-xs text-muted-foreground mt-1">
+              Use the email you signed up with.
+            </p>
           )}
         </div>
 
@@ -214,6 +220,12 @@ export function ForgotPasswordPage() {
           {requestMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           Send reset code
         </Button>
+
+        <p className="text-xs text-muted-foreground">
+          The email comes from EveryPaisa, with the subject &quot;Your EveryPaisa password reset
+          code&quot;. The 6-digit code is valid for 15 minutes. Next you&apos;ll enter it and
+          choose a new password.
+        </p>
       </form>
     </AuthLayout>
   );
