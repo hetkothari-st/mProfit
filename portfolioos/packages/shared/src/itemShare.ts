@@ -10,12 +10,16 @@
 export const ITEM_SHARE_TYPES = ['INSURANCE', 'LOAN'] as const;
 export type ItemShareType = (typeof ITEM_SHARE_TYPES)[number];
 
-export type ItemShareAudienceWire = 'FAMILY' | 'ONLY_ME';
+export type ItemShareAudienceWire = 'FAMILY' | 'ONLY_ME' | 'SPECIFIC';
 
 export interface ItemShareWire {
   entityType: ItemShareType;
   entityId: string;
   audience: ItemShareAudienceWire;
+  /** Only for SPECIFIC: the members who can see it besides the owner. */
+  granteeUserIds?: string[];
+  /** Human label for overview lists (insurer / lender). Present on `GET /mine`. */
+  label?: string;
 }
 
 export function isItemShareType(v: unknown): v is ItemShareType {

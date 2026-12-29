@@ -15,6 +15,7 @@ import { authApi } from '@/api/auth.api';
 import { useAuthStore } from '@/stores/auth.store';
 import { apiErrorMessage } from '@/api/client';
 import { NotificationsSection } from './NotificationsSection';
+import { ItemPrivacyOverview } from '@/components/family/ItemPrivacyOverview';
 import { TwoFactorSection } from './TwoFactorSection';
 import { DesktopAppSection } from './DesktopAppSection';
 import { DeleteAccountSection } from './DeleteAccountSection';
@@ -172,6 +173,8 @@ export function SettingsPage() {
         <TwoFactorSection />
 
         <SignOutEverywhereCard />
+
+        <ItemPrivacyOverview />
 
         <NotificationsSection />
 

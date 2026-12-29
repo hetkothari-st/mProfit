@@ -6878,6 +6878,8 @@ model SupportMessage {
 /// a new shareable type needs no migration. Phase 2 adds SPECIFIC people + grantees.
 enum ItemShareAudience {
   ONLY_ME
+  /// The owner plus the members in ItemShare.granteeIds.
+  SPECIFIC
 }
 
 model ItemShare {
@@ -6888,6 +6890,8 @@ model ItemShare {
   entityType String
   entityId   String
   audience   ItemShareAudience @default(ONLY_ME)
+  /// User ids allowed to see the item when audience is SPECIFIC. Empty otherwise.
+  granteeIds String[]          @default([])
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
 

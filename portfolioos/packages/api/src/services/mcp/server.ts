@@ -42,9 +42,9 @@ async function runFor(tool: AnyTool, ctx: ToolContext, person: Person, people: P
   const sub: ToolContext = { ...ctx, userId: person.userId, person, people };
   if (person.kind === 'self') return tool.run(sub, args as never);
   return runAsUser(person.userId, async () =>
-    // A family member's ONLY_ME items never leave through a chatbot either. Managed profiles are
+    // What a family member keeps from the connector's owner never leaves through a chatbot either. Managed profiles are
     // different on purpose: their manager has full access to the profile they run.
-    tool.run(person.kind === 'member' ? { ...sub, hiddenItems: await getHiddenItems(person.userId) } : sub, args as never),
+    tool.run(person.kind === 'member' ? { ...sub, hiddenItems: await getHiddenItems(person.userId, ctx.userId) } : sub, args as never),
   );
 }
 

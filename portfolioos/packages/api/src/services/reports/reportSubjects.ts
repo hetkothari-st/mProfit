@@ -148,7 +148,7 @@ export async function resolveReportSubjects(req: Request): Promise<ResolvedSubje
   // branch above.) Same fail-closed stance as assertMayReportOnOthers.
   const withheld = new Set<string>();
   for (const uid of scope.readableUserIds) {
-    if (uid !== callerId && hasAnyHidden(await getHiddenItems(uid))) withheld.add(uid);
+    if (uid !== callerId && hasAnyHidden(await getHiddenItems(uid, callerId))) withheld.add(uid);
   }
 
   if (raw === 'family') {

@@ -53,6 +53,7 @@ import {
 } from '@/api/loans/loans.api';
 import { apiErrorMessage } from '@/api/client';
 import { cn } from '@/lib/cn';
+import { ItemPrivacyBadge } from '@/components/family/ItemPrivacyBadge';
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -196,7 +197,10 @@ function LoanCard({
           <div className="relative space-y-3">
             <BankLogo bankName={loan.lenderName} size={28} maxWidth={130} className="shadow-md" />
             <div>
-              <h3 className="break-words font-display text-[22px] leading-tight">{loan.lenderName}</h3>
+              <h3 className="break-words font-display text-[22px] leading-tight">
+                {loan.lenderName}
+                <ItemPrivacyBadge entityType="LOAN" entityId={loan.id} className="ml-2 align-middle text-white/80" />
+              </h3>
               <p className="mt-1 text-[13px] text-white/75">{typeLabel} loan</p>
             </div>
           </div>

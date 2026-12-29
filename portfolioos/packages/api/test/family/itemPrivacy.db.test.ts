@@ -96,7 +96,7 @@ describe('before any restriction (nothing changes)', () => {
     const nw = await a.runAs(() => getDashboardNetWorthForScope(a.userId, { familyId }));
     expect(nw.insurance.activePoliciesCount).toBe(2);
     expect(nw.liabilities.loanCount).toBe(2);
-    expect(await getHiddenItems(b.userId)).toEqual({});
+    expect(await getHiddenItems(b.userId, c.userId)).toEqual({});
   }, TIMEOUT);
 });
 
@@ -121,7 +121,7 @@ describe('service rules', () => {
   it('restrict B\'s private policy and loan', async () => {
     await setItemAudience(b.userId, 'FREE', 'INSURANCE', privPolicy, 'ONLY_ME');
     await setItemAudience(b.userId, 'FREE', 'LOAN', privLoan, 'ONLY_ME');
-    expect(await getHiddenItems(b.userId)).toEqual({ INSURANCE: [privPolicy], LOAN: [privLoan] });
+    expect(await getHiddenItems(b.userId, c.userId)).toEqual({ INSURANCE: [privPolicy], LOAN: [privLoan] });
     expect((await listMyItemShares(b.userId)).length).toBe(2);
   }, TIMEOUT);
 
@@ -198,7 +198,7 @@ describe('AI connector tools (a member who opted in)', () => {
   const tool = (list: readonly { name: string }[], name: string) => list.find((t) => t.name === name)! as never as { run(c: ToolContext, a: object): Promise<{ data: Record<string, unknown> }> };
 
   it('list_insurance, list_loans and the overview drop private items for a member, keep them for the owner', async () => {
-    const hidden = await getHiddenItems(b.userId);
+    const hidden = await getHiddenItems(b.userId, c.userId);
     const asMember = (fn: () => Promise<{ data: Record<string, unknown> }>) => runAsUser(b.userId, fn);
 
     const ins = await asMember(() => tool(ASSET_TOOLS, 'list_insurance').run(ctx(b.userId, hidden), {}));
@@ -215,7 +215,7 @@ describe('AI connector tools (a member who opted in)', () => {
   }, TIMEOUT);
 
   it('list_documents: a private policy\'s papers stay private too', async () => {
-    const hidden = await getHiddenItems(b.userId);
+    const hidden = await getHiddenItems(b.userId, c.userId);
     const withHidden = await runAsUser(b.userId, () => tool(PLANNING_TOOLS, 'list_documents').run(ctx(b.userId, hidden), {}));
     expect(JSON.stringify(withHidden.data)).not.toContain('private-policy.pdf');
     const own = await runAsUser(b.userId, () => tool(PLANNING_TOOLS, 'list_documents').run(ctx(b.userId), {}));
@@ -236,7 +236,7 @@ describe('turning privacy off, and downgrades', () => {
   it('going back to FAMILY is always allowed, even on a lapsed plan', async () => {
     await setItemAudience(b.userId, 'FREE', 'INSURANCE', privPolicy, 'FAMILY');
     await setItemAudience(b.userId, 'FREE', 'LOAN', privLoan, 'FAMILY');
-    expect(await getHiddenItems(b.userId)).toEqual({});
+    expect(await getHiddenItems(b.userId, c.userId)).toEqual({});
     const nw = await a.runAs(() => getDashboardNetWorthForScope(a.userId, { familyId }));
     expect(nw.insurance.activePoliciesCount).toBe(2);
     expect(nw.liabilities.loanCount).toBe(2);

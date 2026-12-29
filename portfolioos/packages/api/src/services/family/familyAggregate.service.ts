@@ -185,14 +185,14 @@ async function resolveMembers(
   });
   const byId = new Map(users.map((u) => [u.id, u]));
 
-  // Per-item privacy: each OTHER member's ONLY_ME ids, read in that member's own context. These
+  // Per-item privacy: what each OTHER member keeps from the caller, read in that member's own context. These
   // ride on the caps so every query below that already consults `caps` honours them, for every
   // role (the OWNER's caps are otherwise null = unrestricted).
   const hiddenByUser = new Map<string, Awaited<ReturnType<typeof getHiddenItems>>>(
     await Promise.all(
       scope.readableUserIds
         .filter((uid) => uid !== callerId)
-        .map(async (uid) => [uid, await getHiddenItems(uid)] as const),
+        .map(async (uid) => [uid, await getHiddenItems(uid, callerId)] as const),
     ),
   );
 

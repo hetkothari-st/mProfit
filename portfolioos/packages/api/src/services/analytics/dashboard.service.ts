@@ -683,9 +683,9 @@ export async function getDashboardNetWorthForScope(
       uid === callerId
         ? getDashboardNetWorth(uid, opts.portfolioId, undefined, scope.familyId!)
         : runAsUser(uid, async () =>
-            // Per-item privacy: read this member's ONLY_ME ids in their own context, then exclude
-            // them from the slice. Applies to every viewer, the OWNER role included.
-            getDashboardNetWorth(uid, opts.portfolioId, { ...caps, hiddenItems: await getHiddenItems(uid) }, scope.familyId!),
+            // Per-item privacy: read what this member keeps from the CALLER, in their own context, then
+            // exclude it from the slice. Applies to every viewer, the OWNER role included.
+            getDashboardNetWorth(uid, opts.portfolioId, { ...caps, hiddenItems: await getHiddenItems(uid, callerId) }, scope.familyId!),
           ),
     ),
   );
