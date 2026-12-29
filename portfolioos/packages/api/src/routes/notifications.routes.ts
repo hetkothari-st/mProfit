@@ -8,7 +8,7 @@ import {
   testConfigHandler,
   statusHandler,
 } from '../controllers/notificationConfig.controller.js';
-import { getAlertPrefsHandler, putAlertPrefsHandler } from '../controllers/alertPrefs.controller.js';
+import { getAlertPrefsHandler, putAlertPrefsHandler, getWeeklyDigestHandler, putWeeklyDigestHandler } from '../controllers/alertPrefs.controller.js';
 
 export const notificationsRouter = Router();
 notificationsRouter.use(authenticate);
@@ -20,3 +20,5 @@ notificationsRouter.delete('/config', asyncHandler(deleteConfigHandler));
 notificationsRouter.post('/test', asyncHandler(testConfigHandler));
 notificationsRouter.get('/preferences', asyncHandler(getAlertPrefsHandler));
 notificationsRouter.put('/preferences', asyncHandler(putAlertPrefsHandler));
+notificationsRouter.get('/weekly-digest', asyncHandler(getWeeklyDigestHandler));
+notificationsRouter.put('/weekly-digest', asyncHandler(putWeeklyDigestHandler));

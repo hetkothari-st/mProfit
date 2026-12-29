@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { notificationsApi } from '@/api/notifications.api';
 import { gmailApi } from '@/api/gmail/gmail.api';
 import { LoanRateAlertsCard } from './LoanRateAlertsCard';
+import { WeeklyDigestCard } from './WeeklyDigestCard';
 
 /**
  * Zero-password email setup. The landlord clicks "Connect Gmail", grants
@@ -151,6 +152,7 @@ export function NotificationsSection() {
       </CardContent>
     </Card>
     <LoanRateAlertsCard />
+    <WeeklyDigestCard />
     </>
   );
 }

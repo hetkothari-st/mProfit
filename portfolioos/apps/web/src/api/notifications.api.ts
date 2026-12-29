@@ -60,6 +60,15 @@ export const notificationsApi = {
     const { data } = await api.put<ApiResponse<LoanAlertPrefsWire>>('/api/notifications/preferences', prefs);
     return unwrap(data);
   },
+  /** Settings -> Notifications -> Week in Wealth (opt-in weekly summary). */
+  async getWeeklyDigest(): Promise<{ weeklyDigest: boolean }> {
+    const { data } = await api.get<ApiResponse<{ weeklyDigest: boolean }>>('/api/notifications/weekly-digest');
+    return unwrap(data);
+  },
+  async setWeeklyDigest(weeklyDigest: boolean): Promise<{ weeklyDigest: boolean }> {
+    const { data } = await api.put<ApiResponse<{ weeklyDigest: boolean }>>('/api/notifications/weekly-digest', { weeklyDigest });
+    return unwrap(data);
+  },
   async testEmail(to: string): Promise<{ ok: boolean; reason?: string }> {
     const { data } = await api.post<ApiResponse<{ ok: boolean; reason?: string }>>(
       '/api/notifications/test',

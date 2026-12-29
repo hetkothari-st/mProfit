@@ -191,6 +191,8 @@ model User {
   preferences    Json?
   /// Settings -> Notifications -> Loan rate alerts (EMI plan 3, spec s6.3). Default on.
   loanRateAlerts Boolean @default(true)
+  /// Settings -> Notifications -> Week in Wealth. Opt-in (default off): the email carries the user's own figures.
+  weeklyDigest   Boolean @default(false)
 
   // Per-user transactional notification settings (currently SMTP only —
   // SMS provider config can land here too when DLT is sorted).

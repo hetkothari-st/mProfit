@@ -77,6 +77,7 @@ import { startPfFetchWorker } from './jobs/pfFetchWorker.js';
 import { startPfNudgeJob } from './jobs/pfNudgeJob.js';
 import { startSplitShareLinkReconcileJob } from './jobs/splitShareLinkReconcileJob.js';
 import { startSplitDigestJobs } from './jobs/splitDigestJobs.js';
+import { startWeeklyDigestJob } from './jobs/weeklyDigestJob.js';
 import { startLegacyTransferJob } from './jobs/legacyTransferJob.js';
 
 // Initialise Sentry BEFORE building the Express app so auto-instrumentation
@@ -371,6 +372,7 @@ function startBackgroundJobs(): void {
   startPfNudgeJob();
   startSplitShareLinkReconcileJob();
   startSplitDigestJobs();
+  startWeeklyDigestJob();
   startLegacyTransferJob();
   // Best effort: will PDFs left behind by an interrupted generate (ids only in the logs).
   sweepOrphanWillDocuments()
