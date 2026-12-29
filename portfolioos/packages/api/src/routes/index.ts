@@ -21,6 +21,7 @@ import { rentalRouter } from './rental.routes.js';
 import { insuranceRouter } from './insurance.routes.js';
 import { accountingRouter } from './accounting.routes.js';
 import { alertsRouter } from './alerts.routes.js';
+import { itemSharesRouter } from './itemShares.routes.js';
 import { dashboardRouter } from './dashboard.routes.js';
 import { mfCentralRouter } from './mfCentral.routes.js';
 import { mfCasMailbackRouter } from './mfCasMailback.routes.js';
@@ -94,6 +95,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/insurance', insuranceRouter);
   app.use('/api/accounting', accountingRouter);
   app.use('/api/alerts', alertsRouter);
+  app.use('/api/shares', itemSharesRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/mf-central', mfCentralRouter);
   app.use('/api/mf-cas-mailback', mfCasMailbackRouter);

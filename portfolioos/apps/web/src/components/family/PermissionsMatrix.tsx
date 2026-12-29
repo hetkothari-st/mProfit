@@ -42,8 +42,9 @@ export function PermissionsMatrix({
     <div className={disabled ? 'opacity-50 pointer-events-none' : ''}>
       <p className="text-[11px] text-muted-foreground mb-3 flex items-start gap-1.5">
         <Info className="h-3 w-3 mt-0.5 flex-shrink-0" strokeWidth={2} />
-        Owners see everything. Contributors and viewers see the other members&apos; data only
-        for what is ticked here — anything left unticked stays hidden from them.
+        Owners see everything members have shared. Contributors and viewers see the other members&apos; data only
+        for what is ticked here — anything left unticked stays hidden from them. A member can also keep a single
+        policy or loan to themselves; that stays hidden from everyone, owners included.
       </p>
 
       {acAllOff && catAllOff && !disabled && (

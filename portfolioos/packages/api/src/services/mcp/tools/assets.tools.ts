@@ -11,7 +11,7 @@ const listInsurance: ConnectorTool<Record<string, never>> = {
   name: 'list_insurance', area: 'insurance', title: 'Insurance',
   description: 'Insurance policies: cover, premium, next due date, nominees and claims.', input: {},
   async run(ctx) {
-    const rows = await listPolicies(ctx.userId);
+    const rows = (await listPolicies(ctx.userId)).filter((r) => !ctx.hiddenItems?.INSURANCE?.includes(r.id));
     return {
       rows: rows.length,
       data: {

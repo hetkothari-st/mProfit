@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { AiConnectorArea } from '@everypaisa/shared';
 import type { Person } from '../people.js';
+import type { HiddenItems } from '../../family/itemShare.service.js';
 
 export interface ToolContext {
   userId: string;
@@ -14,6 +15,11 @@ export interface ToolContext {
   person?: Person;
   /** Everyone still eligible on this grant, self first (set by runConnectorTool). */
   people?: Person[];
+  /**
+   * Items this person keeps private from the family (per-item privacy). Set only when the person is
+   * a family MEMBER; tools that list policies, loans, accounts, alerts or documents must drop them.
+   */
+  hiddenItems?: HiddenItems;
 }
 
 export interface ToolResult {

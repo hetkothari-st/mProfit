@@ -9,6 +9,7 @@ import { areaAllowedFor, areaWholeFor, resolvePeople, type Person } from './peop
 import { CONNECTOR_TOOLS } from './tools/index.js';
 import { dmy } from './tools/common.js';
 import { ToolUserError, type ConnectorTool, type ToolContext, type ToolResult } from './tools/types.js';
+import { getHiddenItems } from '../family/itemShare.service.js';
 
 const TOOL_TIMEOUT_MS = 10_000;
 const PLAN_LOCKED = 'Your EveryPaisa plan no longer includes the AI connector. Upgrade to the Plus plan in EveryPaisa to use it again.';
@@ -39,7 +40,12 @@ function gateFor(tool: AnyTool, person: Person): string | null {
 
 async function runFor(tool: AnyTool, ctx: ToolContext, person: Person, people: Person[], args: Record<string, unknown>): Promise<ToolResult> {
   const sub: ToolContext = { ...ctx, userId: person.userId, person, people };
-  return person.kind === 'self' ? tool.run(sub, args as never) : runAsUser(person.userId, () => tool.run(sub, args as never));
+  if (person.kind === 'self') return tool.run(sub, args as never);
+  return runAsUser(person.userId, async () =>
+    // A family member's ONLY_ME items never leave through a chatbot either. Managed profiles are
+    // different on purpose: their manager has full access to the profile they run.
+    tool.run(person.kind === 'member' ? { ...sub, hiddenItems: await getHiddenItems(person.userId) } : sub, args as never),
+  );
 }
 
 /**

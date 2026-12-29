@@ -74,7 +74,8 @@ export type AuditAction =
   | 'cpi_refresh_run'
   | 'consent.spending_analysis'
   | 'consent.spending_analysis_withdrawn'
-  | 'corporate_action_manual_entry';
+  | 'corporate_action_manual_entry'
+  | 'item_share_changed';
 
 export interface AuditInput {
   userId?: string | null;

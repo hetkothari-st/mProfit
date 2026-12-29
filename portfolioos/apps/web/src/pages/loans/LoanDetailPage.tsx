@@ -49,6 +49,7 @@ import {
   type CreateLoanInput,
 } from '@/api/loans/loans.api';
 import { apiErrorMessage } from '@/api/client';
+import { ItemPrivacyControl } from '@/components/family/ItemPrivacyControl';
 
 // ── Helpers ───────────────────────────────────────────────────────────
 
@@ -1129,7 +1130,8 @@ export function LoanDetailPage() {
         title={loan.lenderName}
         description={`${LOAN_TYPE_LABELS[loan.loanType] ?? loan.loanType} loan · ${loan.borrowerName}${loan.accountNumber ? ` · ●●●● ${loan.accountNumber.slice(-4)}` : ''}`}
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ItemPrivacyControl entityType="LOAN" entityId={loan.id} />
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               <Pencil className="h-4 w-4" /> Edit
             </Button>

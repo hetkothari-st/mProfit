@@ -122,7 +122,7 @@ export function FamilyPage() {
       <PageHeader
         eyebrow="Family"
         title="The household, whole"
-        description="One picture of the family's wealth, shared goals, protection and open items — with the per-member breakdown behind it. Owners see everything; contributors and viewers see every member's data filtered by what the owner lets them see, and anything withheld is labelled as withheld."
+        description="One picture of the family's wealth, shared goals, protection and open items — with the per-member breakdown behind it. Owners see everything members have shared; contributors and viewers see every member's data filtered by what the owner lets them see, and anything withheld is labelled as withheld. A member can keep individual policies and loans to themselves."
         actions={
           <Button size="sm" onClick={() => setCreatingFamily(true)}>
             <Plus className="h-4 w-4" strokeWidth={2} />
@@ -1543,7 +1543,7 @@ function InviteForm({
             onChange={(e) => setRole(e.target.value as FamilyRole)}
             disabled={inviteMutation.isPending}
           >
-            <option value="OWNER">Owner — sees everything, can manage the family</option>
+            <option value="OWNER">Owner — sees everything shared, can manage the family</option>
             <option value="CONTRIBUTOR">Contributor — filtered view, can add to the family</option>
             <option value="VIEWER">Viewer — filtered view, read-only</option>
           </select>
@@ -1834,7 +1834,7 @@ function EditMemberDialog({
             value={role}
             onChange={(e) => setRole(e.target.value as FamilyRole)}
           >
-            <option value="OWNER">Owner — sees everything, can manage the family</option>
+            <option value="OWNER">Owner — sees everything shared, can manage the family</option>
             <option value="CONTRIBUTOR">Contributor — filtered view, can add to the family</option>
             <option value="VIEWER">Viewer — filtered view, read-only</option>
           </select>

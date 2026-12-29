@@ -130,7 +130,10 @@ const listDocuments: ConnectorTool<Record<string, never>> = {
   name: 'list_documents', area: 'documents', familyGate: null, title: 'Documents',
   description: 'The documents in your vault: name, kind, what it belongs to, size and date. File contents are never shared.', input: {},
   async run(ctx) {
-    const rows = await listAllDocuments(ctx.userId, {}, { excludeWill: false });
+    const hiddenPolicies = ctx.hiddenItems?.INSURANCE ?? [];
+    // A policy's documents follow the policy: private policy, private papers.
+    const rows = (await listAllDocuments(ctx.userId, {}, { excludeWill: false }))
+      .filter((d) => !(d.ownerType === 'INSURANCE_POLICY' && hiddenPolicies.includes(d.ownerId)));
     return {
       rows: Math.min(rows.length, 200),
       data: {

@@ -7,6 +7,7 @@ export * from './greeks.js';
 export * from './valuation/index.js';
 export * from './finance/index.js';
 export * from './entitlements.js';
+export * from './itemShare.js';
 export * from './pricing.js';
 // MF analytics layer (docs/mf-analytics/). `.js` extensions are mandatory:
 // NodeNext resolution applies to the emitted JS, even from a .ts source (§14).

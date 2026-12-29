@@ -76,6 +76,8 @@ export const USER_SCOPED_MODELS: ReadonlySet<string> = new Set([
   'FmvOverride',
   // Net-worth history — one row per user per day.
   'NetWorthSnapshot',
+  // Per-item family privacy: ONLY_ME rows, owner-only (20261229120000_item_share).
+  'ItemShare',
   // Advisor engine (/advisor). Each of these also has an RLS policy in
   // 20260902120000_advisor_engine — the two halves must stay paired, or the
   // policy matches nothing because app.current_user_id is never set.
