@@ -35,7 +35,9 @@ const getOverview: ConnectorTool<Record<string, never>> = {
   description: 'Net worth, totals for each shared area, and what falls due in the next 30 days.',
   input: {},
   async run(ctx) {
-    const d = await getDashboardNetWorth(ctx.userId);
+    // The member's private policies, loans and accounts are excluded from every total below.
+    const caps = { assetClasses: null, categories: null, hiddenItems: ctx.hiddenItems };
+    const d = await getDashboardNetWorth(ctx.userId, undefined, caps);
     let inv = { currentValue: d.portfolio.currentValue, invested: d.portfolio.totalInvested, unrealisedGain: d.portfolio.unrealisedPnL };
     let netWorth = d.netWorthAfterLiabilities;
     if (await hasClientBooks(ctx.userId)) {
@@ -44,7 +46,7 @@ const getOverview: ConnectorTool<Record<string, never>> = {
       let cur = toDecimal('0');
       let cost = toDecimal('0');
       for (const p of await ownPortfolios(ctx.userId)) {
-        const one = await getDashboardNetWorth(ctx.userId, p.id);
+        const one = await getDashboardNetWorth(ctx.userId, p.id, caps);
         cur = cur.plus(toDecimal(one.portfolio.currentValue));
         cost = cost.plus(toDecimal(one.portfolio.totalInvested));
       }
@@ -76,6 +78,12 @@ const getOverview: ConnectorTool<Record<string, never>> = {
     });
     const upcoming = alerts
       .filter((x) => ALERT_AREA[x.type] !== undefined && has(ALERT_AREA[x.type]!))
+      // Alerts are not tied to one item reliably, so when this person keeps anything private in an
+      // area, that area's alerts are left out rather than guessing which one is which.
+      .filter((x) => !(
+        (ALERT_AREA[x.type] === 'insurance' && (ctx.hiddenItems?.INSURANCE?.length ?? 0) > 0) ||
+        (ALERT_AREA[x.type] === 'loans' && (ctx.hiddenItems?.LOAN?.length ?? 0) > 0)
+      ))
       .map((x) => ({ what: ALERT_LABEL[x.type] ?? x.type, area: ALERT_AREA[x.type], date: dmy(x.triggerDate) }));
     data.upcoming = upcoming;
     return { rows: upcoming.length + 1, data };

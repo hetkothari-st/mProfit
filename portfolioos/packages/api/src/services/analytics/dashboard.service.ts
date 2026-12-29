@@ -8,6 +8,7 @@ import { loanPosition, OUTSTANDING_LOAN_STATUSES, type StoredLoan } from '../loa
 import { outstandingLoansGiven } from '../loans/loansGiven.service.js';
 import { computeCardSummary } from '../banking/creditCards.service.js';
 import { getEffectiveScope } from '../family/familyScope.service.js';
+import { getHiddenItems, notHidden, type HiddenItems } from '../family/itemShare.service.js';
 import { runAsUser } from '../../lib/requestContext.js';
 import { plateOf } from '../security/piiAtRest.service.js';
 import {
@@ -49,6 +50,12 @@ function daysUntil(date: Date): number {
 export interface MemberVisibilityCaps {
   assetClasses: AssetClass[] | null;
   categories: readonly string[] | null;
+  /**
+   * Items this member keeps to themselves (per-item privacy, ONLY_ME). Set only on a slice built
+   * for ANOTHER viewer; the member's own view never carries it. Independent of the two lists
+   * above: it applies even to a viewer whose caps are `null` (an OWNER).
+   */
+  hiddenItems?: HiddenItems;
 }
 
 /**
@@ -258,7 +265,7 @@ export async function getDashboardNetWorth(
 
   // ── 4. Insurance ─────────────────────────────────────────────────────
   const storedPolicies = await prisma.insurancePolicy.findMany({
-    where: { userId, status: 'ACTIVE', ...(canSee('INSURANCE') ? {} : { id: { in: [] } }) },
+    where: { userId, status: 'ACTIVE', ...(canSee('INSURANCE') ? {} : { id: { in: [] } }), ...notHidden(caps.hiddenItems, 'INSURANCE') },
     orderBy: { nextPremiumDue: 'asc' },
   });
   // A policy whose premium is past due AND past grace has probably lapsed, though
@@ -287,7 +294,7 @@ export async function getDashboardNetWorth(
   // ── 5. Loans & Liabilities ───────────────────────────────────────────
   // ACTIVE and DEFAULT loans: a defaulted loan is still owed (see OUTSTANDING_LOAN_STATUSES).
   const activeLoans = await prisma.loan.findMany({
-    where: { userId, status: { in: OUTSTANDING_LOAN_STATUSES }, ...(canSee('LOAN') ? {} : { id: { in: [] } }) },
+    where: { userId, status: { in: OUTSTANDING_LOAN_STATUSES }, ...(canSee('LOAN') ? {} : { id: { in: [] } }), ...notHidden(caps.hiddenItems, 'LOAN') },
     include: { payments: { orderBy: { paidOn: 'asc' } } },
   });
 
@@ -675,7 +682,11 @@ export async function getDashboardNetWorthForScope(
     scope.readableUserIds.map((uid) =>
       uid === callerId
         ? getDashboardNetWorth(uid, opts.portfolioId, undefined, scope.familyId!)
-        : runAsUser(uid, () => getDashboardNetWorth(uid, opts.portfolioId, caps, scope.familyId!)),
+        : runAsUser(uid, async () =>
+            // Per-item privacy: read this member's ONLY_ME ids in their own context, then exclude
+            // them from the slice. Applies to every viewer, the OWNER role included.
+            getDashboardNetWorth(uid, opts.portfolioId, { ...caps, hiddenItems: await getHiddenItems(uid) }, scope.familyId!),
+          ),
     ),
   );
   return mergeNetWorthResults(perMember);

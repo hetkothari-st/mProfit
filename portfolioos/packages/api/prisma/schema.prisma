@@ -193,6 +193,7 @@ model User {
   loanRateAlerts Boolean @default(true)
   /// Settings -> Notifications -> Week in Wealth. Opt-in (default off): the email carries the user's own figures.
   weeklyDigest   Boolean @default(false)
+  itemShares     ItemShare[]
 
   // Per-user transactional notification settings (currently SMTP only —
   // SMS provider config can land here too when DLT is sorted).
@@ -6868,4 +6869,28 @@ model SupportMessage {
 
   @@index([ticketId, createdAt])
   @@index([userId])
+}
+
+/// Per-item family privacy (spec: per-item-sharing-spec.md, decisions D1-D6).
+/// No row = the item is shared with the family as before. A row with ONLY_ME hides
+/// that one item from every other family member, the family OWNER role included.
+/// Polymorphic (entityType + entityId, no FK) like FamilyMember.visibleCategories, so
+/// a new shareable type needs no migration. Phase 2 adds SPECIFIC people + grantees.
+enum ItemShareAudience {
+  ONLY_ME
+}
+
+model ItemShare {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// INSURANCE | LOAN (see ITEM_SHARE_TYPES in shared).
+  entityType String
+  entityId   String
+  audience   ItemShareAudience @default(ONLY_ME)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([userId, entityType, entityId])
+  @@index([userId, entityType])
 }

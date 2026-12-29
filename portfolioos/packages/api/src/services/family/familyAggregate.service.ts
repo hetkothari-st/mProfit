@@ -26,6 +26,7 @@ import {
   premiumToAnnual, formatDateOnly, humanizeEnum
 } from '@everypaisa/shared';
 import { runAsUser } from '../../lib/requestContext.js';
+import { getHiddenItems, hasHidden, notHidden } from './itemShare.service.js';
 import {
   getEffectiveScope,
   fanOutRead,
@@ -184,6 +185,17 @@ async function resolveMembers(
   });
   const byId = new Map(users.map((u) => [u.id, u]));
 
+  // Per-item privacy: each OTHER member's ONLY_ME ids, read in that member's own context. These
+  // ride on the caps so every query below that already consults `caps` honours them, for every
+  // role (the OWNER's caps are otherwise null = unrestricted).
+  const hiddenByUser = new Map<string, Awaited<ReturnType<typeof getHiddenItems>>>(
+    await Promise.all(
+      scope.readableUserIds
+        .filter((uid) => uid !== callerId)
+        .map(async (uid) => [uid, await getHiddenItems(uid)] as const),
+    ),
+  );
+
   const members: MemberContext[] = scope.readableUserIds.map((uid) => {
     const isSelf = uid === callerId;
     const u = byId.get(uid);
@@ -193,7 +205,7 @@ async function resolveMembers(
       email: u?.email ?? '',
       isSelf,
       restricted: !isSelf && hasCaps,
-      caps: isSelf ? NO_CAPS : caps,
+      caps: isSelf ? NO_CAPS : { ...caps, hiddenItems: hiddenByUser.get(uid) },
       familyId,
     };
   });
@@ -219,7 +231,12 @@ function allowsCategory(caps: MemberVisibilityCaps, category: NonAcCategory): bo
 
 /** `{}` when unrestricted; `{ id: { in: [] } }` (matches nothing) when denied. */
 function categoryGate(caps: MemberVisibilityCaps, category: NonAcCategory) {
-  return allowsCategory(caps, category) ? {} : { id: { in: [] as string[] } };
+  if (!allowsCategory(caps, category)) return { id: { in: [] as string[] } };
+  // Items the member keeps private (ONLY_ME) come out too, whatever the viewer's role.
+  if (category === 'INSURANCE' || category === 'LOAN') {
+    return notHidden(caps.hiddenItems, category);
+  }
+  return {};
 }
 
 /** Intersect a fixed class list with the caller's grant. `[]` = show nothing. */
@@ -702,8 +719,11 @@ export async function getFamilyProtection(
       // of one, and a UI cannot tell those apart from a serialised "0.00".
       const incomeKnown = annualIncome.greaterThan(ZERO);
       const required = incomeKnown ? requiredLifeCover(annualIncome) : null;
-      const gap = required ? Decimal.max(ZERO, required.minus(policies.life)) : null;
-      const insuranceHidden = !allowsCategory(m.caps, 'INSURANCE');
+      const gap = required && !hasHidden(m.caps.hiddenItems, 'INSURANCE') ? Decimal.max(ZERO, required.minus(policies.life)) : null;
+      // A private policy makes "no cover" and the gap unknowable from what this viewer may see, so
+      // both are reported as unknown (null), the same as a withheld category. Saying "uninsured"
+      // about someone who has a policy they chose not to share would be false.
+      const insuranceHidden = !allowsCategory(m.caps, 'INSURANCE') || hasHidden(m.caps.hiddenItems, 'INSURANCE');
 
       return {
         ...toRef(m),

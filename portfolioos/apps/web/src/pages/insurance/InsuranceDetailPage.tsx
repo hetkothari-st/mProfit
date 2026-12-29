@@ -26,6 +26,7 @@ import { SurrenderValueCard } from '@/components/insurance/SurrenderValueCard';
 import { RecordPremiumDialog } from '@/components/insurance/RecordPremiumDialog';
 import { useInsurerLook } from '@/components/insurance/useInsurerLook';
 import { findCatalogProduct } from '@/data/insuranceCatalog';
+import { ItemPrivacyControl } from '@/components/family/ItemPrivacyControl';
 import {
   FREQUENCY_LABELS,
   LIFE_POLICY_TYPES,
@@ -74,9 +75,12 @@ function PolicyHero({ policy }: { policy: InsurancePolicyDTO }) {
           <p className="mt-1 text-xs tabular-nums text-white/70">{formatINR(policy.sumAssured, { fractionDigits: 0 })}</p>
         </div>
       </div>
-      <div className="relative mt-5 flex items-center gap-2 text-xs text-white/75">
-        <span>Policy no.</span>
-        <PolicyNumberReveal policy={policy} variant="onDark" />
+      <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-white/75">
+        <div className="flex items-center gap-2">
+          <span>Policy no.</span>
+          <PolicyNumberReveal policy={policy} variant="onDark" />
+        </div>
+        <ItemPrivacyControl entityType="INSURANCE" entityId={policy.id} tone="onDark" />
       </div>
       {!active && (
         <div className="pointer-events-none absolute bottom-6 right-8 -rotate-12 rounded-sm border-2 border-white/70 px-3 py-1 font-display text-lg text-white/85">

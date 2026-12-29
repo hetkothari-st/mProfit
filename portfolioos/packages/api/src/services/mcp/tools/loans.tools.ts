@@ -8,7 +8,7 @@ const listLoansTool: ConnectorTool<Record<string, never>> = {
   name: 'list_loans', area: 'loans', title: 'Loans',
   description: 'Loans you have taken: outstanding, EMI, rate, next EMI and recent payments.', input: {},
   async run(ctx) {
-    const rows = await listLoans(ctx.userId);
+    const rows = (await listLoans(ctx.userId)).filter((r) => !ctx.hiddenItems?.LOAN?.includes(r.id));
     const loans = [];
     for (const r of rows) {
       const s = await getLoanSummary(ctx.userId, r.id);

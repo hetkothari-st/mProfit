@@ -32,6 +32,10 @@ export const FEATURE_MIN_TIER = {
   // user's own AI subscription pays for the chat.
   AI_CONNECTOR: 'PLUS',
   FAMILY_SHARING: 'FAMILY',
+  // Per-item family privacy ("Only me" on one policy/loan/account). Top tier by decision D6;
+  // gated on the creator's plan for a family (requireFamilyFeature-style), and only creating a
+  // restriction is gated: existing ones are always enforced, even after a downgrade.
+  FAMILY_ITEM_PRIVACY: 'PRO_ADVISOR',
   // The /advisor engine: deterministic, prescriptive recommendations against a
   // risk-profiled target allocation. Sits with AI_INSIGHTS and GOAL_PROJECTIONS
   // because it consumes both and would be incoherent without them.

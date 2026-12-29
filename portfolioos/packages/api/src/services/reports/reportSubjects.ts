@@ -28,6 +28,7 @@ import { runAsUser } from '../../lib/requestContext.js';
 import { BadRequestError, ForbiddenError } from '../../lib/errors.js';
 import { parseFamilyId } from '../../lib/familyHeader.js';
 import { parseClientId } from '../../lib/clientHeader.js';
+import { getHiddenItems, hasAnyHidden } from '../family/itemShare.service.js';
 import { getCaScope } from '../ca/caAccess.service.js';
 import {
   getEffectiveScope,
@@ -141,15 +142,26 @@ export async function resolveReportSubjects(req: Request): Promise<ResolvedSubje
 
   assertMayReportOnOthers(scope);
 
+  // Per-item privacy. The report builders print a person's WHOLE position and cannot yet filter a
+  // single item, so a member who has kept anything to themselves is left out of reports about
+  // others rather than printed in part. (Their own reports are unaffected: that is the 'self'
+  // branch above.) Same fail-closed stance as assertMayReportOnOthers.
+  const withheld = new Set<string>();
+  for (const uid of scope.readableUserIds) {
+    if (uid !== callerId && hasAnyHidden(await getHiddenItems(uid))) withheld.add(uid);
+  }
+
   if (raw === 'family') {
-    const subjects = await labelledSubjects(scope.readableUserIds);
+    const subjects = await labelledSubjects(scope.readableUserIds.filter((u) => !withheld.has(u)));
     const family = await prisma.family.findUnique({
       where: { id: familyId },
       select: { name: true },
     });
+    const base = family?.name ?? 'Household';
     return {
       subjects,
-      familyLabel: family?.name ?? 'Household',
+      // Said once, with no names or counts: a reader must not take a partial household for all of it.
+      familyLabel: withheld.size > 0 ? `${base} (members who keep some items private are not included)` : base,
       isFamily: true,
       via: 'FAMILY',
     };
@@ -160,6 +172,10 @@ export async function resolveReportSubjects(req: Request): Promise<ResolvedSubje
     // member, or gibberish — a distinct "no such user" would confirm which
     // ids exist.
     throw new ForbiddenError('That member is not part of a family you can see.');
+  }
+
+  if (withheld.has(raw)) {
+    throw new ForbiddenError('A report about that member is not available.');
   }
 
   return { subjects: await labelledSubjects([raw]), isFamily: false, via: 'FAMILY' };
