@@ -25,6 +25,7 @@ import { env } from '../../config/env.js';
 import { hashPassword } from '../auth/password.service.js';
 import { managedPlaceholderEmail } from './managedProfile.service.js';
 import { purgeUser } from '../account/accountDeletion.service.js';
+import { revokeGrantsFor } from './itemShare.service.js';
 import {
   assertValidSignature,
   createOrder,
@@ -365,6 +366,7 @@ export async function revokeMember(
       where: { familyId_userId: { familyId, userId: memberUserId } },
     }),
   );
+  await revokeGrantsFor(familyId, memberUserId);
   logger.info({ familyId, userId: memberUserId }, '[family] member removed');
 }
 
@@ -434,10 +436,12 @@ export async function leaveFamily(callerId: string, familyId: string) {
       );
     }
   }
-  return prisma.familyMember.update({
+  const left = await prisma.familyMember.update({
     where: { familyId_userId: { familyId, userId: callerId } },
     data: { status: 'REVOKED' },
   });
+  await revokeGrantsFor(familyId, callerId);
+  return left;
 }
 
 // ─── Invitations ─────────────────────────────────────────────────────

@@ -23,6 +23,7 @@ import {
 import { InsurerLogo } from './InsurerLogo';
 import { PolicyNumberReveal } from './PolicyNumberReveal';
 import { useInsurerLook } from './useInsurerLook';
+import { ItemPrivacyBadge } from '@/components/family/ItemPrivacyBadge';
 
 const ICON_BUTTON =
   'tap-expand -m-1 rounded p-1 text-white/60 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-60';
@@ -75,6 +76,7 @@ export function PolicyCard({
             <div className="flex min-w-0 items-center gap-2.5">
               <InsurerLogo insurer={policy.insurer} type={policy.type} size={30} maxWidth={120} className="shadow-md ring-1 ring-white/25" />
               <span className="truncate text-[13px] text-white/80">{policy.insurer}</span>
+              <ItemPrivacyBadge entityType="INSURANCE" entityId={policy.id} className="text-white/80" />
             </div>
             <h3 className="mt-3 line-clamp-2 font-display text-[22px] leading-tight">{title}</h3>
             <p className="mt-1 truncate text-[13px] text-white/70">{subtitle}</p>
