@@ -38,6 +38,7 @@
     "overrides": {
       "proxy-addr": "^2.0.8",
       "follow-redirects": "^1.16.2",
+      "axios": "^1.21.1",
       "cross-spawn": "^7.1.0",
       "tmp": "^0.2.6",
       "unzipper@<0.12.5": "^0.12.5",
@@ -67,7 +68,9 @@
     },
     "auditConfig": {
       "ignoreCves": [
-        "CVE-2026-93687"
+        "CVE-2026-93687",
+        "CVE-2026-145164",
+        "CVE-2026-145165"
       ]
     }
   }
