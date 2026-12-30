@@ -92,9 +92,11 @@ describe('ItemPrivacyBadge', () => {
     ]);
     const a = renderWithProviders(<ItemPrivacyBadge entityType="LOAN" entityId="l1" />);
     expect(await screen.findByLabelText('Only you can see this')).toBeTruthy();
+    expect(a.container.textContent).toBe('Only me');
     a.unmount();
     const b = renderWithProviders(<ItemPrivacyBadge entityType="LOAN" entityId="l2" />);
     expect(await screen.findByLabelText('Shared with 2 people')).toBeTruthy();
+    expect(b.container.textContent).toBe('Shared with 2');
     b.unmount();
     const c = renderWithProviders(<ItemPrivacyBadge entityType="LOAN" entityId="l3" />);
     await waitFor(() => expect(itemSharesApi.mine).toHaveBeenCalled());
