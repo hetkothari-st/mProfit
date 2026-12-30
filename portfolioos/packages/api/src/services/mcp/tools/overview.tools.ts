@@ -1,3 +1,4 @@
+import { capsWithHiddenItems } from '../../family/bankPrivacy.js';
 import { serializeMoney, toDecimal, type AiConnectorArea } from '@everypaisa/shared';
 import { prisma } from '../../../lib/prisma.js';
 import { getDashboardNetWorth } from '../../analytics/dashboard.service.js';
@@ -36,7 +37,7 @@ const getOverview: ConnectorTool<Record<string, never>> = {
   input: {},
   async run(ctx) {
     // The member's private policies, loans and accounts are excluded from every total below.
-    const caps = { assetClasses: null, categories: null, hiddenItems: ctx.hiddenItems };
+    const caps = capsWithHiddenItems({ assetClasses: null, categories: null }, ctx.hiddenItems);
     const d = await getDashboardNetWorth(ctx.userId, undefined, caps);
     let inv = { currentValue: d.portfolio.currentValue, invested: d.portfolio.totalInvested, unrealisedGain: d.portfolio.unrealisedPnL };
     let netWorth = d.netWorthAfterLiabilities;

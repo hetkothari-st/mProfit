@@ -9,6 +9,7 @@ import { outstandingLoansGiven } from '../loans/loansGiven.service.js';
 import { computeCardSummary } from '../banking/creditCards.service.js';
 import { getEffectiveScope } from '../family/familyScope.service.js';
 import { getHiddenItems, notHidden, type HiddenItems } from '../family/itemShare.service.js';
+import { capsWithHiddenItems } from '../family/bankPrivacy.js';
 import { runAsUser } from '../../lib/requestContext.js';
 import { plateOf } from '../security/piiAtRest.service.js';
 import {
@@ -184,7 +185,7 @@ export async function getDashboardNetWorth(
       : Promise.resolve([]),
     canSee('BANK_ACCOUNT')
       ? prisma.bankAccount.findMany({
-          where: countedBankAccountsWhere(userId),
+          where: { ...countedBankAccountsWhere(userId), ...notHidden(caps.hiddenItems, 'BANK_ACCOUNT') },
           select: { currentBalance: true, jointHolders: true },
         })
       : Promise.resolve([]),
@@ -685,7 +686,7 @@ export async function getDashboardNetWorthForScope(
         : runAsUser(uid, async () =>
             // Per-item privacy: read what this member keeps from the CALLER, in their own context, then
             // exclude it from the slice. Applies to every viewer, the OWNER role included.
-            getDashboardNetWorth(uid, opts.portfolioId, { ...caps, hiddenItems: await getHiddenItems(uid, callerId) }, scope.familyId!),
+            getDashboardNetWorth(uid, opts.portfolioId, capsWithHiddenItems(caps, await getHiddenItems(uid, callerId)), scope.familyId!),
           ),
     ),
   );

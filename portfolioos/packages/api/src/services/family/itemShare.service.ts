@@ -66,6 +66,7 @@ async function ownsItem(userId: string, type: ItemShareType, id: string): Promis
   return runAsUser(userId, async () => {
     const where = { id, userId };
     if (type === 'INSURANCE') return (await prisma.insurancePolicy.count({ where })) > 0;
+    if (type === 'BANK_ACCOUNT') return (await prisma.bankAccount.count({ where })) > 0;
     return (await prisma.loan.count({ where })) > 0;
   });
 }
@@ -74,15 +75,18 @@ async function ownsItem(userId: string, type: ItemShareType, id: string): Promis
 async function labelsFor(userId: string, rows: Array<{ entityType: string; entityId: string }>): Promise<Map<string, string>> {
   const policyIds = rows.filter((r) => r.entityType === 'INSURANCE').map((r) => r.entityId);
   const loanIds = rows.filter((r) => r.entityType === 'LOAN').map((r) => r.entityId);
-  const [policies, loans] = await runAsUser(userId, () =>
+  const accountIds = rows.filter((r) => r.entityType === 'BANK_ACCOUNT').map((r) => r.entityId);
+  const [policies, loans, accounts] = await runAsUser(userId, () =>
     Promise.all([
       policyIds.length ? prisma.insurancePolicy.findMany({ where: { id: { in: policyIds }, userId }, select: { id: true, insurer: true } }) : [],
       loanIds.length ? prisma.loan.findMany({ where: { id: { in: loanIds }, userId }, select: { id: true, lenderName: true } }) : [],
+      accountIds.length ? prisma.bankAccount.findMany({ where: { id: { in: accountIds }, userId }, select: { id: true, bankName: true, last4: true, nickname: true } }) : [],
     ]),
   );
   const out = new Map<string, string>();
   for (const p of policies) out.set(`INSURANCE:${p.id}`, p.insurer);
   for (const l of loans) out.set(`LOAN:${l.id}`, l.lenderName);
+  for (const a of accounts) out.set(`BANK_ACCOUNT:${a.id}`, a.nickname || `${a.bankName} xxxx${a.last4}`);
   return out;
 }
 
@@ -192,7 +196,9 @@ export async function bulkSetAudience(
     const items =
       type === 'INSURANCE'
         ? await prisma.insurancePolicy.findMany({ where: { userId: callerId }, select: { id: true } })
-        : await prisma.loan.findMany({ where: { userId: callerId }, select: { id: true } });
+        : type === 'BANK_ACCOUNT'
+          ? await prisma.bankAccount.findMany({ where: { userId: callerId }, select: { id: true } })
+          : await prisma.loan.findMany({ where: { userId: callerId }, select: { id: true } });
     if (audience === 'FAMILY') {
       await prisma.itemShare.deleteMany({ where: { userId: callerId, entityType: type } });
       return { count: items.length };

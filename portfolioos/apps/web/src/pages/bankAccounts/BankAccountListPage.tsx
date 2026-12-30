@@ -19,6 +19,7 @@ import { bankAccountsApi, type BankAccountDTO } from '@/api/bankAccounts.api';
 import { BankAccountVisual } from '@/components/bankAccounts/BankAccountVisual';
 import { ShareBankDetailsButton } from '@/components/bankAccounts/ShareBankDetailsButton';
 import { BankAccountDialog } from './BankAccountDialog';
+import { ItemPrivacyBadge } from '@/components/family/ItemPrivacyBadge';
 
 const STATUS_TONE: Record<string, string> = {
   ACTIVE: 'text-positive',
@@ -272,6 +273,7 @@ export function BankAccountListPage() {
                     isDeleting={deleteMutation.isPending && confirmDeleteId === a.id}
                   />
                 )}
+                <ItemPrivacyBadge entityType="BANK_ACCOUNT" entityId={a.id} className="mt-1.5" />
               </div>
             ))}
           </div>

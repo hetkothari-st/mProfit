@@ -10,7 +10,8 @@ const listBankAccounts: ConnectorTool<typeof bankInput> = {
   name: 'list_bank_accounts', area: 'banking', familyGate: 'BANK_ACCOUNT', title: 'Bank accounts',
   description: 'Bank accounts with current balance, and optionally balance history.', input: bankInput,
   async run(ctx, args) {
-    const rows = await listAccounts(ctx.userId);
+    const hidden = new Set(ctx.hiddenItems?.BANK_ACCOUNT ?? []);
+    const rows = (await listAccounts(ctx.userId)).filter((r) => !hidden.has(r.id));
     const accounts = [];
     for (const r of rows) {
       const history = args.history

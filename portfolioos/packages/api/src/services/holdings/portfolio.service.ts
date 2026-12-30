@@ -23,6 +23,15 @@ import {
 } from '../family/familyScope.service.js';
 import { runAsSystem, runAsUser } from '../../lib/requestContext.js';
 import { computePortfolioXirr, computeHoldingXirrs } from '../analytics/xirr.service.js';
+import { cashHiddenFrom, ownersWithCashHidden, WITHOUT_CASH } from '../family/bankPrivacy.js';
+
+/**
+ * Does `portfolio`'s owner keep a bank account from this viewer? Then the viewer is shown none of that
+ * owner's CASH rows (per-item-sharing-spec.md section 15). Never true for the viewer's own portfolio.
+ */
+async function hideCashFrom(viewerId: string, portfolio: { userId: string }): Promise<boolean> {
+  return portfolio.userId !== viewerId && cashHiddenFrom(portfolio.userId, viewerId);
+}
 
 function toPortfolioDTO(p: Portfolio) {
   return {
@@ -83,14 +92,23 @@ export async function listPortfolios(userId: string) {
  * portfolio ids walks the portfolioId index instead, so the cost follows the user's own rows, not the table.
  * Must run in the same user context as the portfolio read (row-level security applies to the counts too).
  */
-async function withChildCounts<T extends { id: string }>(
+async function withChildCounts<T extends { id: string; userId: string }>(
   rows: T[],
+  /** Owners whose CASH rows this viewer may not see: their counts leave CASH out. */
+  cashHiddenOwners: ReadonlySet<string> = new Set(),
 ): Promise<Array<T & { _count: { holdingProjections: number; transactions: number } }>> {
   if (rows.length === 0) return [];
-  const ids = rows.map((r) => r.id);
+  const ids = rows.filter((r) => !cashHiddenOwners.has(r.userId)).map((r) => r.id);
+  const maskedIds = rows.filter((r) => cashHiddenOwners.has(r.userId)).map((r) => r.id);
+  const count = (model: 'transaction' | 'holdingProjection', ofIds: string[], extra: object) =>
+    ofIds.length === 0
+      ? Promise.resolve([] as Array<{ portfolioId: string; _count: { _all: number } }>)
+      : (prisma[model].groupBy as (a: unknown) => Promise<Array<{ portfolioId: string; _count: { _all: number } }>>)({
+          by: ['portfolioId'], where: { portfolioId: { in: ofIds }, ...extra }, _count: { _all: true },
+        });
   const [tx, hp] = await Promise.all([
-    prisma.transaction.groupBy({ by: ['portfolioId'], where: { portfolioId: { in: ids } }, _count: { _all: true } }),
-    prisma.holdingProjection.groupBy({ by: ['portfolioId'], where: { portfolioId: { in: ids } }, _count: { _all: true } }),
+    Promise.all([count('transaction', ids, {}), count('transaction', maskedIds, WITHOUT_CASH)]).then((x) => x.flat()),
+    Promise.all([count('holdingProjection', ids, {}), count('holdingProjection', maskedIds, WITHOUT_CASH)]).then((x) => x.flat()),
   ]);
   const txBy = new Map(tx.map((r) => [r.portfolioId, r._count._all]));
   const hpBy = new Map(hp.map((r) => [r.portfolioId, r._count._all]));
@@ -110,6 +128,9 @@ async function listPortfoliosWithScope(scope: EffectiveScope) {
   // members; peer personal portfolios still need runAsUser context.
   const isFamilyView =
     scope.familyId !== null && scope.readableUserIds.length > 1;
+  const cashHidden = isFamilyView
+    ? await ownersWithCashHidden(scope.readableUserIds.filter((u) => u !== scope.callerId), scope.callerId)
+    : new Set<string>();
 
   const rows = await (async () => {
     if (!isFamilyView) {
@@ -124,7 +145,7 @@ async function listPortfoliosWithScope(scope: EffectiveScope) {
     const perMember = await Promise.all(
       otherUserIds.map((uid) =>
         runAsUser(uid, async () =>
-          withChildCounts(await prisma.portfolio.findMany({ where: { userId: uid, familyId: null } })),
+          withChildCounts(await prisma.portfolio.findMany({ where: { userId: uid, familyId: null } }), cashHidden),
         ),
       ),
     );
@@ -144,6 +165,7 @@ async function listPortfoliosWithScope(scope: EffectiveScope) {
           ],
         },
       }),
+      cashHidden,
     );
     // One row per portfolio whatever the queries overlap on: two sources and
     // a concatenation is exactly how the list grew duplicate cards before.
@@ -165,10 +187,11 @@ async function listPortfoliosWithScope(scope: EffectiveScope) {
   // reads) run under each member's context via runAsUser so the child
   // tables' `p.userId = current` RLS branch still holds.
   const ownContextPortfolioIds: string[] = [];
+  const maskedContextPortfolioIds: string[] = [];
   const perMemberPortfolios = new Map<string, string[]>();
   for (const p of rows) {
     if (p.userId === scope.callerId || p.familyId !== null) {
-      ownContextPortfolioIds.push(p.id);
+      (cashHidden.has(p.userId) ? maskedContextPortfolioIds : ownContextPortfolioIds).push(p.id);
     } else {
       const bucket = perMemberPortfolios.get(p.userId) ?? [];
       bucket.push(p.id);
@@ -187,11 +210,19 @@ async function listPortfoliosWithScope(scope: EffectiveScope) {
       }),
     );
   }
+  if (maskedContextPortfolioIds.length > 0) {
+    holdingBatches.push(
+      await prisma.holdingProjection.findMany({
+        where: { portfolioId: { in: maskedContextPortfolioIds }, ...WITHOUT_CASH },
+        select: { portfolioId: true, currentValue: true, totalCost: true },
+      }),
+    );
+  }
   for (const [memberUserId, ids] of perMemberPortfolios) {
     holdingBatches.push(
       await runAsUser(memberUserId, () =>
         prisma.holdingProjection.findMany({
-          where: { portfolioId: { in: ids } },
+          where: { portfolioId: { in: ids }, ...(cashHidden.has(memberUserId) ? WITHOUT_CASH : {}) },
           select: { portfolioId: true, currentValue: true, totalCost: true },
         }),
       ),
@@ -409,8 +440,9 @@ export function latestVsPrevious<T, K>(
 export async function getPortfolioSummary(userId: string, id: string) {
   // Access is checked every time; only the computation below is cached.
   const portfolio = await ensureReadable(userId, id);
-  return resultCache.cached({ name: 'portfolioSummary', params: { id }, userIds: [portfolio.userId] }, () =>
-    computePortfolioSummary(userId, id, portfolio),
+  const hideCash = await hideCashFrom(userId, portfolio);
+  return resultCache.cached({ name: 'portfolioSummary', params: { id, hideCash }, userIds: [portfolio.userId] }, () =>
+    computePortfolioSummary(userId, id, portfolio, hideCash),
   );
 }
 
@@ -418,6 +450,7 @@ async function computePortfolioSummary(
   userId: string,
   id: string,
   portfolio: Awaited<ReturnType<typeof ensureReadable>>,
+  hideCash = false,
 ) {
   // Peer personal portfolios still need runAsUser context so child-table
   // RLS (HoldingProjection/Transaction join Portfolio.userId = current)
@@ -428,7 +461,7 @@ async function computePortfolioSummary(
   const [rows, holdingCount, xirrResult] = await readCtx(() =>
     Promise.all([
       prisma.holdingProjection.findMany({
-        where: { portfolioId: id },
+        where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) },
         select: {
           totalCost: true,
           currentValue: true,
@@ -440,8 +473,9 @@ async function computePortfolioSummary(
           assetClass: true,
         },
       }),
-      prisma.holdingProjection.count({ where: { portfolioId: id } }),
-      computePortfolioXirr(id),
+      prisma.holdingProjection.count({ where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) } }),
+      // The rate folds in cash deposits and withdrawals, so it is withheld while cash is hidden.
+      hideCash ? Promise.resolve(null) : computePortfolioXirr(id),
     ]),
   );
 
@@ -561,7 +595,7 @@ async function computePortfolioSummary(
     // Unreliable (too little history — §xirr.reliability MIN_XIRR_DAYS)
     // surfaces as null rather than an annualized rate that a few days of
     // noise blew out of proportion.
-    xirr: xirrResult.reliable ? xirrResult.xirr : null,
+    xirr: xirrResult?.reliable ? xirrResult.xirr : null,
     holdingCount,
   };
 }
@@ -569,8 +603,9 @@ async function computePortfolioSummary(
 export async function getPortfolioHoldings(userId: string, id: string) {
   // Access is checked every time; only the computation below is cached.
   const portfolio = await ensureReadable(userId, id);
-  return resultCache.cached({ name: 'portfolioHoldings', params: { id }, userIds: [portfolio.userId] }, () =>
-    computePortfolioHoldings(userId, id, portfolio),
+  const hideCash = await hideCashFrom(userId, portfolio);
+  return resultCache.cached({ name: 'portfolioHoldings', params: { id, hideCash }, userIds: [portfolio.userId] }, () =>
+    computePortfolioHoldings(userId, id, portfolio, hideCash),
   );
 }
 
@@ -578,6 +613,7 @@ async function computePortfolioHoldings(
   userId: string,
   id: string,
   portfolio: Awaited<ReturnType<typeof ensureReadable>>,
+  hideCash = false,
 ) {
   // Peer personal portfolios still need runAsUser context so child-
   // table RLS (HoldingProjection joins Portfolio.userId = current)
@@ -586,7 +622,7 @@ async function computePortfolioHoldings(
     portfolio.userId === userId || portfolio.familyId ? fn() : runAsUser(portfolio.userId, fn);
   const holdings = await readCtx(() =>
     prisma.holdingProjection.findMany({
-      where: { portfolioId: id },
+      where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) },
       orderBy: { computedAt: 'desc' },
     }),
   );
@@ -621,7 +657,7 @@ async function computePortfolioHoldings(
   // internal `terminalValue()` does, which would reintroduce N+1 here).
   const allTransactions: Transaction[] = await readCtx(() =>
     prisma.transaction.findMany({
-      where: { portfolioId: id },
+      where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) },
       orderBy: { tradeDate: 'asc' },
     }),
   );
@@ -681,13 +717,14 @@ async function computePortfolioHoldings(
 
 export async function getAssetAllocation(userId: string, id: string) {
   const portfolio = await ensureReadable(userId, id);
+  const hideCash = await hideCashFrom(userId, portfolio);
   const readCtx = <T>(fn: () => Promise<T>): Promise<T> =>
     portfolio.userId === userId || portfolio.familyId ? fn() : runAsUser(portfolio.userId, fn);
   // groupBy + _sum skips NULL currentValue rows — so we fetch all rows and
   // sum in JS using totalCost as fallback for unpriced assets.
   const rows = await readCtx(() =>
     prisma.holdingProjection.findMany({
-      where: { portfolioId: id },
+      where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) },
       select: { assetClass: true, currentValue: true, totalCost: true },
     }),
   );
@@ -714,13 +751,14 @@ export async function getHistoricalValuation(
   days = 365,
 ) {
   const portfolio = await ensureReadable(userId, id);
+  const hideCash = await hideCashFrom(userId, portfolio);
   const readCtx = <T>(fn: () => Promise<T>): Promise<T> =>
     portfolio.userId === userId || portfolio.familyId ? fn() : runAsUser(portfolio.userId, fn);
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const allTransactions = await readCtx(() =>
     prisma.transaction.findMany({
-      where: { portfolioId: id },
+      where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) },
       orderBy: { tradeDate: 'asc' },
       select: { tradeDate: true, assetKey: true, stockId: true, transactionType: true, quantity: true, netAmount: true },
     }),
@@ -914,7 +952,7 @@ export async function getHistoricalValuation(
   // zero" after the last sell. Reuse the prior cumulative `invested` instead.
   if (points.length > 0) {
     const projections = await prisma.holdingProjection.findMany({
-      where: { portfolioId: id },
+      where: { portfolioId: id, ...(hideCash ? WITHOUT_CASH : {}) },
       select: { currentValue: true, totalCost: true },
     });
     const liveValue = projections.reduce(
@@ -944,11 +982,13 @@ export async function getHistoricalValuation(
 
 export async function getCashFlows(userId: string, id: string) {
   const portfolio = await ensureReadable(userId, id);
+  const hideCash = await hideCashFrom(userId, portfolio);
   const readCtx = <T>(fn: () => Promise<T>): Promise<T> =>
     portfolio.userId === userId || portfolio.familyId ? fn() : runAsUser(portfolio.userId, fn);
   const flows = await readCtx(() =>
     prisma.cashFlow.findMany({
-      where: { portfolioId: id },
+      // Flows booked against a bank account name that account, so a viewer kept from one sees none of them.
+      where: { portfolioId: id, ...(hideCash ? { bankAccountId: null } : {}) },
       orderBy: { date: 'asc' },
     }),
   );

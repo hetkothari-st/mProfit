@@ -4,10 +4,18 @@ import { getPortfolioHoldings } from '../../holdings/portfolio.service.js';
 import { listTransactions } from '../../holdings/transaction.service.js';
 import { getAllocationByClass, getAssetClassXirr, getCgByFy, getKpis, type AnalyticsScope } from '../../analytics/analytics.service.js';
 import { listForexBalances } from '../../forex/forex.service.js';
-import { MAX_ROWS, ToolUserError, type ConnectorTool } from './types.js';
+import { AssetClass } from '@prisma/client';
+import { MAX_ROWS, ToolUserError, type ConnectorTool, type ToolContext } from './types.js';
 import { dmy, hasClientBooks, ownPortfolios, parseDateArg, pct } from './common.js';
 
 const NOT_YOURS = 'That portfolio id is not one of yours. Call list_portfolios for valid ids.';
+
+/** The person's asset-class cap, with CASH taken out when they keep a bank account private (family view only). */
+function cappedClasses(ctx: ToolContext): readonly string[] | null {
+  const caps = ctx.person?.caps.assetClasses ?? null;
+  if ((ctx.hiddenItems?.BANK_ACCOUNT?.length ?? 0) === 0) return caps;
+  return (caps ?? Object.values(AssetClass)).filter((c) => c !== 'CASH');
+}
 
 function hiddenNote(label: string | undefined): string {
   return `Some asset classes are hidden by ${label ?? 'this person'}'s family sharing settings, so this list is not complete.`;
@@ -49,7 +57,7 @@ const listHoldings: ConnectorTool<typeof holdingsInput> = {
   description: 'What you hold now: quantity, cost, value, gain and XIRR per holding.', input: holdingsInput,
   partialCaps: true,
   async run(ctx, args) {
-    const capped = ctx.person?.caps.assetClasses ?? null;
+    const capped = cappedClasses(ctx);
     const { ids } = await scopeFor(ctx.userId, args.portfolioId);
     const own = await ownPortfolios(ctx.userId);
     const nameOf = new Map(own.map((p) => [p.id, p.name]));
@@ -88,7 +96,7 @@ const listTransactionsTool: ConnectorTool<typeof txInput> = {
   description: 'Buys, sells, dividends and other investment transactions, newest first, 200 per page.', input: txInput,
   partialCaps: true,
   async run(ctx, args) {
-    const capped = ctx.person?.caps.assetClasses ?? null;
+    const capped = cappedClasses(ctx);
     const from = parseDateArg(args.from, 'from');
     const to = parseDateArg(args.to, 'to');
     const own = await ownPortfolios(ctx.userId);

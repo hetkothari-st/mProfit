@@ -27,6 +27,7 @@ import {
 } from '@everypaisa/shared';
 import { runAsUser } from '../../lib/requestContext.js';
 import { getHiddenItems, hasHidden, notHidden } from './itemShare.service.js';
+import { capsWithHiddenItems } from './bankPrivacy.js';
 import {
   getEffectiveScope,
   fanOutRead,
@@ -204,8 +205,9 @@ async function resolveMembers(
       name: u?.name ?? null,
       email: u?.email ?? '',
       isSelf,
-      restricted: !isSelf && hasCaps,
-      caps: isSelf ? NO_CAPS : { ...caps, hiddenItems: hiddenByUser.get(uid) },
+      // A member who keeps a bank account from the caller is restricted too (their cash comes out of the slice).
+      restricted: !isSelf && (hasCaps || hasHidden(hiddenByUser.get(uid), 'BANK_ACCOUNT')),
+      caps: isSelf ? NO_CAPS : capsWithHiddenItems(caps, hiddenByUser.get(uid)),
       familyId,
     };
   });

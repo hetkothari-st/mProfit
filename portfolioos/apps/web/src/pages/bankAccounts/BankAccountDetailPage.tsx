@@ -32,6 +32,8 @@ import { AccountNumberReveal } from '@/components/bankAccounts/AccountNumberReve
 import { ShareBankDetailsButton } from '@/components/bankAccounts/ShareBankDetailsButton';
 import { BankAccountDialog } from './BankAccountDialog';
 import { usePrivacyStore } from '@/stores/privacy.store';
+import { ItemPrivacyControl } from '@/components/family/ItemPrivacyControl';
+import { useInFamily } from '@/components/family/useItemPrivacy';
 import { HIDDEN_VALUE, maskedValue } from '@/lib/chartPrivacy';
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -127,6 +129,7 @@ export function BankAccountDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const hideSensitive = usePrivacyStore((s) => s.hideSensitive);
+  const inFamily = useInFamily();
   const [editOpen, setEditOpen] = useState(false);
   const [snapshotOpen, setSnapshotOpen] = useState(false);
 
@@ -237,6 +240,18 @@ export function BankAccountDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          {inFamily && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">Who can see this account</p>
+              <p className="text-xs text-muted-foreground">
+                Hiding an account also hides your imported statement lines and cash entries from the same people.
+              </p>
+            </div>
+            <ItemPrivacyControl entityType="BANK_ACCOUNT" entityId={account.id} />
+          </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Card>
