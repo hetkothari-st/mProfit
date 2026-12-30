@@ -38,14 +38,22 @@ function gateFor(tool: AnyTool, person: Person): string | null {
   return null;
 }
 
+/** Totals that fold in a person's cash rows; they cannot be given while that person keeps a bank account private. */
+const TOTALS_WITH_CASH = new Set(['list_portfolios', 'get_performance']);
+
 async function runFor(tool: AnyTool, ctx: ToolContext, person: Person, people: Person[], args: Record<string, unknown>): Promise<ToolResult> {
   const sub: ToolContext = { ...ctx, userId: person.userId, person, people };
   if (person.kind === 'self') return tool.run(sub, args as never);
-  return runAsUser(person.userId, async () =>
+  return runAsUser(person.userId, async () => {
     // What a family member keeps from the connector's owner never leaves through a chatbot either. Managed profiles are
     // different on purpose: their manager has full access to the profile they run.
-    tool.run(person.kind === 'member' ? { ...sub, hiddenItems: await getHiddenItems(person.userId, ctx.userId) } : sub, args as never),
-  );
+    if (person.kind !== 'member') return tool.run(sub, args as never);
+    const hiddenItems = await getHiddenItems(person.userId, ctx.userId);
+    if ((hiddenItems.BANK_ACCOUNT?.length ?? 0) > 0 && TOTALS_WITH_CASH.has(tool.name)) {
+      throw new ToolUserError(`${person.label} keeps a bank account private, so totals that include cash are not available. Ask for holdings or transactions instead.`);
+    }
+    return tool.run({ ...sub, hiddenItems }, args as never);
+  });
 }
 
 /**

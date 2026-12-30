@@ -10,8 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { PeoplePicker } from './PeoplePicker';
 import { useFamilyPeople, useInFamily, useMyItemShares, useRefreshAfterShareChange } from './useItemPrivacy';
 
-const TYPE_LABEL: Record<ItemShareType, string> = { INSURANCE: 'insurance policies', LOAN: 'loans' };
-const PATH: Record<ItemShareType, string> = { INSURANCE: '/insurance', LOAN: '/loans' };
+const TYPE_LABEL: Record<ItemShareType, string> = { INSURANCE: 'insurance policies', LOAN: 'loans', BANK_ACCOUNT: 'bank accounts' };
+const PATH: Record<ItemShareType, string> = { INSURANCE: '/insurance', LOAN: '/loans', BANK_ACCOUNT: '/bank-accounts' };
+const FALLBACK_LABEL: Record<ItemShareType, string> = { INSURANCE: 'Policy', LOAN: 'Loan', BANK_ACCOUNT: 'Bank account' };
 
 /**
  * Settings > Privacy and sharing: what I have kept from my family, in one place, plus a preset per
@@ -57,8 +58,8 @@ export function ItemPrivacyOverview() {
           <CardTitle>Privacy and sharing</CardTitle>
         </div>
         <CardDescription>
-          By default your family can see your insurance and loans. Keep individual ones to yourself, or share them with chosen people.
-          Anything you restrict is hidden from everyone else, family owners included.
+          By default your family can see your insurance, loans and bank accounts. Keep individual ones to yourself, or share them with chosen people.
+          Anything you restrict is hidden from everyone else, family owners included. Hiding a bank account also hides your imported statement lines and cash entries from them.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -74,7 +75,7 @@ export function ItemPrivacyOverview() {
                 <li key={`${r.entityType}:${r.entityId}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
                   <span className="min-w-0">
                     <a className="font-medium underline-offset-2 hover:underline" href={`${PATH[r.entityType]}/${r.entityId}`}>
-                      {r.label || (r.entityType === 'LOAN' ? 'Loan' : 'Policy')}
+                      {r.label || FALLBACK_LABEL[r.entityType]}
                     </a>
                     <span className="ml-2 text-muted-foreground">
                       {r.audience === 'ONLY_ME' ? 'Only you' : `Shared with ${(r.granteeUserIds ?? []).map(nameOf).join(', ') || 'no one'}`}
@@ -92,7 +93,7 @@ export function ItemPrivacyOverview() {
         <div>
           <h3 className="text-sm font-medium">Quick presets</h3>
           <div className="mt-2 space-y-2">
-            {(['INSURANCE', 'LOAN'] as const).map((type) => (
+            {(['INSURANCE', 'LOAN', 'BANK_ACCOUNT'] as const).map((type) => (
               <div key={type} className="rounded-md border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm">All my {TYPE_LABEL[type]}</span>

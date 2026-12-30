@@ -14,6 +14,7 @@ import { updateStockPricesFromYahoo } from '../../priceFeeds/yahoo.service.js';
 import { refreshAllHoldingPrices } from './holdings.service.js';
 import { getEffectiveScope, portfolioChildReadableWhere, assetClassWhere } from '../family/familyScope.service.js';
 import { runAsUser } from '../../lib/requestContext.js';
+import { ownersWithCashHidden } from '../family/bankPrivacy.js';
 import { formatDateOnly } from '@everypaisa/shared';
 
 export interface CreateTransactionInput {
@@ -790,16 +791,22 @@ async function loadFilteredTransactions(userId: string, q: ListTransactionsQuery
   // out, same as `listPortfoliosWithScope` — the single-owner RLS branch on
   // Transaction only opens for `portfolio.userId = current`.
   const otherUserIds = scope.readableUserIds.filter((u) => u !== scope.callerId);
+  // Members who keep a bank account from this viewer: none of their cash rows (statement lines) are shown,
+  // in their personal portfolios or in family-shared ones they own (per-item-sharing-spec.md section 15).
+  const cashHidden = await ownersWithCashHidden(otherUserIds, scope.callerId);
+  const noHiddenCash = cashHidden.size === 0
+    ? {}
+    : { NOT: { assetClass: 'CASH' as const, portfolio: { userId: { in: [...cashHidden] } } } };
 
   const [ownRows, ...perMemberRows] = await Promise.all([
     prisma.transaction.findMany({
-      where: { ...where, ...portfolioChildReadableWhere(scope) },
+      where: { ...where, ...portfolioChildReadableWhere(scope), ...noHiddenCash },
       include,
     }),
     ...otherUserIds.map((uid) =>
       runAsUser(uid, () =>
         prisma.transaction.findMany({
-          where: { ...where, portfolio: { userId: uid, familyId: null } },
+          where: { ...where, portfolio: { userId: uid, familyId: null }, ...(cashHidden.has(uid) ? { NOT: { assetClass: 'CASH' as const } } : {}) },
           include,
         }),
       ),

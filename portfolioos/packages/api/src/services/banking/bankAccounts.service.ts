@@ -263,6 +263,8 @@ export async function deleteAccount(userId: string, accountId: string) {
   });
   if (!existing) throw new NotFoundError(`BankAccount ${accountId} not found`);
   await prisma.bankAccount.delete({ where: { id: accountId } });
+  // A deleted account must not leave its privacy setting behind: it would keep the owner's cash hidden from the family for good.
+  await prisma.itemShare.deleteMany({ where: { userId, entityType: 'BANK_ACCOUNT', entityId: accountId } });
 }
 
 /**

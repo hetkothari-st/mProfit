@@ -55,6 +55,20 @@ describe('ItemPrivacyOverview', () => {
     await waitFor(() => expect(itemSharesApi.bulk).toHaveBeenCalledWith('LOAN', 'ONLY_ME', undefined));
   });
 
+  it('bank accounts have a preset, an account link and a note that cash goes with it', async () => {
+    vi.mocked(itemSharesApi.mine).mockResolvedValue([
+      { entityType: 'BANK_ACCOUNT', entityId: 'b1', audience: 'ONLY_ME', label: 'Alpha Bank xxxx1111' },
+    ]);
+    vi.mocked(itemSharesApi.bulk).mockResolvedValue({ count: 2 });
+    renderWithProviders(<ItemPrivacyOverview />);
+    const link = (await screen.findByText('Alpha Bank xxxx1111')) as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/bank-accounts/b1');
+    expect(screen.getByText(/also hides your imported statement lines and cash entries/)).toBeTruthy();
+    const row = screen.getByText('All my bank accounts').parentElement!.parentElement!;
+    fireEvent.click(Array.from(row.querySelectorAll('button')).find((b) => /only me/i.test(b.textContent ?? ''))!);
+    await waitFor(() => expect(itemSharesApi.bulk).toHaveBeenCalledWith('BANK_ACCOUNT', 'ONLY_ME', undefined));
+  });
+
   it('a Specific-people preset needs at least one person', async () => {
     vi.mocked(itemSharesApi.mine).mockResolvedValue([]);
     vi.mocked(itemSharesApi.bulk).mockResolvedValue({ count: 1 });

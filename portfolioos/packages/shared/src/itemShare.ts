@@ -3,11 +3,10 @@
  * family as before; ONLY_ME hides that one item from every other family member,
  * the OWNER role included (spec: per-item-sharing-spec.md, decision D1).
  */
-// BANK_ACCOUNT is deliberately absent: a statement import mirrors an account as CASH transactions and
-// holdings keyed by bank NAME, not by account, and those are readable through the portfolio, holdings,
-// allocation, transactions and history endpoints. Until they are linked to the BankAccount row, an
-// "Only me" on a bank account would hide the account but not its balance.
-export const ITEM_SHARE_TYPES = ['INSURANCE', 'LOAN'] as const;
+// BANK_ACCOUNT: hiding an account also hides the owner's CASH holdings and transactions from the same
+// viewer (a statement import mirrors accounts as CASH rows keyed by bank NAME, not by account, so they
+// cannot be split per account). See per-item-sharing-spec.md section 15, option B.
+export const ITEM_SHARE_TYPES = ['INSURANCE', 'LOAN', 'BANK_ACCOUNT'] as const;
 export type ItemShareType = (typeof ITEM_SHARE_TYPES)[number];
 
 export type ItemShareAudienceWire = 'FAMILY' | 'ONLY_ME' | 'SPECIFIC';
